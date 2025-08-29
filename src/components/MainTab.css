@@ -1,0 +1,82 @@
+.info-display {
+    display: inline-block;
+    padding: 0.5rem;
+    background-color: rgba(255, 255, 255, 0.7);
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    color: #8b4513;
+    min-width: 120px;
+}
+
+.info-grid > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.info-grid label {
+    color: #8b4513;
+    font-weight: bold;
+}
+
+/* Maintain existing styles */
+.attributes-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.attributes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+}
+
+.attribute-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.attribute-value-container {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.attribute-value-container input {
+    width: 60px;
+    padding: 0.5rem;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.7);
+    color: #8b4513;
+    text-align: center;
+}
+
+.attribute-modifier {
+    padding: 0.25rem 0.5rem;
+    background-color: rgba(139, 69, 19, 0.1);
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    color: #8b4513;
+    font-weight: bold;
+    min-width: 2.5rem;
+    text-align: center;
+}
+
+.roll-attributes-button {
+    background-color: #8b4513;
+    color: #f4e4bc;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 3px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.2s;
+}
+
+.roll-attributes-button:hover {
+    background-color: #a0522d;
+}

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import './SkillsSection.css';
+import FocusModal from './FocusModal';
 
 // Skills with their default attribute associations
 const SKILL_LIST = [
@@ -36,26 +37,82 @@ const calculateAttrMod = (score) => {
   return 2;
 };
 
-const SkillsSection = ({ attributes = {} }) => {
-  const [skillPoints, setSkillPoints] = useState({
-    total: 0,
-    used: 0
+const SkillsSection = ({ 
+  attributes = {}, 
+  skills: parentSkills = [], 
+  foci: parentFoci = [],
+  onSkillsChange,
+  onFociChange
+}) => {
+  // Initialize skill points based on parent skills
+  const [skillPoints, setSkillPoints] = useState(() => {
+    const used = parentSkills.reduce((total, skill) => {
+      return total + (skill.level > 0 ? skill.level : 0);
+    }, 0);
+    return {
+      total: used, // Initialize total to match used points
+      used: used
+    };
   });
 
-  const [skills, setSkills] = useState(
-    SKILL_LIST.reduce((acc, skill) => ({
+  // Convert array format to object format for internal use
+  const [skillsState, setSkillsState] = useState(() => {
+    // Start with default skills
+    const skillsObj = SKILL_LIST.reduce((acc, skill) => ({
       ...acc,
       [skill.name]: { 
         level: -1, 
         notes: '',
         selectedAttr: skill.defaultAttr
       }
-    }), {})
-  );
+    }), {});
 
-  const [foci, setFoci] = useState([
-    { name: '', level: 1, description: '' }
-  ]);
+    // Override with any existing skills from parent
+    parentSkills.forEach(skill => {
+      if (skillsObj[skill.name]) {
+        skillsObj[skill.name] = {
+          level: skill.level ?? -1,
+          notes: skill.notes || '',
+          selectedAttr: skill.selectedAttr || SKILL_LIST.find(s => s.name === skill.name)?.defaultAttr
+        };
+      }
+    });
+
+    return skillsObj;
+  });
+
+  // Initialize foci with parent data or empty array
+  const [fociState, setFociState] = useState(parentFoci);
+  const [isFocusModalOpen, setIsFocusModalOpen] = useState(false);
+
+  // Update parent state when skills change
+  const setSkills = (updater) => {
+    setSkillsState(prevSkills => {
+      const newSkills = typeof updater === 'function' ? updater(prevSkills) : updater;
+      // Convert to array format and notify parent
+      const skillsArray = Object.entries(newSkills)
+        .filter(([_, data]) => data.level > -1) // Only include trained skills
+        .map(([name, data]) => ({
+          name,
+          level: data.level,
+          notes: data.notes,
+          selectedAttr: data.selectedAttr
+        }));
+      onSkillsChange?.(skillsArray);
+      return newSkills;
+    });
+  };
+
+  // Update parent state when foci change
+  const setFoci = (updater) => {
+    setFociState(prevFoci => {
+      const newFoci = typeof updater === 'function' ? updater(prevFoci) : updater;
+      // Only include named foci when updating parent
+      const validFoci = newFoci.filter(focus => focus.name.trim());
+      onFociChange?.(validFoci);
+      return newFoci;
+    });
+  };
 
   const skillLevelToText = (level) => {
     switch (level) {
@@ -93,7 +150,8 @@ const SkillsSection = ({ attributes = {} }) => {
         const usedPoints = calculateSkillPoints(newSkills);
         setSkillPoints(prev => ({
           ...prev,
-          used: usedPoints
+          used: usedPoints,
+          total: Math.max(prev.total, usedPoints) // Increase total if needed
         }));
       }
       
@@ -148,7 +206,7 @@ const SkillsSection = ({ attributes = {} }) => {
         </div>
         <div className="skills-grid">
           {SKILL_LIST.map(skill => {
-            const currentSkill = skills[skill.name];
+            const currentSkill = skillsState[skill.name];
             const attrMod = calculateAttrMod(attributes[currentSkill.selectedAttr] || 10);
             const skillBonus = currentSkill.level >= 0 ? currentSkill.level + attrMod : attrMod - 1;
             
@@ -187,7 +245,7 @@ const SkillsSection = ({ attributes = {} }) => {
                 <input
                   type="text"
                   placeholder="Notes..."
-                  value={currentSkill.notes}
+                  value={currentSkill.notes || ''}
                   onChange={(e) => handleSkillChange(skill.name, 'notes', e.target.value)}
                   className="skill-notes"
                 />
@@ -199,48 +257,42 @@ const SkillsSection = ({ attributes = {} }) => {
 
       <section className="foci-list">
         <h3>Foci</h3>
-        {foci.map((focus, index) => (
-          <div key={index} className="focus-item">
+        {fociState.map((focus, index) => (
+          <div key={`${focus.name}-${index}`} className="focus-item">
             <div className="focus-header">
-              <input
-                type="text"
-                placeholder="Focus Name"
-                value={focus.name}
-                onChange={(e) => updateFocus(index, 'name', e.target.value)}
-                className="focus-name"
-              />
-              <select
-                value={focus.level}
-                onChange={(e) => updateFocus(index, 'level', e.target.value)}
-                className="focus-level"
-              >
-                <option value={1}>Level 1</option>
-                <option value={2}>Level 2</option>
-              </select>
+              <div className="focus-name">{focus.name}</div>
+              <div className="focus-level">Level {focus.level}</div>
               <button 
                 onClick={() => removeFocus(index)}
                 className="remove-focus"
                 type="button"
+                title="Remove Focus"
               >
                 ×
               </button>
             </div>
-            <textarea
-              placeholder="Focus Description and Benefits..."
-              value={focus.description}
-              onChange={(e) => updateFocus(index, 'description', e.target.value)}
-              className="focus-description"
-            />
+            <div className="focus-description">
+              {focus.description}
+            </div>
           </div>
         ))}
         <button 
-          onClick={addFocus}
+          onClick={() => setIsFocusModalOpen(true)}
           className="add-focus"
           type="button"
         >
           Add Focus
         </button>
       </section>
+
+      <FocusModal
+        isOpen={isFocusModalOpen}
+        onClose={() => setIsFocusModalOpen(false)}
+        onAccept={(newFocus) => {
+          setFoci(prev => [...prev, newFocus]);
+          setIsFocusModalOpen(false);
+        }}
+      />
     </div>
   );
 };

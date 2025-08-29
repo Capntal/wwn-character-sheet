@@ -121,48 +121,46 @@
 }
 
 .focus-item {
-  background: rgba(255, 255, 255, 0.3);
-  border: 1px solid #8b4513;
-  border-radius: 3px;
-  padding: 1rem;
   margin-bottom: 1rem;
 }
 
 .focus-header {
   display: flex;
   gap: 1rem;
-  margin-bottom: 0.5rem;
   align-items: center;
+  margin-bottom: 0.5rem;
+  background: rgba(255, 255, 255, 0.7);
+  padding: 0.75rem;
+  border-radius: 3px;
+  border: 1px solid #8b4513;
 }
 
 .focus-name {
-  flex: 1;
-  padding: 0.5rem;
-  border: 1px solid #8b4513;
-  border-radius: 3px;
-  background-color: rgba(255, 255, 255, 0.7);
-  font-weight: 600;
+  flex: 2;
+  font-weight: bold;
+  color: #8b4513;
+  font-size: 1.1em;
 }
 
 .focus-level {
-  width: 100px;
-  padding: 0.5rem;
-  border: 1px solid #8b4513;
+  color: #8b4513;
+  padding: 0.25rem 0.75rem;
+  background: rgba(139, 69, 19, 0.1);
+  border-radius: 3px;
+  font-size: 0.9em;
   border-radius: 3px;
   background-color: rgba(255, 255, 255, 0.7);
 }
 
 .focus-description {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 80px;
-  padding: 0.5rem;
-  border: 1px solid #8b4513;
+  padding: 0.75rem;
+  color: #5c2e0d;
+  background: rgba(255, 255, 255, 0.7);
   border-radius: 3px;
-  background-color: rgba(255, 255, 255, 0.7);
-  font-family: inherit;
-  resize: vertical;
-  margin-top: 0.5rem;
+  border: 1px solid #8b4513;
+  margin-bottom: 0.5rem;
+  white-space: pre-wrap;
+  line-height: 1.4;
 }
 
 .remove-focus {
@@ -170,8 +168,8 @@
   color: #f4e4bc;
   border: none;
   border-radius: 50%;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   font-size: 1.2rem;
   line-height: 1;
   cursor: pointer;
@@ -179,6 +177,7 @@
   align-items: center;
   justify-content: center;
   padding: 0;
+  transition: background-color 0.2s;
 }
 
 .remove-focus:hover {
@@ -190,11 +189,13 @@
   color: #f4e4bc;
   border: none;
   border-radius: 3px;
-  padding: 0.5rem 1rem;
+  padding: 0.75rem 1.5rem;
   font-family: inherit;
   font-size: 1rem;
   cursor: pointer;
   margin-top: 1rem;
+  transition: background-color 0.2s;
+  font-weight: bold;
 }
 
 .add-focus:hover {

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import './CharacterSheet.css';
+import MainTab from './MainTab';
 import SkillsSection from './SkillsSection';
 import TabSystem from './TabSystem';
 import CombatSection from './CombatSection';
@@ -8,6 +9,7 @@ import SpellsSection from './SpellsSection';
 import AdvancementSection from './AdvancementSection';
 import AttributeRollModal from './AttributeRollModal';
 import ClassSection from './ClassSection';
+import DetailsSection from './DetailsSection';
 
 const CharacterSheet = () => {
   const [activeTab, setActiveTab] = useState('main');
@@ -18,6 +20,15 @@ const CharacterSheet = () => {
     // Basic Info
     name: '',
     background: '',
+    species: '',
+    age: '',
+    
+    // Physical Features
+    height: '',
+    weight: '',
+    hair: '',
+    eyes: '',
+    description: '',
     
     // Attributes
     strength: 10,
@@ -44,134 +55,24 @@ const CharacterSheet = () => {
     inventory: [],
     experience: 0,
     silver: 0,
+    
+    // Magic
+    spells: [],
   });
-
-  const MainTab = () => (
-    <>
-      <section className="basic-info">
-        <h3>Basic Information</h3>
-        <div className="info-grid">
-          <div>
-            <label>Name:</label>
-            <input
-              type="text"
-              value={character.name}
-              onChange={(e) => setCharacter({...character, name: e.target.value})}
-            />
-          </div>
-          <div>
-            <label>Class:</label>
-            <span className="class-display">{selectedClass ? selectedClass.charAt(0).toUpperCase() + selectedClass.slice(1) : 'None Selected'}</span>
-          </div>
-          <div>
-            <label>Background:</label>
-            <input
-              type="text"
-              value={character.background}
-              onChange={(e) => setCharacter({...character, background: e.target.value})}
-            />
-          </div>
-          <div>
-            <label>Level:</label>
-            <span className="level-display">{characterLevel}</span>
-          </div>
-        </div>
-      </section>
-
-      <section className="attributes">
-        <div className="attributes-header">
-          <h3>Attributes</h3>
-          <button 
-            className="roll-attributes-button"
-            onClick={() => setIsAttributeModalOpen(true)}
-          >
-            Roll Attributes
-          </button>
-        </div>
-        <div className="attributes-grid">
-          {['Strength', 'Dexterity', 'Constitution', 'Intelligence', 'Wisdom', 'Charisma'].map((attr) => {
-            const attrValue = character[attr.toLowerCase()];
-            const modifier = (() => {
-              if (attrValue <= 3) return -2;
-              if (attrValue <= 7) return -1;
-              if (attrValue <= 13) return 0;
-              if (attrValue <= 17) return 1;
-              return 2;
-            })();
-            
-            return (
-              <div key={attr} className="attribute-box">
-                <label>{attr}</label>
-                <div className="attribute-value-container">
-                  <input
-                    type="number"
-                    value={attrValue}
-                    onChange={(e) => setCharacter({
-                      ...character,
-                      [attr.toLowerCase()]: parseInt(e.target.value) || 0
-                    })}
-                  />
-                  <div className="attribute-modifier">
-                    {modifier >= 0 ? `+${modifier}` : modifier}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="core-stats">
-        <h3>Core Stats</h3>
-        <div className="stats-grid">
-          <div>
-            <label>Hit Points:</label>
-            <input
-              type="number"
-              value={character.hitPoints}
-              onChange={(e) => setCharacter({...character, hitPoints: parseInt(e.target.value)})}
-            />
-          </div>
-          <div>
-            <label>Armor Class:</label>
-            <input
-              type="number"
-              value={character.armorClass}
-              onChange={(e) => setCharacter({...character, armorClass: parseInt(e.target.value)})}
-            />
-          </div>
-        </div>
-        
-        <div className="saving-throws">
-          <h4>Saving Throws</h4>
-          <div className="saves-grid">
-            {Object.entries(character.savingThrows).map(([save, value]) => (
-              <div key={save}>
-                <label>{save.charAt(0).toUpperCase() + save.slice(1)}:</label>
-                <input
-                  type="number"
-                  value={value}
-                  onChange={(e) => setCharacter({
-                    ...character,
-                    savingThrows: {
-                      ...character.savingThrows,
-                      [save]: parseInt(e.target.value)
-                    }
-                  })}
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-    </>
-  );
 
   const tabs = [
     {
       id: 'main',
       label: 'Main',
-      content: <MainTab />
+      content: (
+        <MainTab 
+          character={character}
+          setCharacter={setCharacter}
+          selectedClass={selectedClass}
+          characterLevel={characterLevel}
+          setIsAttributeModalOpen={setIsAttributeModalOpen}
+        />
+      )
     },
     {
       id: 'skills',
@@ -186,6 +87,10 @@ const CharacterSheet = () => {
             wisdom: character.wisdom,
             charisma: character.charisma
           }}
+          skills={character.skills}
+          foci={character.foci}
+          onSkillsChange={(skills) => setCharacter(prev => ({ ...prev, skills }))}
+          onFociChange={(foci) => setCharacter(prev => ({ ...prev, foci }))}
         />
       )
     },
@@ -202,18 +107,39 @@ const CharacterSheet = () => {
             wisdom: character.wisdom,
             charisma: character.charisma
           }}
+          armorClass={character.armorClass}
+          hitPoints={character.hitPoints}
+          savingThrows={character.savingThrows}
+          onArmorClassChange={(ac) => setCharacter(prev => ({ ...prev, armorClass: ac }))}
+          onHitPointsChange={(hp) => setCharacter(prev => ({ ...prev, hitPoints: hp }))}
+          onSavingThrowsChange={(st) => setCharacter(prev => ({ ...prev, savingThrows: st }))}
         />
       )
     },
     {
       id: 'inventory',
       label: 'Inventory',
-      content: <InventorySection />
+      content: (
+        <InventorySection
+          inventory={character.inventory}
+          silver={character.silver}
+          onInventoryChange={(inventory) => setCharacter(prev => ({ ...prev, inventory }))}
+          onSilverChange={(silver) => setCharacter(prev => ({ ...prev, silver }))}
+        />
+      )
     },
     {
       id: 'spells',
       label: 'Magic',
-      content: <SpellsSection />
+      content: (
+        <SpellsSection
+          spells={character.spells || []}
+          selectedClass={selectedClass}
+          level={characterLevel}
+          wisdom={character.wisdom}
+          onSpellsChange={(spells) => setCharacter(prev => ({ ...prev, spells }))}
+        />
+      )
     },
     {
       id: 'class',
@@ -223,14 +149,28 @@ const CharacterSheet = () => {
     {
       id: 'advancement',
       label: 'Advancement',
-      content: <AdvancementSection 
-        level={characterLevel} 
-        onLevelChange={setCharacterLevel}
-        selectedClass={selectedClass}
-        hitPoints={character.hitPoints}
-        onHitPointsChange={(hp) => setCharacter({...character, hitPoints: hp})}
-        constitution={character.constitution}
-      />
+      content: (
+        <AdvancementSection 
+          level={characterLevel} 
+          onLevelChange={setCharacterLevel}
+          selectedClass={selectedClass}
+          hitPoints={character.hitPoints}
+          experience={character.experience}
+          onHitPointsChange={(hp) => setCharacter(prev => ({ ...prev, hitPoints: hp }))}
+          onExperienceChange={(exp) => setCharacter(prev => ({ ...prev, experience: exp }))}
+          constitution={character.constitution}
+        />
+      )
+    },
+    {
+      id: 'details',
+      label: 'Details',
+      content: (
+        <DetailsSection
+          character={character}
+          setCharacter={setCharacter}
+        />
+      )
     }
   ];
 
@@ -249,12 +189,7 @@ const CharacterSheet = () => {
         onSave={(newAttributes) => {
           setCharacter({
             ...character,
-            strength: newAttributes.strength,
-            dexterity: newAttributes.dexterity,
-            constitution: newAttributes.constitution,
-            intelligence: newAttributes.intelligence,
-            wisdom: newAttributes.wisdom,
-            charisma: newAttributes.charisma
+            ...newAttributes
           });
         }}
         currentAttributes={{
