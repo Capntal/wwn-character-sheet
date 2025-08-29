@@ -1,0 +1,165 @@
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.attribute-roll-modal {
+    background-color: #f4e4bc;
+    border: 2px solid #8b4513;
+    border-radius: 5px;
+    padding: 2rem;
+    max-width: 600px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.attribute-roll-modal h3 {
+    color: #8b4513;
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+    font-variant: small-caps;
+    letter-spacing: 0.1em;
+    text-align: center;
+    border-bottom: 2px solid #8b4513;
+    padding-bottom: 0.5rem;
+}
+
+.attribute-roll-modal h4 {
+    color: #8b4513;
+    margin: 1rem 0;
+}
+
+.scores-section {
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.roll-button {
+    background-color: #8b4513;
+    color: #f4e4bc;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    font-size: 1.1em;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.roll-button:hover {
+    background-color: #a0522d;
+}
+
+.rolled-scores {
+    margin-top: 1rem;
+    padding: 1rem;
+    background-color: rgba(255, 255, 255, 0.3);
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+}
+
+.scores-list {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.score {
+    background-color: rgba(255, 255, 255, 0.7);
+    border: 1px solid #8b4513;
+    padding: 0.5rem 1rem;
+    border-radius: 3px;
+    font-weight: bold;
+    color: #8b4513;
+    min-width: 2.5em;
+    text-align: center;
+}
+
+.attributes-assignment {
+    margin-top: 1.5rem;
+}
+
+.attributes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.attribute-assignment {
+    display: grid;
+    grid-template-columns: 90px 1fr 80px;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+.attribute-assignment label {
+    color: #8b4513;
+    font-weight: bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.attribute-assignment select {
+    padding: 0.5rem;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.7);
+    color: #8b4513;
+}
+
+.current-value {
+    color: #8b4513;
+    font-size: 0.9em;
+}
+
+.modal-buttons {
+    margin-top: 2rem;
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.save-button, .cancel-button {
+    padding: 0.75rem 1.5rem;
+    border-radius: 3px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.2s;
+}
+
+.save-button {
+    background-color: #8b4513;
+    color: #f4e4bc;
+    border: none;
+}
+
+.save-button:hover:not(:disabled) {
+    background-color: #a0522d;
+}
+
+.save-button:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
+
+.cancel-button {
+    background-color: transparent;
+    color: #8b4513;
+    border: 1px solid #8b4513;
+}
+
+.cancel-button:hover {
+    background-color: rgba(139, 69, 19, 0.1);
+}

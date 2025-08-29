@@ -1,0 +1,153 @@
+.combat-section {
+    margin-top: 1rem;
+}
+
+.combat-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.combat-stats-grid > div {
+    padding: 0.5rem;
+}
+
+.combat-stats-grid input {
+    width: 100%;
+    padding: 0.5rem;
+    margin-top: 0.25rem;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.7);
+}
+
+/* Weapons Section */
+.weapons {
+    margin-top: 2rem;
+}
+
+.weapon-entry {
+    background: rgba(255, 255, 255, 0.3);
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.weapon-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 1rem;
+    gap: 1rem;
+}
+
+.weapon-name-attribute {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex: 1;
+    flex-wrap: wrap;
+}
+
+.weapon-name {
+    flex: 2;
+    min-width: 200px;
+    padding: 0.5rem;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.7);
+}
+
+.weapon-attribute {
+    width: 120px;
+    padding: 0.5rem;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.7);
+}
+
+.attack-bonus {
+    background: rgba(139, 69, 19, 0.2);
+    padding: 0.5rem;
+    border-radius: 3px;
+    font-weight: 600;
+    border: 1px solid #8b4513;
+    min-width: 120px;
+    text-align: center;
+}
+
+.weapon-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.weapon-details input {
+    width: 100%;
+    padding: 0.5rem;
+    margin-top: 0.25rem;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.7);
+}
+
+.shock-damage label {
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+.shock-inputs {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.shock-inputs input {
+    width: 100px;
+}
+
+.weapon-notes {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.7);
+}
+
+.remove-weapon {
+    background: #8b4513;
+    color: #f4e4bc;
+    border: none;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.remove-weapon:hover {
+    background: #5c2e0d;
+}
+
+.add-weapon {
+    background: #8b4513;
+    color: #f4e4bc;
+    border: none;
+    border-radius: 3px;
+    padding: 0.5rem 1rem;
+    font-family: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+    margin-top: 1rem;
+}
+
+.add-weapon:hover {
+    background: #5c2e0d;
+}

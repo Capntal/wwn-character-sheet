@@ -1,0 +1,226 @@
+.spells-section {
+    margin-top: 1rem;
+}
+
+/* Magic Type Selector */
+.magic-type-selector {
+    display: flex;
+    gap: 2rem;
+    margin: 1rem 0;
+    flex-wrap: wrap;
+}
+
+.magic-type-selector label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+}
+
+.magic-type-selector input[type="radio"] {
+    cursor: pointer;
+}
+
+/* Tradition Input */
+.tradition-input {
+    margin-bottom: 2rem;
+}
+
+.tradition-input input {
+    width: 100%;
+    padding: 0.5rem;
+    margin-top: 0.25rem;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.7);
+}
+
+/* Spell Levels Grid */
+.spell-levels-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.spell-level {
+    background: rgba(255, 255, 255, 0.3);
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    padding: 1rem;
+}
+
+.spell-level-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.known-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.spell-slots-tracker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    justify-content: center;
+}
+
+.spell-slot-input {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.spell-slot-input label {
+    font-size: 0.8rem;
+    color: #8b4513;
+}
+
+.spell-slot-input input {
+    width: 50px;
+    padding: 0.25rem;
+    text-align: center;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.7);
+}
+
+/* Spells List */
+.spell-entry, .art-entry {
+    background: rgba(255, 255, 255, 0.3);
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.spell-name, .art-name {
+    width: 100%;
+    padding: 0.5rem;
+    margin-bottom: 1rem;
+    font-size: 1.1em;
+}
+
+.spell-header, .art-header {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    align-items: center;
+    justify-content: flex-start;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.7);
+}
+
+.spells-section .spell-level-select {
+    width: 100px;
+    padding: 0.5rem;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.7);
+    color: #8b4513 !important;
+}
+
+.spells-section .spell-level-select option {
+    color: #8b4513 !important;
+    background-color: rgba(255, 255, 255, 0.95);
+}
+
+.spell-prepared-container {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.spell-prepared-container label {
+    color: #8b4513;
+    font-size: 0.9em;
+    white-space: nowrap;
+}
+
+.spell-prepared, .art-commitment {
+    width: 60px;
+    padding: 0.5rem;
+    text-align: center;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.7);
+}
+
+.remove-spell, .remove-art {
+    background: #8b4513;
+    color: #f4e4bc;
+    border: none;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.spell-details, .art-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.spell-stats, .art-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.spell-stat, .art-stat {
+    padding: 0.5rem;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.7);
+}
+
+.spell-description, .art-description {
+    width: 100%;
+    min-height: 80px;
+    padding: 0.5rem;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.7);
+    font-family: inherit;
+    resize: vertical;
+}
+
+.spell-notes, .art-notes {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.7);
+}
+
+.add-spell, .add-art {
+    background: #8b4513;
+    color: #f4e4bc;
+    border: none;
+    border-radius: 3px;
+    padding: 0.5rem 1rem;
+    font-family: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+    margin-top: 0.5rem;
+}
+
+.add-spell:hover, .add-art:hover,
+.remove-spell:hover, .remove-art:hover {
+    background: #5c2e0d;
+}

@@ -1,0 +1,246 @@
+.inventory-section {
+    margin-top: 1rem;
+}
+
+/* Currency Section */
+.currency-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.currency-item {
+    padding: 0.5rem;
+}
+
+.currency-item input {
+    width: 100%;
+    padding: 0.5rem;
+    margin-top: 0.25rem;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.7);
+}
+
+.custom-currency-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.remove-currency {
+    background: #8b4513;
+    color: #f4e4bc;
+    border: none;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.add-currency {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.add-currency input {
+    flex: 1;
+    padding: 0.5rem;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.7);
+}
+
+.add-currency button {
+    background: #8b4513;
+    color: #f4e4bc;
+    border: none;
+    border-radius: 3px;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+}
+
+/* Encumbrance Section */
+.encumbrance-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.encumbrance-item {
+    padding: 0.5rem;
+}
+
+.encumbrance-tracker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+    background: rgba(255, 255, 255, 0.7);
+    padding: 0.5rem;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+}
+
+.encumbrance-tracker span {
+    font-weight: 600;
+}
+
+.encumbrance-tracker span.exceeded {
+    color: #a83232;
+}
+
+.encumbrance-tracker input {
+    width: 60px;
+    padding: 0.25rem;
+    text-align: center;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.7);
+}
+
+/* Containers Section */
+.container-box {
+    background: rgba(255, 255, 255, 0.3);
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.container-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.container-name {
+    font-size: 1.1rem;
+    font-weight: 600;
+    padding: 0.5rem;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.7);
+    width: 100%;
+    max-width: 300px;
+}
+
+.container-description {
+    width: 100%;
+    padding: 0.5rem;
+    margin-bottom: 1rem;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.7);
+}
+
+.remove-container {
+    background: #8b4513;
+    color: #f4e4bc;
+    border: none;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+/* Items */
+.item-entry {
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.item-main {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.item-name {
+    flex: 1;
+    padding: 0.5rem;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.7);
+}
+
+.item-numbers {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.item-quantity,
+.item-encumbrance {
+    width: 60px;
+    padding: 0.5rem;
+    text-align: center;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.7);
+}
+
+.item-notes {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.7);
+}
+
+.remove-item {
+    background: #8b4513;
+    color: #f4e4bc;
+    border: none;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.add-item,
+.add-container {
+    background: #8b4513;
+    color: #f4e4bc;
+    border: none;
+    border-radius: 3px;
+    padding: 0.5rem 1rem;
+    font-family: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+    margin-top: 0.5rem;
+}
+
+.add-item:hover,
+.add-container:hover,
+.add-currency button:hover,
+.remove-container:hover,
+.remove-item:hover,
+.remove-currency:hover {
+    background: #5c2e0d;
+}

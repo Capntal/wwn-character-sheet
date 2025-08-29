@@ -1,0 +1,210 @@
+.skills-section {
+  margin-top: 2rem;
+}
+
+.skill-points-tracker {
+  display: flex;
+  justify-content: space-around;
+  background: rgba(139, 69, 19, 0.1);
+  padding: 1rem;
+  border-radius: 3px;
+  margin-bottom: 1rem;
+  border: 1px solid #8b4513;
+}
+
+.skill-points-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.skill-points-info input {
+  width: 60px;
+  padding: 0.25rem;
+  text-align: center;
+  border: 1px solid #8b4513;
+  border-radius: 3px;
+  background-color: rgba(255, 255, 255, 0.7);
+}
+
+.skill-points-info span {
+  font-weight: 600;
+  padding: 0.25rem 0.5rem;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 3px;
+  min-width: 30px;
+  text-align: center;
+}
+
+.points-exceeded {
+  color: #a83232;
+  border-color: #a83232;
+}
+
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.skill-item {
+  background: rgba(255, 255, 255, 0.3);
+  border: 1px solid #8b4513;
+  border-radius: 3px;
+  padding: 0.5rem;
+}
+
+.skill-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.skill-details {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.attribute-select {
+  flex: 1;
+  padding: 0.25rem;
+  border: 1px solid #8b4513;
+  border-radius: 3px;
+  background-color: rgba(255, 255, 255, 0.7);
+  color: #2c1810;
+  font-family: inherit;
+}
+
+.skill-bonus {
+  background: rgba(139, 69, 19, 0.2);
+  padding: 0.25rem 0.5rem;
+  border-radius: 3px;
+  font-weight: 600;
+  min-width: 45px;
+  text-align: center;
+  border: 1px solid #8b4513;
+}
+
+.skill-header label {
+  font-weight: 600;
+  color: #5c2e0d;
+  margin: 0;
+}
+
+.skill-header select {
+  width: 120px;
+  padding: 0.25rem;
+  border: 1px solid #8b4513;
+  border-radius: 3px;
+  background-color: rgba(255, 255, 255, 0.7);
+  color: #2c1810;
+  font-family: inherit;
+}
+
+.skill-notes {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.25rem;
+  border: 1px solid #8b4513;
+  border-radius: 3px;
+  background-color: rgba(255, 255, 255, 0.7);
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
+}
+
+/* Foci Styles */
+.foci-list {
+  margin-top: 2rem;
+}
+
+.focus-item {
+  background: rgba(255, 255, 255, 0.3);
+  border: 1px solid #8b4513;
+  border-radius: 3px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.focus-header {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+  align-items: center;
+}
+
+.focus-name {
+  flex: 1;
+  padding: 0.5rem;
+  border: 1px solid #8b4513;
+  border-radius: 3px;
+  background-color: rgba(255, 255, 255, 0.7);
+  font-weight: 600;
+}
+
+.focus-level {
+  width: 100px;
+  padding: 0.5rem;
+  border: 1px solid #8b4513;
+  border-radius: 3px;
+  background-color: rgba(255, 255, 255, 0.7);
+}
+
+.focus-description {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 80px;
+  padding: 0.5rem;
+  border: 1px solid #8b4513;
+  border-radius: 3px;
+  background-color: rgba(255, 255, 255, 0.7);
+  font-family: inherit;
+  resize: vertical;
+  margin-top: 0.5rem;
+}
+
+.remove-focus {
+  background: #8b4513;
+  color: #f4e4bc;
+  border: none;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.remove-focus:hover {
+  background: #5c2e0d;
+}
+
+.add-focus {
+  background: #8b4513;
+  color: #f4e4bc;
+  border: none;
+  border-radius: 3px;
+  padding: 0.5rem 1rem;
+  font-family: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  margin-top: 1rem;
+}
+
+.add-focus:hover {
+  background: #5c2e0d;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #5c2e0d;
+  box-shadow: 0 0 5px rgba(139, 69, 19, 0.3);
+}
