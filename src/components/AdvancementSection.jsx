@@ -52,11 +52,7 @@ const AdvancementSection = ({ level, onLevelChange, selectedClass, hitPoints, on
 
     onHitPointsChange(total);
   };
-  const [unspentPoints, setUnspentPoints] = useState({
-    attributes: level === 1 ? 4 : 0,
-    skill: level === 1 ? 4 : 0,
-    focus: level === 1 ? 2 : 0
-  });
+
   const [growthChoices, setGrowthChoices] = useState([]);
 
   // WWN XP tables
@@ -90,15 +86,6 @@ const AdvancementSection = ({ level, onLevelChange, selectedClass, hitPoints, on
   const handleLevelChange = (newLevel) => {
     const newLevelValue = Math.max(1, Math.min(10, parseInt(newLevel) || 1));
     onLevelChange(newLevelValue);
-    
-    // Reset points to first level amounts if changing to level 1
-    if (newLevelValue === 1) {
-      setUnspentPoints({
-        attributes: 4,
-        skill: 4,
-        focus: 2
-      });
-    }
   };
 
   const handleXPChange = (newXP) => {
@@ -220,53 +207,6 @@ const AdvancementSection = ({ level, onLevelChange, selectedClass, hitPoints, on
           <div className="next-level">
             <label>XP for Next Level:</label>
             <span>{getNextLevelXP()}</span>
-          </div>
-        </div>
-
-        <div className="unspent-points">
-          <h4>Unspent Points</h4>
-          {level === 1 && (
-            <div className="first-level-note">
-              First Level Character Points
-            </div>
-          )}
-          <div className="points-grid">
-            <div className="point-entry">
-              <label>Attribute Points:</label>
-              <input
-                type="number"
-                value={unspentPoints.attributes}
-                onChange={(e) => setUnspentPoints(prev => ({
-                  ...prev,
-                  attributes: parseInt(e.target.value) || 0
-                }))}
-                min="0"
-              />
-            </div>
-            <div className="point-entry">
-              <label>Skill Points:</label>
-              <input
-                type="number"
-                value={unspentPoints.skill}
-                onChange={(e) => setUnspentPoints(prev => ({
-                  ...prev,
-                  skill: parseInt(e.target.value) || 0
-                }))}
-                min="0"
-              />
-            </div>
-            <div className="point-entry">
-              <label>Focus Points:</label>
-              <input
-                type="number"
-                value={unspentPoints.focus}
-                onChange={(e) => setUnspentPoints(prev => ({
-                  ...prev,
-                  focus: parseInt(e.target.value) || 0
-                }))}
-                min="0"
-              />
-            </div>
           </div>
         </div>
       </div>

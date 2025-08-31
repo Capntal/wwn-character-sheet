@@ -1,67 +1,54 @@
 import { useState } from 'react';
 import './InventorySection.css';
 
-const InventorySection = () => {
-  const [currency, setCurrency] = useState({
-    silver: 0,
-    gold: 0,
-    other: []
-  });
-
+const InventorySection = ({ inventory, onInventoryChange }) => {
   const [customCurrency, setCustomCurrency] = useState('');
-
-  const [containers, setContainers] = useState([
-    {
-      id: 'readied',
-      name: 'Readied Items',
-      description: 'Quickly accessible items that count toward Readied encumbrance',
-      items: []
-    },
-    {
-      id: 'stowed',
-      name: 'Stowed Items',
-      description: 'Items in backpack or bags that count toward Stowed encumbrance',
-      items: []
-    }
-  ]);
-
-  const [encumbrance, setEncumbrance] = useState({
-    readiedItems: 0,
-    readiedMax: 4,
-    stowedItems: 0,
-    stowedMax: 10
-  });
 
   const addCustomCurrency = () => {
     if (!customCurrency.trim()) return;
-    setCurrency(prev => ({
-      ...prev,
-      other: [...prev.other, { name: customCurrency, amount: 0 }]
-    }));
+    const newInventory = {
+      ...inventory,
+      currency: {
+        ...inventory.currency,
+        other: [...inventory.currency.other, { name: customCurrency, amount: 0 }]
+      }
+    };
+    onInventoryChange(newInventory);
     setCustomCurrency('');
   };
 
   const updateCurrency = (type, value) => {
+    let newCurrency;
     if (type === 'silver' || type === 'gold') {
-      setCurrency(prev => ({
-        ...prev,
+      newCurrency = {
+        ...inventory.currency,
         [type]: parseInt(value) || 0
-      }));
+      };
     } else {
-      setCurrency(prev => ({
-        ...prev,
-        other: prev.other.map(c => 
+      newCurrency = {
+        ...inventory.currency,
+        other: inventory.currency.other.map(c => 
           c.name === type ? { ...c, amount: parseInt(value) || 0 } : c
         )
-      }));
+      };
     }
+    
+    const newInventory = {
+      ...inventory,
+      currency: newCurrency
+    };
+    onInventoryChange(newInventory);
   };
 
   const removeCustomCurrency = (currencyName) => {
-    setCurrency(prev => ({
-      ...prev,
-      other: prev.other.filter(c => c.name !== currencyName)
-    }));
+    const newInventory = {
+      ...inventory,
+      currency: {
+        ...inventory.currency,
+        other: inventory.currency.other.filter(c => c.name !== currencyName)
+      }
+    };
+    onInventoryChange(newInventory);
   };
 
   const addContainer = () => {
@@ -71,20 +58,32 @@ const InventorySection = () => {
       description: 'Description...',
       items: []
     };
-    setContainers(prev => [...prev, newContainer]);
+    const newInventory = {
+      ...inventory,
+      containers: [...inventory.containers, newContainer]
+    };
+    onInventoryChange(newInventory);
   };
 
   const updateContainer = (containerId, field, value) => {
-    setContainers(prev => prev.map(container => 
-      container.id === containerId
-        ? { ...container, [field]: value }
-        : container
-    ));
+    const newInventory = {
+      ...inventory,
+      containers: inventory.containers.map(container => 
+        container.id === containerId
+          ? { ...container, [field]: value }
+          : container
+      )
+    };
+    onInventoryChange(newInventory);
   };
 
   const removeContainer = (containerId) => {
     if (containerId === 'readied' || containerId === 'stowed') return;
-    setContainers(prev => prev.filter(c => c.id !== containerId));
+    const newInventory = {
+      ...inventory,
+      containers: inventory.containers.filter(c => c.id !== containerId)
+    };
+    onInventoryChange(newInventory);
   };
 
   const addItem = (containerId) => {
@@ -96,45 +95,54 @@ const InventorySection = () => {
       notes: ''
     };
 
-    setContainers(prev => prev.map(container =>
-      container.id === containerId
-        ? { ...container, items: [...container.items, newItem] }
-        : container
-    ));
-
-    updateEncumbrance();
+    const newInventory = {
+      ...inventory,
+      containers: inventory.containers.map(container =>
+        container.id === containerId
+          ? { ...container, items: [...container.items, newItem] }
+          : container
+      )
+    };
+    onInventoryChange(newInventory);
+    updateEncumbrance(newInventory);
   };
 
   const updateItem = (containerId, itemId, field, value) => {
-    setContainers(prev => prev.map(container =>
-      container.id === containerId
-        ? {
-            ...container,
-            items: container.items.map(item =>
-              item.id === itemId
-                ? { ...item, [field]: field === 'quantity' || field === 'encumbrance' ? parseInt(value) || 0 : value }
-                : item
-            )
-          }
-        : container
-    ));
-
-    updateEncumbrance();
+    const newInventory = {
+      ...inventory,
+      containers: inventory.containers.map(container =>
+        container.id === containerId
+          ? {
+              ...container,
+              items: container.items.map(item =>
+                item.id === itemId
+                  ? { ...item, [field]: field === 'quantity' || field === 'encumbrance' ? parseInt(value) || 0 : value }
+                  : item
+              )
+            }
+          : container
+      )
+    };
+    onInventoryChange(newInventory);
+    updateEncumbrance(newInventory);
   };
 
   const removeItem = (containerId, itemId) => {
-    setContainers(prev => prev.map(container =>
-      container.id === containerId
-        ? { ...container, items: container.items.filter(item => item.id !== itemId) }
-        : container
-    ));
-
-    updateEncumbrance();
+    const newInventory = {
+      ...inventory,
+      containers: inventory.containers.map(container =>
+        container.id === containerId
+          ? { ...container, items: container.items.filter(item => item.id !== itemId) }
+          : container
+      )
+    };
+    onInventoryChange(newInventory);
+    updateEncumbrance(newInventory);
   };
 
-  const updateEncumbrance = () => {
-    const readiedContainer = containers.find(c => c.id === 'readied');
-    const stowedContainer = containers.find(c => c.id === 'stowed');
+  const updateEncumbrance = (inventoryData = inventory) => {
+    const readiedContainer = inventoryData.containers.find(c => c.id === 'readied');
+    const stowedContainer = inventoryData.containers.find(c => c.id === 'stowed');
 
     const readiedTotal = readiedContainer?.items.reduce((sum, item) => 
       sum + (item.encumbrance * item.quantity), 0) || 0;
@@ -142,11 +150,26 @@ const InventorySection = () => {
     const stowedTotal = stowedContainer?.items.reduce((sum, item) => 
       sum + (item.encumbrance * item.quantity), 0) || 0;
 
-    setEncumbrance(prev => ({
-      ...prev,
-      readiedItems: readiedTotal,
-      stowedItems: stowedTotal
-    }));
+    const newInventory = {
+      ...inventoryData,
+      encumbrance: {
+        ...inventoryData.encumbrance,
+        readiedItems: readiedTotal,
+        stowedItems: stowedTotal
+      }
+    };
+    onInventoryChange(newInventory);
+  };
+
+  const updateEncumbranceMax = (type, value) => {
+    const newInventory = {
+      ...inventory,
+      encumbrance: {
+        ...inventory.encumbrance,
+        [type]: parseInt(value) || 0
+      }
+    };
+    onInventoryChange(newInventory);
   };
 
   return (
@@ -158,7 +181,7 @@ const InventorySection = () => {
             <label>Silver Pieces:</label>
             <input
               type="number"
-              value={currency.silver}
+              value={inventory.currency.silver}
               onChange={(e) => updateCurrency('silver', e.target.value)}
             />
           </div>
@@ -166,11 +189,11 @@ const InventorySection = () => {
             <label>Gold Pieces:</label>
             <input
               type="number"
-              value={currency.gold}
+              value={inventory.currency.gold}
               onChange={(e) => updateCurrency('gold', e.target.value)}
             />
           </div>
-          {currency.other.map((c) => (
+          {inventory.currency.other.map((c) => (
             <div key={c.name} className="currency-item">
               <div className="custom-currency-header">
                 <label>{c.name}:</label>
@@ -207,34 +230,28 @@ const InventorySection = () => {
           <div className="encumbrance-item">
             <label>Readied Items:</label>
             <div className="encumbrance-tracker">
-              <span className={encumbrance.readiedItems > encumbrance.readiedMax ? 'exceeded' : ''}>
-                {encumbrance.readiedItems}
+              <span className={inventory.encumbrance.readiedItems > inventory.encumbrance.readiedMax ? 'exceeded' : ''}>
+                {inventory.encumbrance.readiedItems}
               </span>
               <span>/</span>
               <input
                 type="number"
-                value={encumbrance.readiedMax}
-                onChange={(e) => setEncumbrance(prev => ({
-                  ...prev,
-                  readiedMax: parseInt(e.target.value) || 0
-                }))}
+                value={inventory.encumbrance.readiedMax}
+                onChange={(e) => updateEncumbranceMax('readiedMax', e.target.value)}
               />
             </div>
           </div>
           <div className="encumbrance-item">
             <label>Stowed Items:</label>
             <div className="encumbrance-tracker">
-              <span className={encumbrance.stowedItems > encumbrance.stowedMax ? 'exceeded' : ''}>
-                {encumbrance.stowedItems}
+              <span className={inventory.encumbrance.stowedItems > inventory.encumbrance.stowedMax ? 'exceeded' : ''}>
+                {inventory.encumbrance.stowedItems}
               </span>
               <span>/</span>
               <input
                 type="number"
-                value={encumbrance.stowedMax}
-                onChange={(e) => setEncumbrance(prev => ({
-                  ...prev,
-                  stowedMax: parseInt(e.target.value) || 0
-                }))}
+                value={inventory.encumbrance.stowedMax}
+                onChange={(e) => updateEncumbranceMax('stowedMax', e.target.value)}
               />
             </div>
           </div>
@@ -243,7 +260,7 @@ const InventorySection = () => {
 
       <section className="containers">
         <h3>Containers & Items</h3>
-        {containers.map((container) => (
+        {inventory.containers.map((container) => (
           <div key={container.id} className="container-box">
             <div className="container-header">
               {container.id === 'readied' || container.id === 'stowed' ? (

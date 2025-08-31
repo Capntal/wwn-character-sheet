@@ -3,6 +3,32 @@
 }
 
 /* Magic Type Selector */
+.magic-type-display {
+    margin: 1rem 0;
+}
+
+.magic-type-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    background: rgba(255, 255, 255, 0.3);
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.magic-type-info strong {
+    color: #8b4513;
+    font-size: 1.1em;
+}
+
+.class-controlled-note {
+    color: #5c2e0d;
+    font-style: italic;
+    font-size: 0.9em;
+}
+
 .magic-type-selector {
     display: flex;
     gap: 2rem;

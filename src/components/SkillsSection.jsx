@@ -41,19 +41,33 @@ const SkillsSection = ({
   attributes = {}, 
   skills: parentSkills = [], 
   foci: parentFoci = [],
+  skillPoints: parentSkillPoints = { total: 0, used: 0 },
+  characterLevel = 1,
   onSkillsChange,
-  onFociChange
+  onFociChange,
+  onSkillPointsChange
 }) => {
-  // Initialize skill points based on parent skills
+  // Initialize skill points from parent or calculate if needed
   const [skillPoints, setSkillPoints] = useState(() => {
-    const used = parentSkills.reduce((total, skill) => {
-      return total + (skill.level > 0 ? skill.level : 0);
-    }, 0);
-    return {
-      total: used, // Initialize total to match used points
-      used: used
-    };
+    if (parentSkillPoints.total === 0 && parentSkillPoints.used === 0 && parentSkills.length > 0) {
+      // Calculate initial values if parent state is empty but skills exist
+      const used = calculateSkillPointsFromArray(parentSkills);
+      return {
+        total: used,
+        used: used
+      };
+    }
+    return parentSkillPoints;
   });
+
+  const calculateSkillPointsFromArray = (skillsArray) => {
+    return skillsArray.reduce((total, skill) => {
+      if (skill.level >= 0) {
+        return total + (skill.level + 1);
+      }
+      return total;
+    }, 0);
+  };
 
   // Convert array format to object format for internal use
   const [skillsState, setSkillsState] = useState(() => {
@@ -89,6 +103,21 @@ const SkillsSection = ({
   const setSkills = (updater) => {
     setSkillsState(prevSkills => {
       const newSkills = typeof updater === 'function' ? updater(prevSkills) : updater;
+      
+      // Calculate new skill points
+      const used = calculateSkillPoints(newSkills);
+      const newSkillPoints = {
+        ...skillPoints,
+        used: used,
+        total: Math.max(skillPoints.total, used) // Increase total if needed
+      };
+      
+      // Update local skill points
+      setSkillPoints(newSkillPoints);
+      
+      // Update parent skill points
+      onSkillPointsChange?.(newSkillPoints);
+      
       // Convert to array format and notify parent
       const skillsArray = Object.entries(newSkills)
         .filter(([_, data]) => data.level > -1) // Only include trained skills
@@ -128,8 +157,9 @@ const SkillsSection = ({
 
   const calculateSkillPoints = (skills) => {
     return Object.values(skills).reduce((total, skill) => {
-      if (skill.level > 0) {
-        return total + skill.level;
+      if (skill.level >= 0) {
+        // Level-0 costs 1 point, Level-1 costs 2 points, etc.
+        return total + (skill.level + 1);
       }
       return total;
     }, 0);
@@ -144,16 +174,6 @@ const SkillsSection = ({
           [field]: field === 'level' ? parseInt(value) : value
         }
       };
-      
-      // Update used skill points
-      if (field === 'level') {
-        const usedPoints = calculateSkillPoints(newSkills);
-        setSkillPoints(prev => ({
-          ...prev,
-          used: usedPoints,
-          total: Math.max(prev.total, usedPoints) // Increase total if needed
-        }));
-      }
       
       return newSkills;
     });
@@ -182,14 +202,12 @@ const SkillsSection = ({
         <div className="skill-points-tracker">
           <div className="skill-points-info">
             <label>Total Skill Points:</label>
-            <input
-              type="number"
-              value={skillPoints.total}
-              onChange={(e) => setSkillPoints(prev => ({
-                ...prev,
-                total: parseInt(e.target.value) || 0
-              }))}
-            />
+            <div className="skill-points-calculation">
+              <span className="skill-points-total">{skillPoints.total}</span>
+              <span className="skill-points-formula">
+                (Level {characterLevel}: {characterLevel === 1 ? '4 base' : `4 base + ${(characterLevel - 1) * 3} for levels 2-${characterLevel}`})
+              </span>
+            </div>
           </div>
           <div className="skill-points-info">
             <label>Points Used:</label>

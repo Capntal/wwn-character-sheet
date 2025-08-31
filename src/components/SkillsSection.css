@@ -36,6 +36,28 @@
   text-align: center;
 }
 
+.skill-points-calculation {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.skill-points-total {
+  font-weight: 600;
+  padding: 0.25rem 0.5rem;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 3px;
+  min-width: 30px;
+  text-align: center;
+}
+
+.skill-points-formula {
+  font-size: 0.8em;
+  color: #5c2e0d;
+  font-style: italic;
+  text-align: center;
+}
+
 .points-exceeded {
   color: #a83232;
   border-color: #a83232;

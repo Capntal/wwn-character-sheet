@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import './CharacterSheet.css';
 import MainTab from './MainTab';
 import SkillsSection from './SkillsSection';
@@ -50,15 +50,140 @@ const CharacterSheet = () => {
     // Skills and Foci
     skills: [],
     foci: [],
+    skillPoints: {
+      total: 0,
+      used: 0
+    },
     
     // Equipment and Resources
-    inventory: [],
+    inventory: {
+      currency: {
+        silver: 0,
+        gold: 0,
+        other: []
+      },
+      containers: [
+        {
+          id: 'readied',
+          name: 'Readied Items',
+          description: 'Quickly accessible items that count toward Readied encumbrance',
+          items: []
+        },
+        {
+          id: 'stowed',
+          name: 'Stowed Items',
+          description: 'Items in backpack or bags that count toward Stowed encumbrance',
+          items: []
+        }
+      ],
+      encumbrance: {
+        readiedItems: 0,
+        readiedMax: 4,
+        stowedItems: 0,
+        stowedMax: 10
+      }
+    },
     experience: 0,
     silver: 0,
     
+    // Combat
+    combatStats: {
+      baseAttackBonus: 0,
+      initiative: 0,
+      strain: 0,
+      maxStrain: 0
+    },
+    weapons: [{
+      name: '',
+      damage: '',
+      attribute: 'strength',
+      shock: {
+        damage: '',
+        ac: ''
+      },
+      notes: ''
+    }],
+    
     // Magic
-    spells: [],
+    magic: {
+      magicType: 'none',
+      tradition: '',
+      spellLevels: {
+        1: { known: false, prepared: 0, max: 0 },
+        2: { known: false, prepared: 0, max: 0 },
+        3: { known: false, prepared: 0, max: 0 },
+        4: { known: false, prepared: 0, max: 0 },
+        5: { known: false, prepared: 0, max: 0 }
+      },
+      spells: [],
+      arts: []
+    },
   });
+
+  // Automatically set magic type based on selected class
+  useEffect(() => {
+    if (!selectedClass) return; // Don't update if no class is selected
+
+    let newMagicType = 'none';
+    
+    switch (selectedClass) {
+      case 'warrior':
+      case 'expert':
+        newMagicType = 'none';
+        break;
+      case 'mage':
+        newMagicType = 'full';
+        break;
+      case 'adventurer':
+        // Keep current magic type for adventurer (partial mage option)
+        return;
+      default:
+        newMagicType = 'none';
+    }
+
+    // Only update if the magic type is different
+    setCharacter(prev => {
+      if (prev.magic.magicType !== newMagicType) {
+        return {
+          ...prev,
+          magic: {
+            ...prev.magic,
+            magicType: newMagicType,
+            // Reset spells and arts when changing magic type
+            ...(newMagicType === 'none' && {
+              spells: [],
+              arts: [],
+              tradition: ''
+            })
+          }
+        };
+      }
+      return prev;
+    });
+  }, [selectedClass]);
+
+  // Automatically calculate skill points based on level
+  useEffect(() => {
+    const calculateSkillPoints = (level) => {
+      // Level 1: 4 points, then +3 points per additional level
+      return 4 + ((level - 1) * 3);
+    };
+
+    const newTotal = calculateSkillPoints(characterLevel);
+    
+    setCharacter(prev => {
+      if (prev.skillPoints.total !== newTotal) {
+        return {
+          ...prev,
+          skillPoints: {
+            ...prev.skillPoints,
+            total: newTotal
+          }
+        };
+      }
+      return prev;
+    });
+  }, [characterLevel]);
 
   const tabs = [
     {
@@ -89,8 +214,11 @@ const CharacterSheet = () => {
           }}
           skills={character.skills}
           foci={character.foci}
+          skillPoints={character.skillPoints}
+          characterLevel={characterLevel}
           onSkillsChange={(skills) => setCharacter(prev => ({ ...prev, skills }))}
           onFociChange={(foci) => setCharacter(prev => ({ ...prev, foci }))}
+          onSkillPointsChange={(skillPoints) => setCharacter(prev => ({ ...prev, skillPoints }))}
         />
       )
     },
@@ -110,9 +238,13 @@ const CharacterSheet = () => {
           armorClass={character.armorClass}
           hitPoints={character.hitPoints}
           savingThrows={character.savingThrows}
+          combatStats={character.combatStats}
+          weapons={character.weapons}
           onArmorClassChange={(ac) => setCharacter(prev => ({ ...prev, armorClass: ac }))}
           onHitPointsChange={(hp) => setCharacter(prev => ({ ...prev, hitPoints: hp }))}
           onSavingThrowsChange={(st) => setCharacter(prev => ({ ...prev, savingThrows: st }))}
+          onCombatStatsChange={(stats) => setCharacter(prev => ({ ...prev, combatStats: stats }))}
+          onWeaponsChange={(weapons) => setCharacter(prev => ({ ...prev, weapons }))}
         />
       )
     },
@@ -122,9 +254,7 @@ const CharacterSheet = () => {
       content: (
         <InventorySection
           inventory={character.inventory}
-          silver={character.silver}
           onInventoryChange={(inventory) => setCharacter(prev => ({ ...prev, inventory }))}
-          onSilverChange={(silver) => setCharacter(prev => ({ ...prev, silver }))}
         />
       )
     },
@@ -133,11 +263,11 @@ const CharacterSheet = () => {
       label: 'Magic',
       content: (
         <SpellsSection
-          spells={character.spells || []}
+          magic={character.magic}
           selectedClass={selectedClass}
           level={characterLevel}
           wisdom={character.wisdom}
-          onSpellsChange={(spells) => setCharacter(prev => ({ ...prev, spells }))}
+          onMagicChange={(magic) => setCharacter(prev => ({ ...prev, magic }))}
         />
       )
     },

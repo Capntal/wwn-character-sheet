@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import './CombatSection.css';
 
 const calculateAttackBonus = (baseAttack, attribute) => {
@@ -14,36 +13,23 @@ const calculateAttackBonus = (baseAttack, attribute) => {
   return baseAttack + attrMod;
 };
 
-const CombatSection = ({ attributes = {} }) => {
-  const [combatStats, setCombatStats] = useState({
-    baseAttackBonus: 0,
-    initiative: 0,
-    strain: 0,
-    maxStrain: 0
-  });
-
-  const [weapons, setWeapons] = useState([
-    { 
-      name: '', 
-      damage: '', 
-      attribute: 'strength',
-      shock: {
-        damage: '',
-        ac: ''
-      },
-      notes: '' 
-    }
-  ]);
-
+const CombatSection = ({ 
+  attributes = {},
+  combatStats,
+  weapons,
+  onCombatStatsChange,
+  onWeaponsChange
+}) => {
   const handleCombatStatChange = (stat, value) => {
-    setCombatStats(prev => ({
-      ...prev,
+    const newStats = {
+      ...combatStats,
       [stat]: parseInt(value) || 0
-    }));
+    };
+    onCombatStatsChange(newStats);
   };
 
   const handleWeaponChange = (index, field, value, subField = null) => {
-    setWeapons(prev => prev.map((weapon, i) => {
+    const newWeapons = weapons.map((weapon, i) => {
       if (i !== index) return weapon;
       
       if (subField) {
@@ -60,11 +46,12 @@ const CombatSection = ({ attributes = {} }) => {
         ...weapon,
         [field]: value
       };
-    }));
+    });
+    onWeaponsChange(newWeapons);
   };
 
   const addWeapon = () => {
-    setWeapons(prev => [...prev, {
+    const newWeapons = [...weapons, {
       name: '',
       damage: '',
       attribute: 'strength',
@@ -73,11 +60,13 @@ const CombatSection = ({ attributes = {} }) => {
         ac: ''
       },
       notes: ''
-    }]);
+    }];
+    onWeaponsChange(newWeapons);
   };
 
   const removeWeapon = (index) => {
-    setWeapons(prev => prev.filter((_, i) => i !== index));
+    const newWeapons = weapons.filter((_, i) => i !== index);
+    onWeaponsChange(newWeapons);
   };
 
   return (

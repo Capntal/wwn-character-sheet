@@ -1,42 +1,57 @@
-import { useState } from 'react';
 import './SpellsSection.css';
 
-const SpellsSection = () => {
-  const [magicType, setMagicType] = useState('none');
-  const [tradition, setTradition] = useState('');
-  const [preparedSpells, setPreparedSpells] = useState({
-    total: 0,
-    used: 0
-  });
-
-  const [spellLevels, setSpellLevels] = useState({
-    1: { known: false, prepared: 0, max: 0 },
-    2: { known: false, prepared: 0, max: 0 },
-    3: { known: false, prepared: 0, max: 0 },
-    4: { known: false, prepared: 0, max: 0 },
-    5: { known: false, prepared: 0, max: 0 }
-  });
-
-  const [spellsList, setSpellsList] = useState([]);
-  const [artsList, setArtsList] = useState([]);
-
+const SpellsSection = ({ magic, selectedClass, onMagicChange }) => {
+  const getMagicTypeFromClass = (classType) => {
+    switch (classType) {
+      case 'warrior':
+      case 'expert':
+        return 'Non-Magical';
+      case 'mage':
+        return 'Full Mage';
+      case 'adventurer':
+        return magic.magicType === 'full' ? 'Full Mage' : 
+               magic.magicType === 'partial' ? 'Partial Mage' : 'Non-Magical';
+      default:
+        return 'Non-Magical';
+    }
+  };
   const handleMagicTypeChange = (type) => {
-    setMagicType(type);
+    let newMagic = {
+      ...magic,
+      magicType: type
+    };
+    
     // Reset spells/arts when changing type
     if (type === 'none') {
-      setSpellsList([]);
-      setArtsList([]);
+      newMagic = {
+        ...newMagic,
+        spells: [],
+        arts: []
+      };
     }
+    onMagicChange(newMagic);
+  };
+
+  const updateTradition = (value) => {
+    const newMagic = {
+      ...magic,
+      tradition: value
+    };
+    onMagicChange(newMagic);
   };
 
   const updateSpellLevel = (level, field, value) => {
-    setSpellLevels(prev => ({
-      ...prev,
-      [level]: {
-        ...prev[level],
-        [field]: field === 'known' ? value : parseInt(value) || 0
+    const newMagic = {
+      ...magic,
+      spellLevels: {
+        ...magic.spellLevels,
+        [level]: {
+          ...magic.spellLevels[level],
+          [field]: field === 'known' ? value : parseInt(value) || 0
+        }
       }
-    }));
+    };
+    onMagicChange(newMagic);
   };
 
   const addSpell = () => {
@@ -52,19 +67,31 @@ const SpellsSection = () => {
       save: '',
       notes: ''
     };
-    setSpellsList(prev => [...prev, newSpell]);
+    const newMagic = {
+      ...magic,
+      spells: [...magic.spells, newSpell]
+    };
+    onMagicChange(newMagic);
   };
 
   const updateSpell = (id, field, value) => {
-    setSpellsList(prev => prev.map(spell =>
-      spell.id === id
-        ? { ...spell, [field]: field === 'level' || field === 'prepared' ? parseInt(value) || 0 : value }
-        : spell
-    ));
+    const newMagic = {
+      ...magic,
+      spells: magic.spells.map(spell =>
+        spell.id === id
+          ? { ...spell, [field]: field === 'level' || field === 'prepared' ? parseInt(value) || 0 : value }
+          : spell
+      )
+    };
+    onMagicChange(newMagic);
   };
 
   const removeSpell = (id) => {
-    setSpellsList(prev => prev.filter(spell => spell.id !== id));
+    const newMagic = {
+      ...magic,
+      spells: magic.spells.filter(spell => spell.id !== id)
+    };
+    onMagicChange(newMagic);
   };
 
   const addArt = () => {
@@ -78,77 +105,90 @@ const SpellsSection = () => {
       range: '',
       notes: ''
     };
-    setArtsList(prev => [...prev, newArt]);
+    const newMagic = {
+      ...magic,
+      arts: [...magic.arts, newArt]
+    };
+    onMagicChange(newMagic);
   };
 
   const updateArt = (id, field, value) => {
-    setArtsList(prev => prev.map(art =>
-      art.id === id
-        ? { ...art, [field]: field === 'commitment' ? parseInt(value) || 0 : value }
-        : art
-    ));
+    const newMagic = {
+      ...magic,
+      arts: magic.arts.map(art =>
+        art.id === id
+          ? { ...art, [field]: field === 'commitment' ? parseInt(value) || 0 : value }
+          : art
+      )
+    };
+    onMagicChange(newMagic);
   };
 
   const removeArt = (id) => {
-    setArtsList(prev => prev.filter(art => art.id !== id));
+    const newMagic = {
+      ...magic,
+      arts: magic.arts.filter(art => art.id !== id)
+    };
+    onMagicChange(newMagic);
   };
 
   return (
     <div className="spells-section">
       <section className="magic-type">
         <h3>Magic Type</h3>
-        <div className="magic-type-selector">
-          <label>
-            <input
-              type="radio"
-              name="magicType"
-              value="none"
-              checked={magicType === 'none'}
-              onChange={(e) => handleMagicTypeChange(e.target.value)}
-            />
-            Non-Magical
-          </label>
-          <label>
-            <input
-              type="radio"
-              name="magicType"
-              value="full"
-              checked={magicType === 'full'}
-              onChange={(e) => handleMagicTypeChange(e.target.value)}
-            />
-            Full Mage
-          </label>
-          <label>
-            <input
-              type="radio"
-              name="magicType"
-              value="partial"
-              checked={magicType === 'partial'}
-              onChange={(e) => handleMagicTypeChange(e.target.value)}
-            />
-            Partial Mage
-          </label>
+        <div className="magic-type-display">
+          <div className="magic-type-info">
+            <strong>{getMagicTypeFromClass(selectedClass)}</strong>
+            <span className="class-controlled-note">
+              (Determined by class: {selectedClass ? selectedClass.charAt(0).toUpperCase() + selectedClass.slice(1) : 'None'})
+            </span>
+          </div>
+          {selectedClass === 'adventurer' && (
+            <div className="magic-type-selector">
+              <p>Adventurer may choose magic type:</p>
+              <label>
+                <input
+                  type="radio"
+                  name="magicType"
+                  value="none"
+                  checked={magic.magicType === 'none'}
+                  onChange={(e) => handleMagicTypeChange(e.target.value)}
+                />
+                Non-Magical
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="magicType"
+                  value="partial"
+                  checked={magic.magicType === 'partial'}
+                  onChange={(e) => handleMagicTypeChange(e.target.value)}
+                />
+                Partial Mage
+              </label>
+            </div>
+          )}
         </div>
       </section>
 
-      {magicType !== 'none' && (
+      {magic.magicType !== 'none' && (
         <section className="magic-details">
           <div className="tradition-input">
             <label>Magical Tradition:</label>
             <input
               type="text"
-              value={tradition}
-              onChange={(e) => setTradition(e.target.value)}
+              value={magic.tradition}
+              onChange={(e) => updateTradition(e.target.value)}
               placeholder="e.g., High Church, Necromancer, Elementalist..."
             />
           </div>
 
-                              {(magicType === 'full' || magicType === 'partial') && (
+          {(magic.magicType === 'full' || magic.magicType === 'partial') && (
             <>
               <div className="spell-slots">
                 <h4>Spell Levels</h4>
                 <div className="spell-levels-grid">
-                  {Object.entries(spellLevels).map(([level, data]) => (
+                  {Object.entries(magic.spellLevels).map(([level, data]) => (
                     <div key={level} className="spell-level">
                       <div className="spell-level-header">
                         <label>Level {level}</label>
@@ -190,7 +230,7 @@ const SpellsSection = () => {
 
                 <div className="spells-list">
                   <h4>Spells</h4>
-                  {spellsList.map(spell => (
+                  {magic.spells.map(spell => (
                     <div key={spell.id} className="spell-entry">
                       <input
                         type="text"
@@ -283,7 +323,7 @@ const SpellsSection = () => {
 
               <div className="arts-list">
                 <h4>Arts</h4>
-                {artsList.map(art => (
+                {magic.arts.map(art => (
                   <div key={art.id} className="art-entry">
                     <input
                       type="text"
