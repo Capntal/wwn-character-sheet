@@ -185,6 +185,103 @@ const CharacterSheet = () => {
     });
   }, [characterLevel]);
 
+  // Remove this duplicate function since it's now only used in the useEffect above
+  // const calculateBaseAttackBonus = (selectedClass, level) => { ... }
+
+  // Add useEffect to automatically update base attack bonus when class or level changes
+  useEffect(() => {
+    const calculateBaseAttackBonus = (selectedClass, level) => {
+      if (!selectedClass || level < 1) return 0;
+      
+      // Get the class data - all classes use d6, but with different modifiers
+      const classData = {
+        warrior: {
+          name: 'Warrior',
+          hitDie: 'd6',
+          hitDieModifier: 2, // d6+2 per level
+          attackBonus: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        },
+        expert: {
+          name: 'Expert', 
+          hitDie: 'd6',
+          hitDieModifier: 0, // d6+0 per level
+          attackBonus: [0, 1, 1, 2, 2, 3, 3, 4, 4, 5]
+        },
+        mage: {
+          name: 'Mage',
+          hitDie: 'd6',
+          hitDieModifier: -2, // d6-2 per level (minimum 1)
+          attackBonus: [0, 0, 0, 0, 1, 1, 1, 1, 1, 2]
+        },
+        adventurer: {
+          name: 'Adventurer',
+          hitDie: 'd6',
+          hitDieModifier: 1, // d6+1 per level
+          attackBonus: [0, 1, 2, 2, 3, 4, 4, 5, 6, 6]
+        }
+      };
+
+      const classInfo = classData[selectedClass];
+      if (!classInfo) return 0;
+      
+      // Level is 1-based, but array is 0-based
+      const bonusIndex = Math.min(level - 1, classInfo.attackBonus.length - 1);
+      return classInfo.attackBonus[bonusIndex];
+    };
+
+    const newBaseAttackBonus = calculateBaseAttackBonus(selectedClass, characterLevel);
+    
+    // Only update if the value has actually changed
+    if (character.combatStats.baseAttackBonus !== newBaseAttackBonus) {
+      setCharacter(prevChar => ({
+        ...prevChar,
+        combatStats: {
+          ...prevChar.combatStats,
+          baseAttackBonus: newBaseAttackBonus
+        }
+      }));
+    }
+  }, [selectedClass, characterLevel]);
+
+  // Add useEffect to automatically update initiative based on dexterity modifier
+  useEffect(() => {
+    const getModifier = (value) => {
+      if (value <= 3) return -2;
+      if (value <= 7) return -1;
+      if (value <= 13) return 0;
+      if (value <= 17) return 1;
+      return 2;
+    };
+
+    const newInitiative = getModifier(character.dexterity);
+    
+    // Only update if the value has actually changed
+    if (character.combatStats.initiative !== newInitiative) {
+      setCharacter(prevChar => ({
+        ...prevChar,
+        combatStats: {
+          ...prevChar.combatStats,
+          initiative: newInitiative
+        }
+      }));
+    }
+  }, [character.dexterity]);
+
+  // Add the missing callback functions
+  const handleCombatStatsChange = (newCombatStats) => {
+    setCharacter(prev => ({
+      ...prev,
+      combatStats: newCombatStats
+    }));
+  };
+
+  const handleWeaponsChange = (newWeapons) => {
+    setCharacter(prev => ({
+      ...prev,
+      weapons: newWeapons
+    }));
+  };
+
   const tabs = [
     {
       id: 'main',
@@ -226,7 +323,7 @@ const CharacterSheet = () => {
       id: 'combat',
       label: 'Combat',
       content: (
-        <CombatSection
+        <CombatSection 
           attributes={{
             strength: character.strength,
             dexterity: character.dexterity,
@@ -235,16 +332,12 @@ const CharacterSheet = () => {
             wisdom: character.wisdom,
             charisma: character.charisma
           }}
-          armorClass={character.armorClass}
-          hitPoints={character.hitPoints}
-          savingThrows={character.savingThrows}
           combatStats={character.combatStats}
           weapons={character.weapons}
-          onArmorClassChange={(ac) => setCharacter(prev => ({ ...prev, armorClass: ac }))}
-          onHitPointsChange={(hp) => setCharacter(prev => ({ ...prev, hitPoints: hp }))}
-          onSavingThrowsChange={(st) => setCharacter(prev => ({ ...prev, savingThrows: st }))}
-          onCombatStatsChange={(stats) => setCharacter(prev => ({ ...prev, combatStats: stats }))}
-          onWeaponsChange={(weapons) => setCharacter(prev => ({ ...prev, weapons }))}
+          onCombatStatsChange={handleCombatStatsChange}
+          onWeaponsChange={handleWeaponsChange}
+          selectedClass={selectedClass}
+          characterLevel={characterLevel}
         />
       )
     },

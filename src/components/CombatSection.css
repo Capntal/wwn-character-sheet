@@ -151,3 +151,28 @@
 .add-weapon:hover {
     background: #5c2e0d;
 }
+
+.calculated-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.stat-value {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #8b4513;
+    padding: 0.5rem;
+    background-color: rgba(255, 255, 255, 0.3);
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    text-align: center;
+    min-width: 3rem;
+}
+
+.stat-info {
+    font-size: 0.8rem;
+    color: #8b4513;
+    font-style: italic;
+    text-align: center;
+}

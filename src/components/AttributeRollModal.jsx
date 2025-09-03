@@ -3,6 +3,7 @@ import './AttributeRollModal.css';
 
 const AttributeRollModal = ({ isOpen, onClose, onSave, currentAttributes }) => {
   const [rolledScores, setRolledScores] = useState([]);
+  const [useStandardArray, setUseStandardArray] = useState(false);
   const [assignments, setAssignments] = useState({
     strength: null,
     dexterity: null,
@@ -11,9 +12,19 @@ const AttributeRollModal = ({ isOpen, onClose, onSave, currentAttributes }) => {
     wisdom: null,
     charisma: null
   });
+  const [fourteenOverrides, setFourteenOverrides] = useState({
+    strength: false,
+    dexterity: false,
+    constitution: false,
+    intelligence: false,
+    wisdom: false,
+    charisma: false
+  });
 
   // Track which score indices are assigned
   const [assignedIndices, setAssignedIndices] = useState(new Set());
+
+  const standardArray = [14, 12, 11, 10, 9, 7];
 
   const rollDice = useCallback(() => {
     const roll3d6 = () => {
@@ -23,6 +34,7 @@ const AttributeRollModal = ({ isOpen, onClose, onSave, currentAttributes }) => {
 
     const newScores = Array(6).fill(0).map(() => roll3d6());
     setRolledScores(newScores);
+    setUseStandardArray(false);
     // Reset assignments when new scores are rolled
     setAssignments({
       strength: null,
@@ -33,7 +45,38 @@ const AttributeRollModal = ({ isOpen, onClose, onSave, currentAttributes }) => {
       charisma: null
     });
     setAssignedIndices(new Set());
+    setFourteenOverrides({
+      strength: false,
+      dexterity: false,
+      constitution: false,
+      intelligence: false,
+      wisdom: false,
+      charisma: false
+    });
   }, []);
+
+  const useStandardArrayScores = () => {
+    setUseStandardArray(true);
+    setRolledScores([]);
+    // Reset assignments when switching to standard array
+    setAssignments({
+      strength: null,
+      dexterity: null,
+      constitution: null,
+      intelligence: null,
+      wisdom: null,
+      charisma: null
+    });
+    setAssignedIndices(new Set());
+    setFourteenOverrides({
+      strength: false,
+      dexterity: false,
+      constitution: false,
+      intelligence: false,
+      wisdom: false,
+      charisma: false
+    });
+  };
 
   const handleAssignment = (attribute, scoreData) => {
     const [scoreIndex, score] = scoreData ? scoreData.split(',').map(Number) : [null, null];
@@ -61,16 +104,44 @@ const AttributeRollModal = ({ isOpen, onClose, onSave, currentAttributes }) => {
     setAssignments(newAssignments);
   };
 
+  const handleFourteenOverride = (attribute, isChecked) => {
+    setFourteenOverrides(prev => {
+      const newOverrides = { ...prev };
+      
+      // If checking this attribute, uncheck all others (only one can be 14)
+      if (isChecked) {
+        Object.keys(newOverrides).forEach(attr => {
+          newOverrides[attr] = attr === attribute;
+        });
+      } else {
+        newOverrides[attribute] = false;
+      }
+      
+      return newOverrides;
+    });
+  };
+
   const handleSave = () => {
     // Only save if all attributes have been assigned
     if (Object.values(assignments).every(value => value !== null)) {
       const finalAssignments = {};
       Object.entries(assignments).forEach(([attr, value]) => {
-        finalAssignments[attr] = Number(value.split(',')[1]);
+        const baseScore = Number(value.split(',')[1]);
+        // Apply 14 override only for rolled stats, not standard array
+        const finalScore = (!useStandardArray && fourteenOverrides[attr]) ? 14 : baseScore;
+        finalAssignments[attr] = finalScore;
       });
       onSave(finalAssignments);
       onClose();
     }
+  };
+
+  const getAvailableScores = () => {
+    return useStandardArray ? standardArray : rolledScores;
+  };
+
+  const hasAnyScores = () => {
+    return useStandardArray || rolledScores.length > 0;
   };
 
   if (!isOpen) return null;
@@ -78,27 +149,38 @@ const AttributeRollModal = ({ isOpen, onClose, onSave, currentAttributes }) => {
   return (
     <div className="modal-overlay">
       <div className="attribute-roll-modal">
-        <h3>Roll Attributes</h3>
+        <h3>Set Attributes</h3>
         
         <div className="scores-section">
-          <button className="roll-button" onClick={rollDice}>
-            Roll 3d6 × 6
-          </button>
-          {rolledScores.length > 0 && (
+          <div className="score-method-buttons">
+            <button className="roll-button" onClick={rollDice}>
+              Roll 3d6 × 6
+            </button>
+            <button className="array-button" onClick={useStandardArrayScores}>
+              Use Standard Array
+            </button>
+          </div>
+          
+          {hasAnyScores() && (
             <div className="rolled-scores">
-              <h4>Available Scores:</h4>
+              <h4>Available Scores {useStandardArray ? '(Standard Array)' : '(Rolled)'}:</h4>
               <div className="scores-list">
-                {rolledScores.map((score, index) => (
+                {getAvailableScores().map((score, index) => (
                   <span key={index} className="score">
                     {score}
                   </span>
                 ))}
               </div>
+              {!useStandardArray && (
+                <p className="fourteen-note">
+                  Note: You can set one attribute to 14 using the checkboxes below.
+                </p>
+              )}
             </div>
           )}
         </div>
 
-        {rolledScores.length > 0 && (
+        {hasAnyScores() && (
           <div className="attributes-assignment">
             <h4>Assign Scores:</h4>
             <div className="attributes-grid">
@@ -110,7 +192,7 @@ const AttributeRollModal = ({ isOpen, onClose, onSave, currentAttributes }) => {
                     onChange={(e) => handleAssignment(attribute, e.target.value)}
                   >
                     <option value="">Select score...</option>
-                    {rolledScores.map((score, index) => (
+                    {getAvailableScores().map((score, index) => (
                       <option 
                         key={index} 
                         value={`${index},${score}`}
@@ -120,9 +202,21 @@ const AttributeRollModal = ({ isOpen, onClose, onSave, currentAttributes }) => {
                       </option>
                     ))}
                   </select>
-                  <span className="current-value">
-                    Current: {currentAttributes[attribute]}
-                  </span>
+                  <div className="current-value-section">
+                    <span className="current-value">
+                      Current: {currentAttributes[attribute]}
+                    </span>
+                    {!useStandardArray && assignments[attribute] && (
+                      <div className="fourteen-override">
+                        <input
+                          type="checkbox"
+                          checked={fourteenOverrides[attribute]}
+                          onChange={(e) => handleFourteenOverride(attribute, e.target.checked)}
+                        />
+                        <span>Set to 14</span>
+                      </div>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>

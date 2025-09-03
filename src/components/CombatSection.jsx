@@ -18,7 +18,9 @@ const CombatSection = ({
   combatStats,
   weapons,
   onCombatStatsChange,
-  onWeaponsChange
+  onWeaponsChange,
+  selectedClass,
+  characterLevel 
 }) => {
   const handleCombatStatChange = (stat, value) => {
     const newStats = {
@@ -76,34 +78,42 @@ const CombatSection = ({
         <div className="combat-stats-grid">
           <div>
             <label>Base Attack Bonus:</label>
-            <input
-              type="number"
-              value={combatStats.baseAttackBonus}
-              onChange={(e) => handleCombatStatChange('baseAttackBonus', e.target.value)}
-            />
+            <div className="calculated-stat">
+              <span className="stat-value">{combatStats.baseAttackBonus}</span>
+              <span className="stat-info">
+                (Level {characterLevel} {selectedClass ? selectedClass.charAt(0).toUpperCase() + selectedClass.slice(1) : 'No Class'})
+              </span>
+            </div>
           </div>
           <div>
-            <label>Initiative:</label>
-            <input
-              type="number"
-              value={combatStats.initiative}
-              onChange={(e) => handleCombatStatChange('initiative', e.target.value)}
-            />
+            <label>Initiative Modifier:</label>
+            <div className="calculated-stat">
+              <span className="stat-value">{combatStats.initiative >= 0 ? `+${combatStats.initiative}` : combatStats.initiative}</span>
+              <span className="stat-info">
+                (Dexterity {attributes.dexterity}, modifier {combatStats.initiative >= 0 ? `+${combatStats.initiative}` : combatStats.initiative})
+              </span>
+            </div>
           </div>
           <div>
-            <label>Current Strain:</label>
+            <label>System Strain:</label>
             <input
               type="number"
               value={combatStats.strain}
-              onChange={(e) => handleCombatStatChange('strain', e.target.value)}
+              onChange={(e) => onCombatStatsChange({
+                ...combatStats,
+                strain: parseInt(e.target.value) || 0
+              })}
             />
           </div>
           <div>
-            <label>Max Strain:</label>
+            <label>Max System Strain:</label>
             <input
               type="number"
               value={combatStats.maxStrain}
-              onChange={(e) => handleCombatStatChange('maxStrain', e.target.value)}
+              onChange={(e) => onCombatStatsChange({
+                ...combatStats,
+                maxStrain: parseInt(e.target.value) || 0
+              })}
             />
           </div>
         </div>
