@@ -1,7 +1,7 @@
 import './SpellsSection.css';
 
-const SpellsSection = ({ magic, selectedClass, onMagicChange }) => {
-  const getMagicTypeFromClass = (classType) => {
+const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, onMagicChange }) => {
+  const getMagicTypeFromClass = (classType, adventurerType) => {
     switch (classType) {
       case 'warrior':
       case 'expert':
@@ -9,8 +9,18 @@ const SpellsSection = ({ magic, selectedClass, onMagicChange }) => {
       case 'mage':
         return 'Full Mage';
       case 'adventurer':
-        return magic.magicType === 'full' ? 'Full Mage' : 
-               magic.magicType === 'partial' ? 'Partial Mage' : 'Non-Magical';
+        if (!adventurerType) return 'Select Adventurer Type';
+        switch (adventurerType) {
+          case 'warrior-expert':
+            return 'Non-Magical';
+          case 'expert-mage':
+          case 'mage-warrior':
+            return 'Partial Mage';
+          case 'dual-mage':
+            return 'Full Mage';
+          default:
+            return 'Non-Magical';
+        }
       default:
         return 'Non-Magical';
     }
@@ -138,36 +148,13 @@ const SpellsSection = ({ magic, selectedClass, onMagicChange }) => {
         <h3>Magic Type</h3>
         <div className="magic-type-display">
           <div className="magic-type-info">
-            <strong>{getMagicTypeFromClass(selectedClass)}</strong>
+            <strong>{getMagicTypeFromClass(selectedClass, selectedAdventurerType)}</strong>
             <span className="class-controlled-note">
-              (Determined by class: {selectedClass ? selectedClass.charAt(0).toUpperCase() + selectedClass.slice(1) : 'None'})
+              (Determined by class: {selectedClass === 'adventurer' && selectedAdventurerType ? 
+                `Adventurer (${selectedAdventurerType.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join('/')})` :
+                selectedClass ? selectedClass.charAt(0).toUpperCase() + selectedClass.slice(1) : 'None'})
             </span>
           </div>
-          {selectedClass === 'adventurer' && (
-            <div className="magic-type-selector">
-              <p>Adventurer may choose magic type:</p>
-              <label>
-                <input
-                  type="radio"
-                  name="magicType"
-                  value="none"
-                  checked={magic.magicType === 'none'}
-                  onChange={(e) => handleMagicTypeChange(e.target.value)}
-                />
-                Non-Magical
-              </label>
-              <label>
-                <input
-                  type="radio"
-                  name="magicType"
-                  value="partial"
-                  checked={magic.magicType === 'partial'}
-                  onChange={(e) => handleMagicTypeChange(e.target.value)}
-                />
-                Partial Mage
-              </label>
-            </div>
-          )}
         </div>
       </section>
 

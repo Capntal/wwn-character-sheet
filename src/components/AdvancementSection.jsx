@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import './AdvancementSection.css';
 
-const AdvancementSection = ({ level, onLevelChange, selectedClass, hitPoints, onHitPointsChange, constitution }) => {
+const AdvancementSection = ({ level, onLevelChange, selectedClass, selectedAdventurerType, hitPoints, onHitPointsChange, constitution }) => {
   const [experiencePoints, setExperiencePoints] = useState(0);
   const [advancementStyle, setAdvancementStyle] = useState('fast');
 
@@ -16,6 +16,11 @@ const AdvancementSection = ({ level, onLevelChange, selectedClass, hitPoints, on
   const rollHitPoints = () => {
     if (!selectedClass) {
       alert('Please select a class first');
+      return;
+    }
+
+    if (selectedClass === 'adventurer' && !selectedAdventurerType) {
+      alert('Please select an adventurer type first');
       return;
     }
 
@@ -34,6 +39,23 @@ const AdvancementSection = ({ level, onLevelChange, selectedClass, hitPoints, on
         break;
       case 'expert':
         // No modifier for expert
+        break;
+      case 'adventurer':
+        // Handle adventurer sub-classes
+        switch (selectedAdventurerType) {
+          case 'warrior-expert':
+          case 'mage-warrior':
+            levelModifier = level * 2; // Warrior hybrid gets +2 per level
+            break;
+          case 'expert-mage':
+            // No modifier for expert hybrid
+            break;
+          case 'dual-mage':
+            levelModifier = -level; // Dual mage gets -1 per level
+            break;
+          default:
+            break;
+        }
         break;
       default:
         return;
@@ -147,8 +169,33 @@ const AdvancementSection = ({ level, onLevelChange, selectedClass, hitPoints, on
         {selectedClass && (
           <p className="hit-dice-info">
             Current Hit Dice: {level}d6
-            {selectedClass === 'warrior' ? ` +${level * 2}` : 
-             selectedClass === 'mage' ? ` -${level}` : ''}
+            {(() => {
+              // Calculate class modifier display
+              let classModifier = '';
+              if (selectedClass === 'warrior') {
+                classModifier = ` +${level * 2}`;
+              } else if (selectedClass === 'mage') {
+                classModifier = ` -${level}`;
+              } else if (selectedClass === 'expert') {
+                classModifier = ''; // No modifier for expert
+              } else if (selectedClass === 'adventurer') {
+                switch (selectedAdventurerType) {
+                  case 'warrior-expert':
+                  case 'mage-warrior':
+                    classModifier = ` +${level * 2}`;
+                    break;
+                  case 'expert-mage':
+                    classModifier = ''; // No modifier for expert hybrid
+                    break;
+                  case 'dual-mage':
+                    classModifier = ` -${level}`;
+                    break;
+                  default:
+                    classModifier = '';
+                }
+              }
+              return classModifier;
+            })()}
             {getConstitutionModifier(constitution) !== 0 ? 
               ` ${getConstitutionModifier(constitution) > 0 ? '+' : ''}${getConstitutionModifier(constitution) * level} (CON)` : 
               ''}

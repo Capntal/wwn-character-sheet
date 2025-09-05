@@ -1,13 +1,31 @@
 import { memo } from 'react';
 import './MainTab.css';
 
-const MainTab = memo(({ character, setCharacter, selectedClass, characterLevel, setIsAttributeModalOpen }) => {
+const MainTab = memo(({ character, setCharacter, selectedClass, selectedAdventurerType, characterLevel, setIsAttributeModalOpen }) => {
   const getModifier = (value) => {
     if (value <= 3) return -2;
     if (value <= 7) return -1;
     if (value <= 13) return 0;
     if (value <= 17) return 1;
     return 2;
+  };
+
+  const getDisplayClassName = () => {
+    if (!selectedClass) return 'None Selected';
+    
+    const className = selectedClass.charAt(0).toUpperCase() + selectedClass.slice(1);
+    
+    if (selectedClass === 'adventurer' && selectedAdventurerType) {
+      const adventurerTypeNames = {
+        'warrior-expert': 'Warrior/Expert',
+        'expert-mage': 'Expert/Mage',
+        'mage-warrior': 'Mage/Warrior',
+        'dual-mage': 'Dual Mage'
+      };
+      return `Adventurer (${adventurerTypeNames[selectedAdventurerType]})`;
+    }
+    
+    return className;
   };
 
   return (
@@ -22,7 +40,7 @@ const MainTab = memo(({ character, setCharacter, selectedClass, characterLevel, 
           <div>
             <label>Class:</label>
             <span className="class-display">
-              {selectedClass ? selectedClass.charAt(0).toUpperCase() + selectedClass.slice(1) : 'None Selected'}
+              {getDisplayClassName()}
             </span>
           </div>
           <div>

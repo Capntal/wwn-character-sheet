@@ -446,6 +446,7 @@ const CharacterSheet = () => {
           character={character}
           setCharacter={setCharacter}
           selectedClass={selectedClass}
+          selectedAdventurerType={selectedAdventurerType}
           characterLevel={characterLevel}
           setIsAttributeModalOpen={setIsAttributeModalOpen}
         />
@@ -514,6 +515,7 @@ const CharacterSheet = () => {
         <SpellsSection
           magic={character.magic}
           selectedClass={selectedClass}
+          selectedAdventurerType={selectedAdventurerType}
           level={characterLevel}
           wisdom={character.wisdom}
           onMagicChange={(magic) => setCharacter(prev => ({ ...prev, magic }))}
@@ -538,6 +540,7 @@ const CharacterSheet = () => {
           level={characterLevel} 
           onLevelChange={setCharacterLevel}
           selectedClass={selectedClass}
+          selectedAdventurerType={selectedAdventurerType}
           hitPoints={character.hitPoints}
           experience={character.experience}
           onHitPointsChange={(hp) => setCharacter(prev => ({ ...prev, hitPoints: hp }))}
