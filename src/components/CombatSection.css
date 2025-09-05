@@ -4,7 +4,7 @@
 
 .combat-stats-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     gap: 1rem;
     margin-bottom: 2rem;
 }
@@ -175,4 +175,49 @@
     color: #8b4513;
     font-style: italic;
     text-align: center;
+}
+
+/* Saving Throws Section */
+.saving-throws {
+    margin-top: 2rem;
+    margin-bottom: 2rem;
+}
+
+.saves-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+}
+
+.saves-grid > div {
+    padding: 0.5rem;
+}
+
+/* Health and Strain Section */
+.health-strain-section {
+    margin-top: 2rem;
+    margin-bottom: 2rem;
+    background: rgba(255, 255, 255, 0.3);
+    border: 1px solid #8b4513;
+    border-radius: 5px;
+    padding: 1rem;
+}
+
+.health-strain-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+}
+
+.health-strain-grid > div {
+    padding: 0.5rem;
+}
+
+.health-strain-grid input {
+    width: 100%;
+    padding: 0.5rem;
+    margin-top: 0.25rem;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.7);
 }

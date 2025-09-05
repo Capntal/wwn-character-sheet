@@ -16,6 +16,7 @@ const CharacterSheet = () => {
   const [characterLevel, setCharacterLevel] = useState(1);
   const [isAttributeModalOpen, setIsAttributeModalOpen] = useState(false);
   const [selectedClass, setSelectedClass] = useState('');
+  const [selectedAdventurerType, setSelectedAdventurerType] = useState('');
   const [character, setCharacter] = useState({
     // Basic Info
     name: '',
@@ -89,9 +90,16 @@ const CharacterSheet = () => {
     // Combat
     combatStats: {
       baseAttackBonus: 0,
+      meleeAttackBonus: 0,
+      rangedAttackBonus: 0,
       initiative: 0,
       strain: 0,
-      maxStrain: 0
+      maxStrain: 0,
+      damage: 0,
+      physicalSave: 16,
+      evasionSave: 16,
+      mentalSave: 16,
+      luckSave: 16
     },
     weapons: [{
       name: '',
@@ -120,9 +128,14 @@ const CharacterSheet = () => {
     },
   });
 
-  // Automatically set magic type based on selected class
+  // Automatically set magic type based on selected class and adventurer type
   useEffect(() => {
     if (!selectedClass) return; // Don't update if no class is selected
+
+    // Clear adventurer type if not adventurer class
+    if (selectedClass !== 'adventurer' && selectedAdventurerType) {
+      setSelectedAdventurerType('');
+    }
 
     let newMagicType = 'none';
     
@@ -135,8 +148,23 @@ const CharacterSheet = () => {
         newMagicType = 'full';
         break;
       case 'adventurer':
-        // Keep current magic type for adventurer (partial mage option)
-        return;
+        // Handle adventurer sub-classes
+        switch (selectedAdventurerType) {
+          case 'warrior-expert':
+            newMagicType = 'none';
+            break;
+          case 'expert-mage':
+          case 'mage-warrior':
+            newMagicType = 'partial';
+            break;
+          case 'dual-mage':
+            newMagicType = 'full';
+            break;
+          default:
+            // Don't update if no adventurer type is selected yet
+            return;
+        }
+        break;
       default:
         newMagicType = 'none';
     }
@@ -160,7 +188,7 @@ const CharacterSheet = () => {
       }
       return prev;
     });
-  }, [selectedClass]);
+  }, [selectedClass, selectedAdventurerType]);
 
   // Automatically calculate skill points based on level
   useEffect(() => {
@@ -190,7 +218,7 @@ const CharacterSheet = () => {
 
   // Add useEffect to automatically update base attack bonus when class or level changes
   useEffect(() => {
-    const calculateBaseAttackBonus = (selectedClass, level) => {
+    const calculateBaseAttackBonus = (selectedClass, selectedAdventurerType, level) => {
       if (!selectedClass || level < 1) return 0;
       
       // Get the class data - all classes use d6, but with different modifiers
@@ -213,15 +241,39 @@ const CharacterSheet = () => {
           hitDieModifier: -2, // d6-2 per level (minimum 1)
           attackBonus: [0, 0, 0, 0, 1, 1, 1, 1, 1, 2]
         },
-        adventurer: {
-          name: 'Adventurer',
+        'warrior-expert': {
+          name: 'Warrior/Expert',
           hitDie: 'd6',
-          hitDieModifier: 1, // d6+1 per level
-          attackBonus: [0, 1, 2, 2, 3, 4, 4, 5, 6, 6]
+          hitDieModifier: 2,
+          attackBonus: [1, 2, 2, 3, 4, 5, 5, 6, 6, 7]
+        },
+        'expert-mage': {
+          name: 'Expert/Mage',
+          hitDie: 'd6',
+          hitDieModifier: 0,
+          attackBonus: [0, 1, 1, 2, 2, 3, 3, 4, 4, 5]
+        },
+        'mage-warrior': {
+          name: 'Mage/Warrior',
+          hitDie: 'd6',
+          hitDieModifier: 2,
+          attackBonus: [1, 2, 2, 3, 4, 5, 5, 6, 6, 7]
+        },
+        'dual-mage': {
+          name: 'Dual Mage',
+          hitDie: 'd6',
+          hitDieModifier: -2,
+          attackBonus: [0, 0, 0, 0, 1, 1, 1, 1, 1, 2]
         }
       };
 
-      const classInfo = classData[selectedClass];
+      // For adventurer class, use the sub-class data
+      let classKey = selectedClass;
+      if (selectedClass === 'adventurer' && selectedAdventurerType) {
+        classKey = selectedAdventurerType;
+      }
+
+      const classInfo = classData[classKey];
       if (!classInfo) return 0;
       
       // Level is 1-based, but array is 0-based
@@ -229,7 +281,7 @@ const CharacterSheet = () => {
       return classInfo.attackBonus[bonusIndex];
     };
 
-    const newBaseAttackBonus = calculateBaseAttackBonus(selectedClass, characterLevel);
+    const newBaseAttackBonus = calculateBaseAttackBonus(selectedClass, selectedAdventurerType, characterLevel);
     
     // Only update if the value has actually changed
     if (character.combatStats.baseAttackBonus !== newBaseAttackBonus) {
@@ -241,7 +293,7 @@ const CharacterSheet = () => {
         }
       }));
     }
-  }, [selectedClass, characterLevel]);
+  }, [selectedClass, selectedAdventurerType, characterLevel]);
 
   // Add useEffect to automatically update initiative based on dexterity modifier
   useEffect(() => {
@@ -266,6 +318,109 @@ const CharacterSheet = () => {
       }));
     }
   }, [character.dexterity]);
+
+  // Add useEffect to automatically update melee attack bonus
+  useEffect(() => {
+    const getModifier = (value) => {
+      if (value <= 3) return -2;
+      if (value <= 7) return -1;
+      if (value <= 13) return 0;
+      if (value <= 17) return 1;
+      return 2;
+    };
+
+    const newMeleeAttackBonus = character.combatStats.baseAttackBonus + getModifier(character.strength);
+    
+    // Only update if the value has actually changed
+    if (character.combatStats.meleeAttackBonus !== newMeleeAttackBonus) {
+      setCharacter(prevChar => ({
+        ...prevChar,
+        combatStats: {
+          ...prevChar.combatStats,
+          meleeAttackBonus: newMeleeAttackBonus
+        }
+      }));
+    }
+  }, [character.combatStats.baseAttackBonus, character.strength]);
+
+  // Add useEffect to automatically update ranged attack bonus
+  useEffect(() => {
+    const getModifier = (value) => {
+      if (value <= 3) return -2;
+      if (value <= 7) return -1;
+      if (value <= 13) return 0;
+      if (value <= 17) return 1;
+      return 2;
+    };
+
+    const newRangedAttackBonus = character.combatStats.baseAttackBonus + getModifier(character.dexterity);
+    
+    // Only update if the value has actually changed
+    if (character.combatStats.rangedAttackBonus !== newRangedAttackBonus) {
+      setCharacter(prevChar => ({
+        ...prevChar,
+        combatStats: {
+          ...prevChar.combatStats,
+          rangedAttackBonus: newRangedAttackBonus
+        }
+      }));
+    }
+  }, [character.combatStats.baseAttackBonus, character.dexterity]);
+
+  // Add useEffect to automatically update saving throws
+  useEffect(() => {
+    const getModifier = (value) => {
+      if (value <= 3) return -2;
+      if (value <= 7) return -1;
+      if (value <= 13) return 0;
+      if (value <= 17) return 1;
+      return 2;
+    };
+
+    const strMod = getModifier(character.strength);
+    const dexMod = getModifier(character.dexterity);
+    const conMod = getModifier(character.constitution);
+    const intMod = getModifier(character.intelligence);
+    const wisMod = getModifier(character.wisdom);
+
+    const newPhysicalSave = 16 - characterLevel - Math.max(strMod, conMod);
+    const newEvasionSave = 16 - characterLevel - Math.max(dexMod, intMod);
+    const newMentalSave = 16 - characterLevel - Math.max(wisMod, conMod);
+    const newLuckSave = 16 - characterLevel;
+
+    if (character.combatStats.physicalSave !== newPhysicalSave ||
+        character.combatStats.evasionSave !== newEvasionSave ||
+        character.combatStats.mentalSave !== newMentalSave ||
+        character.combatStats.luckSave !== newLuckSave) {
+      
+      setCharacter(prevChar => ({
+        ...prevChar,
+        combatStats: {
+          ...prevChar.combatStats,
+          physicalSave: newPhysicalSave,
+          evasionSave: newEvasionSave,
+          mentalSave: newMentalSave,
+          luckSave: newLuckSave
+        }
+      }));
+    }
+  }, [characterLevel, character.strength, character.dexterity, character.constitution, character.intelligence, character.wisdom]);
+
+  // Add useEffect to automatically update max system strain based on constitution
+  useEffect(() => {
+    const newMaxStrain = character.constitution;
+    
+    // Only update if the value has actually changed
+    if (character.combatStats.maxStrain !== newMaxStrain) {
+      setCharacter(prevChar => ({
+        ...prevChar,
+        combatStats: {
+          ...prevChar.combatStats,
+          maxStrain: newMaxStrain
+        }
+      }));
+    }
+  }, [character.constitution]);
 
   // Add the missing callback functions
   const handleCombatStatsChange = (newCombatStats) => {
@@ -334,6 +489,7 @@ const CharacterSheet = () => {
           }}
           combatStats={character.combatStats}
           weapons={character.weapons}
+          hitPoints={character.hitPoints}
           onCombatStatsChange={handleCombatStatsChange}
           onWeaponsChange={handleWeaponsChange}
           selectedClass={selectedClass}
@@ -367,7 +523,12 @@ const CharacterSheet = () => {
     {
       id: 'class',
       label: 'Class',
-      content: <ClassSection selectedClass={selectedClass} setSelectedClass={setSelectedClass} />
+      content: <ClassSection 
+        selectedClass={selectedClass} 
+        setSelectedClass={setSelectedClass}
+        selectedAdventurerType={selectedAdventurerType}
+        setSelectedAdventurerType={setSelectedAdventurerType}
+      />
     },
     {
       id: 'advancement',

@@ -17,6 +17,7 @@ const CombatSection = ({
   attributes = {},
   combatStats,
   weapons,
+  hitPoints,
   onCombatStatsChange,
   onWeaponsChange,
   selectedClass,
@@ -86,6 +87,24 @@ const CombatSection = ({
             </div>
           </div>
           <div>
+            <label>Melee Attack Bonus:</label>
+            <div className="calculated-stat">
+              <span className="stat-value">{combatStats.meleeAttackBonus >= 0 ? `+${combatStats.meleeAttackBonus}` : combatStats.meleeAttackBonus}</span>
+              <span className="stat-info">
+                (Base {combatStats.baseAttackBonus} + STR {attributes.strength})
+              </span>
+            </div>
+          </div>
+          <div>
+            <label>Ranged Attack Bonus:</label>
+            <div className="calculated-stat">
+              <span className="stat-value">{combatStats.rangedAttackBonus >= 0 ? `+${combatStats.rangedAttackBonus}` : combatStats.rangedAttackBonus}</span>
+              <span className="stat-info">
+                (Base {combatStats.baseAttackBonus} + DEX {attributes.dexterity})
+              </span>
+            </div>
+          </div>
+          <div>
             <label>Initiative Modifier:</label>
             <div className="calculated-stat">
               <span className="stat-value">{combatStats.initiative >= 0 ? `+${combatStats.initiative}` : combatStats.initiative}</span>
@@ -93,6 +112,33 @@ const CombatSection = ({
                 (Dexterity {attributes.dexterity}, modifier {combatStats.initiative >= 0 ? `+${combatStats.initiative}` : combatStats.initiative})
               </span>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Health and Strain Section */}
+      <section className="health-strain-section">
+        <h3>Health & Strain</h3>
+        <div className="health-strain-grid">
+          <div>
+            <label>Total HP:</label>
+            <div className="calculated-stat">
+              <span className="stat-value">{hitPoints || 0}</span>
+              <span className="stat-info">
+                (From Advancement Tab)
+              </span>
+            </div>
+          </div>
+          <div>
+            <label>Damage:</label>
+            <input
+              type="number"
+              value={combatStats.damage}
+              onChange={(e) => onCombatStatsChange({
+                ...combatStats,
+                damage: parseInt(e.target.value) || 0
+              })}
+            />
           </div>
           <div>
             <label>System Strain:</label>
@@ -107,19 +153,53 @@ const CombatSection = ({
           </div>
           <div>
             <label>Max System Strain:</label>
-            <input
-              type="number"
-              value={combatStats.maxStrain}
-              onChange={(e) => onCombatStatsChange({
-                ...combatStats,
-                maxStrain: parseInt(e.target.value) || 0
-              })}
-            />
+            <div className="calculated-stat">
+              <span className="stat-value">{attributes.constitution || 10}</span>
+              <span className="stat-info">
+                (Constitution Score)
+              </span>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="weapons">
+      {/* Add Saving Throws Section */}
+      <div className="saving-throws">
+        <h4>Saving Throws</h4>
+        <div className="saves-grid">
+          <div>
+            <label>Physical Save:</label>
+            <div className="calculated-stat">
+              <span className="stat-value">{combatStats.physicalSave}</span>
+              <span className="stat-info">(16 - Level {characterLevel} - STR/CON)</span>
+            </div>
+          </div>
+          <div>
+            <label>Evasion Save:</label>
+            <div className="calculated-stat">
+              <span className="stat-value">{combatStats.evasionSave}</span>
+              <span className="stat-info">(16 - Level {characterLevel} - DEX/INT)</span>
+            </div>
+          </div>
+          <div>
+            <label>Mental Save:</label>
+            <div className="calculated-stat">
+              <span className="stat-value">{combatStats.mentalSave}</span>
+              <span className="stat-info">(16 - Level {characterLevel} - WIS/CON)</span>
+            </div>
+          </div>
+          <div>
+            <label>Luck Save:</label>
+            <div className="calculated-stat">
+              <span className="stat-value">{combatStats.luckSave}</span>
+              <span className="stat-info">(16 - Level {characterLevel})</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Weapons Section */}
+      <div className="weapons">
         <h3>Weapons</h3>
         {weapons.map((weapon, index) => (
           <div key={index} className="weapon-entry">
@@ -208,7 +288,7 @@ const CombatSection = ({
         >
           Add Weapon
         </button>
-      </section>
+      </div>
     </div>
   );
 };
