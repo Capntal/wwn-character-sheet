@@ -43,7 +43,36 @@
     color: #5c2e0d;
 }
 
-.detail-item input:focus {
+.detail-item select {
+    padding: 0.5rem;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.7);
+    color: #5c2e0d;
+    font-family: inherit;
+}
+
+.background-selection {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.background-select {
+    width: 100%;
+}
+
+.custom-background-input {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.7);
+    color: #5c2e0d;
+    font-style: italic;
+}
+
+.custom-background-input:focus {
     outline: none;
     border-color: #a0522d;
     background-color: rgba(255, 255, 255, 0.9);

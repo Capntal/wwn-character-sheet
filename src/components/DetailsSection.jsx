@@ -1,6 +1,66 @@
+import { useState } from 'react';
 import './DetailsSection.css';
 
+// Common WWN backgrounds
+const BACKGROUND_OPTIONS = [
+  'Artisan',
+  'Barbarian',
+  'Carter',
+  'Courtesan',
+  'Criminal',
+  'Dilettante',
+  'Entertainer',
+  'Farmer',
+  'Hunter',
+  'Laborer',
+  'Merchant',
+  'Noble',
+  'Nomad',
+  'Official',
+  'Peasant',
+  'Physician',
+  'Pilot',
+  'Politician',
+  'Priest',
+  'Sailor',
+  'Scholar',
+  'Soldier',
+  'Spacer',
+  'Technician',
+  'Thug',
+  'Vagabond',
+  'Worker',
+  'Custom'
+];
+
 const DetailsSection = ({ character, setCharacter }) => {
+  // Determine if current background is custom or from the list
+  const isCustomBackground = character.background && !BACKGROUND_OPTIONS.slice(0, -1).includes(character.background);
+  const [selectedBackground, setSelectedBackground] = useState(
+    isCustomBackground ? 'Custom' : (character.background || '')
+  );
+  const [customBackground, setCustomBackground] = useState(
+    isCustomBackground ? character.background : ''
+  );
+
+  const handleBackgroundChange = (value) => {
+    setSelectedBackground(value);
+    if (value !== 'Custom') {
+      setCustomBackground('');
+      setCharacter({...character, background: value});
+    } else {
+      // If switching to custom, keep the current custom value
+      setCharacter({...character, background: customBackground});
+    }
+  };
+
+  const handleCustomBackgroundChange = (value) => {
+    setCustomBackground(value);
+    if (selectedBackground === 'Custom') {
+      setCharacter({...character, background: value});
+    }
+  };
+
   return (
     <div className="details-section">
       <section className="character-details">
@@ -17,12 +77,29 @@ const DetailsSection = ({ character, setCharacter }) => {
           </div>
           <div className="detail-item">
             <label>Background:</label>
-            <input
-              type="text"
-              value={character.background}
-              onChange={(e) => setCharacter({...character, background: e.target.value})}
-              placeholder="Character background"
-            />
+            <div className="background-selection">
+              <select
+                value={selectedBackground}
+                onChange={(e) => handleBackgroundChange(e.target.value)}
+                className="background-select"
+              >
+                <option value="">Select a background...</option>
+                {BACKGROUND_OPTIONS.map(bg => (
+                  <option key={bg} value={bg}>
+                    {bg}
+                  </option>
+                ))}
+              </select>
+              {selectedBackground === 'Custom' && (
+                <input
+                  type="text"
+                  value={customBackground}
+                  onChange={(e) => handleCustomBackgroundChange(e.target.value)}
+                  placeholder="Enter custom background"
+                  className="custom-background-input"
+                />
+              )}
+            </div>
           </div>
           <div className="detail-item">
             <label>Species:</label>

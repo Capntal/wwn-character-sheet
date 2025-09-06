@@ -1,6 +1,45 @@
 import React, { useState } from 'react';
 import './FocusModal.css';
 
+// Common WWN Foci
+const FOCUS_OPTIONS = [
+  'Alert',
+  'Armored Magic',
+  'Armsmaster',
+  'Artisan',
+  'Assassin',
+  'Authority',
+  'Close Combatant',
+  'Connected',
+  'Cultured',
+  'Die Hard',
+  'Deadeye',
+  'Dealmaker',
+  'Developed Attribute',
+  'Gifted Chirurgeon',
+  'Henchkeeper',
+  'Impervious Defense',
+  'Impostor',
+  'Lucky',
+  'Nullifier',
+  'Poisoner',
+  'Polymath',
+  'Rider',
+  'Shocking Assault',
+  'Sniper\'s Eye',
+  'Special Origin',
+  'Specialist',
+  'Spirit Familiar',
+  'Trapmaster',
+  'Unarmed Combatant',
+  'Unique Gift',
+  'Valiant Defender',
+  'Well Met',
+  'Whirlwind Assault',
+  'Xenoblooded',
+  'Custom'
+];
+
 const FocusModal = ({ isOpen, onClose, onAccept }) => {
   const [focusData, setFocusData] = useState({
     name: '',
@@ -8,13 +47,40 @@ const FocusModal = ({ isOpen, onClose, onAccept }) => {
     description: ''
   });
 
+  const [selectedFocus, setSelectedFocus] = useState('');
+  const [customFocus, setCustomFocus] = useState('');
+
+  const handleFocusChange = (value) => {
+    setSelectedFocus(value);
+    if (value !== 'Custom') {
+      setCustomFocus('');
+      setFocusData(prev => ({ ...prev, name: value }));
+    } else {
+      // If switching to custom, use the current custom value
+      setFocusData(prev => ({ ...prev, name: customFocus }));
+    }
+  };
+
+  const handleCustomFocusChange = (value) => {
+    setCustomFocus(value);
+    if (selectedFocus === 'Custom') {
+      setFocusData(prev => ({ ...prev, name: value }));
+    }
+  };
+
+  const resetForm = () => {
+    setFocusData({ name: '', level: 1, description: '' });
+    setSelectedFocus('');
+    setCustomFocus('');
+  };
+
   if (!isOpen) return null;
 
   const handleSubmit = (e) => {
     e.preventDefault();
     if (focusData.name.trim()) {
       onAccept(focusData);
-      setFocusData({ name: '', level: 1, description: '' }); // Reset form
+      resetForm(); // Reset form
     }
   };
 
@@ -25,13 +91,30 @@ const FocusModal = ({ isOpen, onClose, onAccept }) => {
         <form onSubmit={handleSubmit}>
           <div className="form-group">
             <label htmlFor="focusName">Focus Name</label>
-            <input
-              type="text"
-              id="focusName"
-              value={focusData.name}
-              onChange={(e) => setFocusData(prev => ({ ...prev, name: e.target.value }))}
-              placeholder="Enter focus name..."
-            />
+            <div className="focus-selection">
+              <select
+                id="focusName"
+                value={selectedFocus}
+                onChange={(e) => handleFocusChange(e.target.value)}
+                className="focus-select"
+              >
+                <option value="">Select a focus...</option>
+                {FOCUS_OPTIONS.map(focus => (
+                  <option key={focus} value={focus}>
+                    {focus}
+                  </option>
+                ))}
+              </select>
+              {selectedFocus === 'Custom' && (
+                <input
+                  type="text"
+                  value={customFocus}
+                  onChange={(e) => handleCustomFocusChange(e.target.value)}
+                  placeholder="Enter custom focus name"
+                  className="custom-focus-input"
+                />
+              )}
+            </div>
           </div>
           
           <div className="form-group">
@@ -64,7 +147,7 @@ const FocusModal = ({ isOpen, onClose, onAccept }) => {
               type="button" 
               className="cancel-button"
               onClick={() => {
-                setFocusData({ name: '', level: 1, description: '' }); // Reset form
+                resetForm(); // Reset form
                 onClose();
               }}
             >
