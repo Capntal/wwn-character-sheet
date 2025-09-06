@@ -1,9 +1,16 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import './SkillsSection.css';
 import FocusModal from './FocusModal';
 
-// Skills with their default attribute associations
-const SKILL_LIST = [
+// Skills organized by type with their default attribute associations
+const COMBAT_SKILLS = [
+  { name: 'Magic', defaultAttr: 'wisdom' },
+  { name: 'Punch', defaultAttr: 'strength' },
+  { name: 'Shoot', defaultAttr: 'dexterity' },
+  { name: 'Stab', defaultAttr: 'dexterity' }
+];
+
+const NON_COMBAT_SKILLS = [
   { name: 'Administer', defaultAttr: 'wisdom' },
   { name: 'Connect', defaultAttr: 'charisma' },
   { name: 'Convince', defaultAttr: 'charisma' },
@@ -12,19 +19,19 @@ const SKILL_LIST = [
   { name: 'Heal', defaultAttr: 'intelligence' },
   { name: 'Know', defaultAttr: 'intelligence' },
   { name: 'Lead', defaultAttr: 'charisma' },
-  { name: 'Magic', defaultAttr: 'wisdom' },
   { name: 'Notice', defaultAttr: 'wisdom' },
   { name: 'Perform', defaultAttr: 'charisma' },
   { name: 'Pray', defaultAttr: 'wisdom' },
-  { name: 'Punch', defaultAttr: 'strength' },
   { name: 'Ride', defaultAttr: 'dexterity' },
   { name: 'Sail', defaultAttr: 'dexterity' },
-  { name: 'Shoot', defaultAttr: 'dexterity' },
   { name: 'Sneak', defaultAttr: 'dexterity' },
   { name: 'Survive', defaultAttr: 'wisdom' },
   { name: 'Trade', defaultAttr: 'charisma' },
   { name: 'Work', defaultAttr: 'strength' }
 ];
+
+// Combined skill list for backwards compatibility
+const SKILL_LIST = [...COMBAT_SKILLS, ...NON_COMBAT_SKILLS];
 
 const ATTRIBUTES = ['strength', 'dexterity', 'constitution', 'intelligence', 'wisdom', 'charisma'];
 
@@ -41,33 +48,61 @@ const SkillsSection = ({
   attributes = {}, 
   skills: parentSkills = [], 
   foci: parentFoci = [],
-  skillPoints: parentSkillPoints = { total: 0, used: 0 },
+  skillPoints: parentSkillPoints = { total: 0, used: 0, quickLearnerTotal: 0, quickLearnerUsed: 0 },
   characterLevel = 1,
+  selectedClass = '',
+  selectedAdventurerType = '',
   onSkillsChange,
   onFociChange,
   onSkillPointsChange
 }) => {
-  // Initialize skill points from parent or calculate if needed
-  const [skillPoints, setSkillPoints] = useState(() => {
-    if (parentSkillPoints.total === 0 && parentSkillPoints.used === 0 && parentSkills.length > 0) {
-      // Calculate initial values if parent state is empty but skills exist
-      const used = calculateSkillPointsFromArray(parentSkills);
-      return {
-        total: used,
-        used: used
-      };
-    }
-    return parentSkillPoints;
-  });
+  // Check if character has Quick Learner ability
+  const hasQuickLearner = () => {
+    if (selectedClass === 'expert') return true;
+    if (selectedClass === 'adventurer' && (selectedAdventurerType === 'warrior-expert' || selectedAdventurerType === 'expert-mage')) return true;
+    return false;
+  };
 
   const calculateSkillPointsFromArray = (skillsArray) => {
-    return skillsArray.reduce((total, skill) => {
-      if (skill.level >= 0) {
-        return total + (skill.level + 1);
-      }
-      return total;
-    }, 0);
+    const regular = skillsArray
+      .filter(skill => COMBAT_SKILLS.some(cs => cs.name === skill.name) && skill.level >= 0)
+      .reduce((total, skill) => total + (skill.level + 1), 0) +
+      skillsArray
+      .filter(skill => NON_COMBAT_SKILLS.some(ncs => ncs.name === skill.name) && skill.level >= 0 && !skill.usedQuickLearner)
+      .reduce((total, skill) => total + (skill.level + 1), 0);
+    
+    const quickLearner = skillsArray
+      .filter(skill => NON_COMBAT_SKILLS.some(ncs => ncs.name === skill.name) && skill.level >= 0 && skill.usedQuickLearner)
+      .reduce((total, skill) => total + (skill.level + 1), 0);
+    
+    return { regular, quickLearner };
   };
+
+  // Initialize skill points from parent or calculate if needed
+  const [skillPoints, setSkillPoints] = useState(() => {
+    const calculateProperTotal = (level) => 4 + ((level - 1) * 3);
+    const properTotal = calculateProperTotal(characterLevel);
+    const quickLearnerTotal = hasQuickLearner() ? characterLevel : 0;
+    
+    if (parentSkillPoints.total === 0 && parentSkillPoints.used === 0 && parentSkills.length > 0) {
+      // Calculate initial values if parent state is empty but skills exist
+      const { regular, quickLearner } = calculateSkillPointsFromArray(parentSkills);
+      return {
+        total: properTotal,
+        used: regular,
+        quickLearnerTotal: quickLearnerTotal,
+        quickLearnerUsed: quickLearner
+      };
+    }
+    
+    // Make sure we have the correct totals even if parent has wrong values
+    return {
+      ...parentSkillPoints,
+      total: properTotal,
+      quickLearnerTotal: quickLearnerTotal,
+      quickLearnerUsed: parentSkillPoints.quickLearnerUsed || 0
+    };
+  });
 
   // Convert array format to object format for internal use
   const [skillsState, setSkillsState] = useState(() => {
@@ -77,7 +112,8 @@ const SkillsSection = ({
       [skill.name]: { 
         level: -1, 
         notes: '',
-        selectedAttr: skill.defaultAttr
+        selectedAttr: skill.defaultAttr,
+        usedQuickLearner: false
       }
     }), {});
 
@@ -87,7 +123,8 @@ const SkillsSection = ({
         skillsObj[skill.name] = {
           level: skill.level ?? -1,
           notes: skill.notes || '',
-          selectedAttr: skill.selectedAttr || SKILL_LIST.find(s => s.name === skill.name)?.defaultAttr
+          selectedAttr: skill.selectedAttr || SKILL_LIST.find(s => s.name === skill.name)?.defaultAttr,
+          usedQuickLearner: skill.usedQuickLearner || false
         };
       }
     });
@@ -99,17 +136,44 @@ const SkillsSection = ({
   const [fociState, setFociState] = useState(parentFoci);
   const [isFocusModalOpen, setIsFocusModalOpen] = useState(false);
 
+  // Update skill points when character level changes
+  useEffect(() => {
+    const properTotal = calculateProperSkillPoints(characterLevel);
+    const quickLearnerTotal = hasQuickLearner() ? characterLevel : 0;
+    
+    if (skillPoints.total !== properTotal || skillPoints.quickLearnerTotal !== quickLearnerTotal) {
+      const newSkillPoints = {
+        ...skillPoints,
+        total: properTotal,
+        quickLearnerTotal: quickLearnerTotal
+      };
+      setSkillPoints(newSkillPoints);
+      onSkillPointsChange?.(newSkillPoints);
+    }
+  }, [characterLevel, selectedClass, selectedAdventurerType]);
+
+  // Calculate proper skill points based on character level
+  const calculateProperSkillPoints = (level) => {
+    // Level 1: 4 points, then +3 points per additional level
+    return 4 + ((level - 1) * 3);
+  };
+
   // Update parent state when skills change
   const setSkills = (updater) => {
     setSkillsState(prevSkills => {
       const newSkills = typeof updater === 'function' ? updater(prevSkills) : updater;
       
       // Calculate new skill points
-      const used = calculateSkillPoints(newSkills);
+      const { regular, quickLearner } = calculateSkillPoints(newSkills);
+      const properTotal = calculateProperSkillPoints(characterLevel);
+      const quickLearnerTotal = hasQuickLearner() ? characterLevel : 0;
+      
       const newSkillPoints = {
         ...skillPoints,
-        used: used,
-        total: Math.max(skillPoints.total, used) // Increase total if needed
+        used: regular,
+        total: properTotal,
+        quickLearnerUsed: quickLearner,
+        quickLearnerTotal: quickLearnerTotal
       };
       
       // Update local skill points
@@ -125,7 +189,8 @@ const SkillsSection = ({
           name,
           level: data.level,
           notes: data.notes,
-          selectedAttr: data.selectedAttr
+          selectedAttr: data.selectedAttr,
+          usedQuickLearner: data.usedQuickLearner
         }));
       onSkillsChange?.(skillsArray);
       return newSkills;
@@ -156,13 +221,18 @@ const SkillsSection = ({
   };
 
   const calculateSkillPoints = (skills) => {
-    return Object.values(skills).reduce((total, skill) => {
-      if (skill.level >= 0) {
-        // Level-0 costs 1 point, Level-1 costs 2 points, etc.
-        return total + (skill.level + 1);
-      }
-      return total;
-    }, 0);
+    const regular = Object.entries(skills)
+      .filter(([name, skill]) => skill.level >= 0 && (
+        COMBAT_SKILLS.some(cs => cs.name === name) || 
+        (NON_COMBAT_SKILLS.some(ncs => ncs.name === name) && !skill.usedQuickLearner)
+      ))
+      .reduce((total, [_, skill]) => total + (skill.level + 1), 0);
+    
+    const quickLearner = Object.entries(skills)
+      .filter(([name, skill]) => skill.level >= 0 && NON_COMBAT_SKILLS.some(ncs => ncs.name === name) && skill.usedQuickLearner)
+      .reduce((total, [_, skill]) => total + (skill.level + 1), 0);
+    
+    return { regular, quickLearner };
   };
 
   const handleSkillChange = (skillName, field, value) => {
@@ -179,6 +249,16 @@ const SkillsSection = ({
     });
   };
 
+  const toggleQuickLearnerUse = (skillName) => {
+    setSkills(prev => ({
+      ...prev,
+      [skillName]: {
+        ...prev[skillName],
+        usedQuickLearner: !prev[skillName].usedQuickLearner
+      }
+    }));
+  };
+
   const addFocus = () => {
     setFoci(prev => [...prev, { name: '', level: 1, description: '' }]);
   };
@@ -193,6 +273,81 @@ const SkillsSection = ({
 
   const removeFocus = (index) => {
     setFoci(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const renderSkillGroup = (skills, groupName) => {
+    const isNonCombat = groupName === 'Non-Combat Skills';
+    
+    return (
+      <div className="skill-group">
+        <h4 className="skill-group-title">{groupName}</h4>
+        <div className="skills-grid">
+          {skills.map(skill => {
+            const currentSkill = skillsState[skill.name];
+            const attrMod = calculateAttrMod(attributes[currentSkill.selectedAttr] || 10);
+            const skillBonus = currentSkill.level >= 0 ? currentSkill.level + attrMod : attrMod - 1;
+            const canUseQuickLearner = hasQuickLearner() && isNonCombat && currentSkill.level >= 0;
+            const regularExceeded = skillPoints.used > skillPoints.total;
+            const quickLearnerExceeded = skillPoints.quickLearnerUsed > skillPoints.quickLearnerTotal;
+            const isExceeded = currentSkill.usedQuickLearner ? quickLearnerExceeded : regularExceeded;
+            
+            return (
+              <div key={skill.name} className="skill-item">
+                <div className="skill-header">
+                  <label>{skill.name}</label>
+                  <select
+                    value={currentSkill.level}
+                    onChange={(e) => handleSkillChange(skill.name, 'level', e.target.value)}
+                    className={isExceeded ? 'points-exceeded' : ''}
+                  >
+                    {[-1, 0, 1, 2, 3, 4].map(level => (
+                      <option key={level} value={level}>
+                        {skillLevelToText(level)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="skill-details">
+                  <select
+                    value={currentSkill.selectedAttr}
+                    onChange={(e) => handleSkillChange(skill.name, 'selectedAttr', e.target.value)}
+                    className="attribute-select"
+                  >
+                    {ATTRIBUTES.map(attr => (
+                      <option key={attr} value={attr}>
+                        {attr.charAt(0).toUpperCase() + attr.slice(1)}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="skill-bonus" title="Total Skill Check Bonus">
+                    {skillBonus >= 0 ? `+${skillBonus}` : skillBonus}
+                  </div>
+                </div>
+                {canUseQuickLearner && (
+                  <div className="quick-learner-toggle">
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={currentSkill.usedQuickLearner}
+                        onChange={() => toggleQuickLearnerUse(skill.name)}
+                      />
+                      Use Quick Learner Point
+                    </label>
+                  </div>
+                )}
+                <input
+                  type="text"
+                  placeholder="Notes..."
+                  value={currentSkill.notes || ''}
+                  onChange={(e) => handleSkillChange(skill.name, 'notes', e.target.value)}
+                  className="skill-notes"
+                />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
   };
 
   return (
@@ -221,56 +376,36 @@ const SkillsSection = ({
               {skillPoints.total - skillPoints.used}
             </span>
           </div>
-        </div>
-        <div className="skills-grid">
-          {SKILL_LIST.map(skill => {
-            const currentSkill = skillsState[skill.name];
-            const attrMod = calculateAttrMod(attributes[currentSkill.selectedAttr] || 10);
-            const skillBonus = currentSkill.level >= 0 ? currentSkill.level + attrMod : attrMod - 1;
-            
-            return (
-              <div key={skill.name} className="skill-item">
-                <div className="skill-header">
-                  <label>{skill.name}</label>
-                  <select
-                    value={currentSkill.level}
-                    onChange={(e) => handleSkillChange(skill.name, 'level', e.target.value)}
-                    className={skillPoints.used > skillPoints.total ? 'points-exceeded' : ''}
-                  >
-                    {[-1, 0, 1, 2, 3, 4].map(level => (
-                      <option key={level} value={level}>
-                        {skillLevelToText(level)}
-                      </option>
-                    ))}
-                  </select>
+          
+          {hasQuickLearner() && (
+            <>
+              <div className="skill-points-info quick-learner">
+                <label>Quick Learner Points (Non-Combat Only):</label>
+                <div className="skill-points-calculation">
+                  <span className="skill-points-total">{skillPoints.quickLearnerTotal}</span>
+                  <span className="skill-points-formula">
+                    (Level {characterLevel}: 1 per level)
+                  </span>
                 </div>
-                <div className="skill-details">
-                  <select
-                    value={currentSkill.selectedAttr}
-                    onChange={(e) => handleSkillChange(skill.name, 'selectedAttr', e.target.value)}
-                    className="attribute-select"
-                  >
-                    {ATTRIBUTES.map(attr => (
-                      <option key={attr} value={attr}>
-                        {attr.charAt(0).toUpperCase() + attr.slice(1)}
-                      </option>
-                    ))}
-                  </select>
-                  <div className="skill-bonus" title="Total Skill Check Bonus">
-                    {skillBonus >= 0 ? `+${skillBonus}` : skillBonus}
-                  </div>
-                </div>
-                <input
-                  type="text"
-                  placeholder="Notes..."
-                  value={currentSkill.notes || ''}
-                  onChange={(e) => handleSkillChange(skill.name, 'notes', e.target.value)}
-                  className="skill-notes"
-                />
               </div>
-            );
-          })}
+              <div className="skill-points-info quick-learner">
+                <label>Quick Learner Used:</label>
+                <span className={skillPoints.quickLearnerUsed > skillPoints.quickLearnerTotal ? 'points-exceeded' : ''}>
+                  {skillPoints.quickLearnerUsed}
+                </span>
+              </div>
+              <div className="skill-points-info quick-learner">
+                <label>Quick Learner Remaining:</label>
+                <span className={skillPoints.quickLearnerUsed > skillPoints.quickLearnerTotal ? 'points-exceeded' : ''}>
+                  {skillPoints.quickLearnerTotal - skillPoints.quickLearnerUsed}
+                </span>
+              </div>
+            </>
+          )}
         </div>
+        
+        {renderSkillGroup(COMBAT_SKILLS, 'Combat Skills')}
+        {renderSkillGroup(NON_COMBAT_SKILLS, 'Non-Combat Skills')}
       </section>
 
       <section className="foci-list">

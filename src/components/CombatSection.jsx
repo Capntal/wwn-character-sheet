@@ -1,6 +1,7 @@
+import { useMemo } from 'react';
 import './CombatSection.css';
 
-const calculateAttackBonus = (baseAttack, attribute) => {
+const calculateAttackBonus = (baseAttack, attribute, skills, combatSkill) => {
   // WWN Attack Bonus calculation
   const attrMod = (() => {
     if (attribute <= 3) return -2;
@@ -10,7 +11,22 @@ const calculateAttackBonus = (baseAttack, attribute) => {
     return 2;
   })();
   
-  return baseAttack + attrMod;
+  // Get skill bonus - handle both array and object formats
+  let skill;
+  if (Array.isArray(skills)) {
+    skill = skills.find(s => s.name === combatSkill);
+  } else {
+    skill = skills && skills[combatSkill];
+  }
+  
+  let skillBonus = 0;
+  if (skill) {
+    // The skill bonus is just the skill level, not including attribute modifier
+    // since attribute is already accounted for separately
+    skillBonus = skill.level >= 0 ? skill.level : -1;
+  }
+  
+  return baseAttack + attrMod + skillBonus;
 };
 
 const CombatSection = ({ 
@@ -18,6 +34,7 @@ const CombatSection = ({
   combatStats,
   weapons,
   hitPoints,
+  skills = [],
   onCombatStatsChange,
   onWeaponsChange,
   selectedClass,
@@ -58,6 +75,7 @@ const CombatSection = ({
       name: '',
       damage: '',
       attribute: 'strength',
+      combatSkill: 'Punch', // Default combat skill with proper capitalization
       shock: {
         damage: '',
         ac: ''
@@ -71,6 +89,18 @@ const CombatSection = ({
     const newWeapons = weapons.filter((_, i) => i !== index);
     onWeaponsChange(newWeapons);
   };
+
+  // Memoized attack bonus calculations that will update when dependencies change
+  const weaponAttackBonuses = useMemo(() => {
+    return weapons.map(weapon => 
+      calculateAttackBonus(
+        combatStats.baseAttackBonus,
+        attributes[weapon.attribute] || 10,
+        skills,
+        weapon.combatSkill || 'Punch'
+      )
+    );
+  }, [weapons, combatStats.baseAttackBonus, attributes, skills]);
 
   return (
     <div className="combat-section">
@@ -220,17 +250,21 @@ const CombatSection = ({
                   <option value="strength">Strength</option>
                   <option value="dexterity">Dexterity</option>
                 </select>
+                <select
+                  value={weapon.combatSkill || 'Punch'}
+                  onChange={(e) => handleWeaponChange(index, 'combatSkill', e.target.value)}
+                  className="weapon-skill"
+                >
+                  <option value="Magic">Magic</option>
+                  <option value="Punch">Punch</option>
+                  <option value="Shoot">Shoot</option>
+                  <option value="Stab">Stab</option>
+                </select>
                 <div className="attack-bonus">
                   Attack Bonus: {
-                    calculateAttackBonus(
-                      combatStats.baseAttackBonus,
-                      attributes[weapon.attribute] || 10
-                    ) >= 0 ? '+' : ''
+                    (weaponAttackBonuses[index] || 0) >= 0 ? '+' : ''
                   }
-                  {calculateAttackBonus(
-                    combatStats.baseAttackBonus,
-                    attributes[weapon.attribute] || 10
-                  )}
+                  {weaponAttackBonuses[index] || 0}
                 </div>
               </div>
               <button

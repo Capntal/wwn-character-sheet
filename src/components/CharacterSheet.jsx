@@ -53,7 +53,9 @@ const CharacterSheet = () => {
     foci: [],
     skillPoints: {
       total: 0,
-      used: 0
+      used: 0,
+      quickLearnerTotal: 0,
+      quickLearnerUsed: 0
     },
     
     // Equipment and Resources
@@ -105,6 +107,7 @@ const CharacterSheet = () => {
       name: '',
       damage: '',
       attribute: 'strength',
+      combatSkill: 'Punch',
       shock: {
         damage: '',
         ac: ''
@@ -469,6 +472,8 @@ const CharacterSheet = () => {
           foci={character.foci}
           skillPoints={character.skillPoints}
           characterLevel={characterLevel}
+          selectedClass={selectedClass}
+          selectedAdventurerType={selectedAdventurerType}
           onSkillsChange={(skills) => setCharacter(prev => ({ ...prev, skills }))}
           onFociChange={(foci) => setCharacter(prev => ({ ...prev, foci }))}
           onSkillPointsChange={(skillPoints) => setCharacter(prev => ({ ...prev, skillPoints }))}
@@ -491,6 +496,7 @@ const CharacterSheet = () => {
           combatStats={character.combatStats}
           weapons={character.weapons}
           hitPoints={character.hitPoints}
+          skills={character.skills}
           onCombatStatsChange={handleCombatStatsChange}
           onWeaponsChange={handleWeaponsChange}
           selectedClass={selectedClass}

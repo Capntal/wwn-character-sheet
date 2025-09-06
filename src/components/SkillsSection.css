@@ -4,12 +4,14 @@
 
 .skill-points-tracker {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-around;
   background: rgba(139, 69, 19, 0.1);
   padding: 1rem;
   border-radius: 3px;
   margin-bottom: 1rem;
   border: 1px solid #8b4513;
+  gap: 0.5rem;
 }
 
 .skill-points-info {
@@ -70,6 +72,23 @@
   margin-top: 1rem;
 }
 
+.skill-group {
+  margin-bottom: 2rem;
+}
+
+.skill-group-title {
+  color: #8b4513;
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid rgba(139, 69, 19, 0.3);
+  background: rgba(139, 69, 19, 0.1);
+  padding: 0.75rem;
+  border-radius: 3px;
+  margin-bottom: 1rem;
+}
+
 .skill-item {
   background: rgba(255, 255, 255, 0.3);
   border: 1px solid #8b4513;
@@ -124,6 +143,40 @@
   background-color: rgba(255, 255, 255, 0.7);
   color: #2c1810;
   font-family: inherit;
+}
+
+.skill-points-info.quick-learner {
+  background: rgba(70, 130, 180, 0.1);
+  border: 1px solid #4682b4;
+  border-radius: 3px;
+  padding: 0.5rem;
+}
+
+.skill-points-info.quick-learner label {
+  color: #2c5f2d;
+  font-weight: 600;
+}
+
+.quick-learner-toggle {
+  margin: 0.5rem 0;
+  padding: 0.25rem;
+  background: rgba(70, 130, 180, 0.1);
+  border: 1px solid #4682b4;
+  border-radius: 3px;
+}
+
+.quick-learner-toggle label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: #2c5f2d;
+  font-weight: 600;
+}
+
+.quick-learner-toggle input[type="checkbox"] {
+  margin: 0;
 }
 
 .skill-notes {
