@@ -1,0 +1,212 @@
+.item-modal {
+  background: white;
+  border-radius: 8px;
+  padding: 2rem;
+  width: 90%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.item-modal h3 {
+  margin: 0 0 1.5rem 0;
+  color: #8b4513;
+  font-size: 1.5rem;
+}
+
+.item-modal .form-group {
+  margin-bottom: 1rem;
+}
+
+.item-modal label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: bold;
+  color: #333;
+}
+
+.item-modal .required {
+  color: #d32f2f;
+  margin-left: 0.25rem;
+}
+
+.item-modal input,
+.item-modal select,
+.item-modal textarea {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #8b4513;
+  border-radius: 4px;
+  font-size: 1rem;
+  background-color: rgba(255, 255, 255, 0.9);
+  box-sizing: border-box;
+}
+
+.item-modal input:focus,
+.item-modal select:focus,
+.item-modal textarea:focus {
+  outline: none;
+  border-color: #a0522d;
+  box-shadow: 0 0 0 2px rgba(139, 69, 19, 0.2);
+}
+
+.item-modal textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.item-type-select,
+.container-select {
+  font-weight: bold;
+  background-color: rgba(139, 69, 19, 0.1);
+}
+
+.modal-buttons {
+  display: flex;
+  gap: 1rem;
+  margin-top: 2rem;
+  justify-content: flex-end;
+}
+
+.save-button {
+  background-color: #8b4513;
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.2s;
+}
+
+.save-button:hover {
+  background-color: #a0522d;
+}
+
+.cancel-button {
+  background-color: #6c757d;
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.cancel-button:hover {
+  background-color: #5a6268;
+}
+
+/* Library Feature Styles */
+.mode-toggle {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.mode-toggle button {
+  padding: 0.5rem 1rem;
+  border: 2px solid #8b4513;
+  background: white;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: #8b4513;
+}
+
+.mode-toggle button.active {
+  background: #8b4513;
+  color: white;
+}
+
+.mode-toggle button:hover:not(.active) {
+  background: rgba(139, 69, 19, 0.1);
+}
+
+.library-section {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  border: 2px solid #8b4513;
+  border-radius: 6px;
+  background: rgba(139, 69, 19, 0.05);
+}
+
+.library-search {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #8b4513;
+  border-radius: 4px;
+  margin-bottom: 1rem;
+  box-sizing: border-box;
+}
+
+.library-items {
+  max-height: 200px;
+  overflow-y: auto;
+  border: 1px solid #8b4513;
+  border-radius: 4px;
+  background: white;
+}
+
+.library-item {
+  padding: 0.75rem;
+  border-bottom: 1px solid #eee;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.library-item:hover {
+  background: rgba(139, 69, 19, 0.1);
+}
+
+.library-item.selected {
+  background: rgba(139, 69, 19, 0.2);
+  border-left: 4px solid #8b4513;
+}
+
+.library-item:last-child {
+  border-bottom: none;
+}
+
+.library-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.25rem;
+}
+
+.library-item-name {
+  font-weight: bold;
+  color: #333;
+}
+
+.library-item-enc {
+  font-size: 0.9rem;
+  color: #666;
+  background: rgba(139, 69, 19, 0.1);
+  padding: 0.2rem 0.4rem;
+  border-radius: 3px;
+}
+
+.library-item-properties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.property {
+  font-size: 0.85rem;
+  color: #555;
+  background: rgba(139, 69, 19, 0.15);
+  padding: 0.2rem 0.4rem;
+  border-radius: 3px;
+}
+
+.library-item-ref {
+  font-size: 0.8rem;
+  color: #8b4513;
+  font-style: italic;
+  font-weight: bold;
+}

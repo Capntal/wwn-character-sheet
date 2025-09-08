@@ -108,6 +108,18 @@ const CombatSection = ({
         <h3>Combat Statistics</h3>
         <div className="combat-stats-grid">
           <div>
+            <label>Armor Class:</label>
+            <div className="calculated-stat">
+              <span className="stat-value">{combatStats.armorClass}</span>
+              <span className="stat-info">
+                (10 base + {attributes.dexterity <= 3 ? -2 : attributes.dexterity <= 7 ? -1 : attributes.dexterity <= 13 ? 0 : attributes.dexterity <= 17 ? 1 : 2} DEX
+                {combatStats.armorBonus > 0 && ` + ${combatStats.armorBonus} armor`}
+                {combatStats.shieldBonus > 0 && ` + ${combatStats.shieldBonus} shield`}
+                {combatStats.otherACBonus > 0 && ` + ${combatStats.otherACBonus} other`})
+              </span>
+            </div>
+          </div>
+          <div>
             <label>Base Attack Bonus:</label>
             <div className="calculated-stat">
               <span className="stat-value">{combatStats.baseAttackBonus}</span>
@@ -142,6 +154,48 @@ const CombatSection = ({
                 (Dexterity {attributes.dexterity}, modifier {combatStats.initiative >= 0 ? `+${combatStats.initiative}` : combatStats.initiative})
               </span>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Armor Class Components Section */}
+      <section className="ac-components">
+        <h3>Armor Class Components</h3>
+        <div className="ac-grid">
+          <div>
+            <label>Armor Bonus:</label>
+            <input
+              type="number"
+              value={combatStats.armorBonus}
+              onChange={(e) => onCombatStatsChange({
+                ...combatStats,
+                armorBonus: parseInt(e.target.value) || 0
+              })}
+              min="0"
+            />
+          </div>
+          <div>
+            <label>Shield Bonus:</label>
+            <input
+              type="number"
+              value={combatStats.shieldBonus}
+              onChange={(e) => onCombatStatsChange({
+                ...combatStats,
+                shieldBonus: parseInt(e.target.value) || 0
+              })}
+              min="0"
+            />
+          </div>
+          <div>
+            <label>Other Bonus:</label>
+            <input
+              type="number"
+              value={combatStats.otherACBonus}
+              onChange={(e) => onCombatStatsChange({
+                ...combatStats,
+                otherACBonus: parseInt(e.target.value) || 0
+              })}
+            />
           </div>
         </div>
       </section>

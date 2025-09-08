@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import './InventorySection.css';
+import ItemModal from './ItemModal';
 
 const InventorySection = ({ inventory, onInventoryChange }) => {
   const [customCurrency, setCustomCurrency] = useState('');
+  const [isItemModalOpen, setIsItemModalOpen] = useState(false);
+  const [defaultContainer, setDefaultContainer] = useState('readied');
 
   const addCustomCurrency = () => {
     if (!customCurrency.trim()) return;
@@ -78,7 +81,7 @@ const InventorySection = ({ inventory, onInventoryChange }) => {
   };
 
   const removeContainer = (containerId) => {
-    if (containerId === 'readied' || containerId === 'stowed') return;
+    if (containerId === 'readied' || containerId === 'stowed' || containerId === 'property') return;
     const newInventory = {
       ...inventory,
       containers: inventory.containers.filter(c => c.id !== containerId)
@@ -87,22 +90,53 @@ const InventorySection = ({ inventory, onInventoryChange }) => {
   };
 
   const addItem = (containerId) => {
-    const newItem = {
-      id: Date.now().toString(),
-      name: '',
-      quantity: 1,
-      encumbrance: containerId === 'readied' ? 1 : 1,
-      notes: ''
-    };
+    setDefaultContainer(containerId);
+    setIsItemModalOpen(true);
+  };
 
+  const handleItemAdd = (newItem) => {
     const newInventory = {
       ...inventory,
       containers: inventory.containers.map(container =>
-        container.id === containerId
+        container.id === newItem.container
           ? { ...container, items: [...container.items, newItem] }
           : container
       )
     };
+    onInventoryChange(newInventory);
+    updateEncumbrance(newInventory);
+    setIsItemModalOpen(false);
+  };
+
+  const moveItem = (itemId, fromContainer, toContainer) => {
+    if (fromContainer === toContainer) return;
+    
+    // Find the item to move
+    const sourceContainer = inventory.containers.find(c => c.id === fromContainer);
+    const itemToMove = sourceContainer?.items.find(item => item.id === itemId);
+    
+    if (!itemToMove) return;
+
+    const newInventory = {
+      ...inventory,
+      containers: inventory.containers.map(container => {
+        if (container.id === fromContainer) {
+          // Remove item from source container
+          return {
+            ...container,
+            items: container.items.filter(item => item.id !== itemId)
+          };
+        } else if (container.id === toContainer) {
+          // Add item to destination container
+          return {
+            ...container,
+            items: [...container.items, itemToMove]
+          };
+        }
+        return container;
+      })
+    };
+    
     onInventoryChange(newInventory);
     updateEncumbrance(newInventory);
   };
@@ -263,7 +297,7 @@ const InventorySection = ({ inventory, onInventoryChange }) => {
         {inventory.containers.map((container) => (
           <div key={container.id} className="container-box">
             <div className="container-header">
-              {container.id === 'readied' || container.id === 'stowed' ? (
+              {container.id === 'readied' || container.id === 'stowed' || container.id === 'property' ? (
                 <h4>{container.name}</h4>
               ) : (
                 <input
@@ -273,7 +307,7 @@ const InventorySection = ({ inventory, onInventoryChange }) => {
                   className="container-name"
                 />
               )}
-              {container.id !== 'readied' && container.id !== 'stowed' && (
+              {container.id !== 'readied' && container.id !== 'stowed' && container.id !== 'property' && (
                 <button
                   type="button"
                   onClick={() => removeContainer(container.id)}
@@ -297,45 +331,67 @@ const InventorySection = ({ inventory, onInventoryChange }) => {
             <div className="items-list">
               {container.items.map((item) => (
                 <div key={item.id} className="item-entry">
-                  <div className="item-main">
-                    <input
-                      type="text"
-                      value={item.name}
-                      onChange={(e) => updateItem(container.id, item.id, 'name', e.target.value)}
-                      placeholder="Item name"
-                      className="item-name"
-                    />
-                    <div className="item-numbers">
-                      <input
-                        type="number"
-                        value={item.quantity}
-                        onChange={(e) => updateItem(container.id, item.id, 'quantity', e.target.value)}
-                        className="item-quantity"
-                        min="1"
-                      />
-                      <input
-                        type="number"
-                        value={item.encumbrance}
-                        onChange={(e) => updateItem(container.id, item.id, 'encumbrance', e.target.value)}
-                        className="item-encumbrance"
-                        min="0"
-                      />
+                  <div className="item-header">
+                    <div className="item-main-info">
+                      <div className="item-name-type">
+                        <span className="item-name">{item.name || 'Unnamed Item'}</span>
+                        {item.type && (
+                          <span className={`item-type-badge ${item.type}`}>
+                            {item.type.charAt(0).toUpperCase() + item.type.slice(1)}
+                          </span>
+                        )}
+                      </div>
+                      <div className="item-stats">
+                        <span className="item-quantity">×{item.quantity}</span>
+                        {item.encumbrance > 0 && (
+                          <span className="item-encumbrance">
+                            {item.encumbrance * item.quantity} enc
+                          </span>
+                        )}
+                      </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => removeItem(container.id, item.id)}
-                      className="remove-item"
-                    >
-                      ×
-                    </button>
+                    <div className="item-actions">
+                      {(container.id === 'readied' || container.id === 'stowed') && (
+                        <button
+                          type="button"
+                          onClick={() => moveItem(
+                            item.id, 
+                            container.id, 
+                            container.id === 'readied' ? 'stowed' : 'readied'
+                          )}
+                          className="move-item"
+                          title={`Move to ${container.id === 'readied' ? 'Stowed' : 'Readied'}`}
+                        >
+                          {container.id === 'readied' ? '📦' : '⚡'}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => removeItem(container.id, item.id)}
+                        className="remove-item"
+                      >
+                        ×
+                      </button>
+                    </div>
                   </div>
-                  <input
-                    type="text"
-                    value={item.notes}
-                    onChange={(e) => updateItem(container.id, item.id, 'notes', e.target.value)}
-                    placeholder="Item notes..."
-                    className="item-notes"
-                  />
+                  
+                  {/* Additional item details */}
+                  {(item.damage || item.armorClass || item.value || item.notes) && (
+                    <div className="item-details">
+                      {item.damage && (
+                        <span className="item-detail">Damage: {item.damage}</span>
+                      )}
+                      {item.armorClass && (
+                        <span className="item-detail">AC: +{item.armorClass}</span>
+                      )}
+                      {item.value && (
+                        <span className="item-detail">Value: {item.value} SP</span>
+                      )}
+                      {item.notes && (
+                        <span className="item-notes">{item.notes}</span>
+                      )}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -345,7 +401,7 @@ const InventorySection = ({ inventory, onInventoryChange }) => {
               onClick={() => addItem(container.id)}
               className="add-item"
             >
-              Add Item
+              + Add Item
             </button>
           </div>
         ))}
@@ -358,6 +414,13 @@ const InventorySection = ({ inventory, onInventoryChange }) => {
           Add Container
         </button>
       </section>
+
+      <ItemModal
+        isOpen={isItemModalOpen}
+        onClose={() => setIsItemModalOpen(false)}
+        onAccept={handleItemAdd}
+        defaultContainer={defaultContainer}
+      />
     </div>
   );
 };

@@ -41,7 +41,6 @@ const CharacterSheet = () => {
     
     // Core Stats
     hitPoints: 0,
-    armorClass: 10,
     savingThrows: {
       physical: 15,
       evasion: 15,
@@ -77,13 +76,19 @@ const CharacterSheet = () => {
           name: 'Stowed Items',
           description: 'Items in backpack or bags that count toward Stowed encumbrance',
           items: []
+        },
+        {
+          id: 'property',
+          name: 'Other Property',
+          description: 'Property, vehicles, animals, and assets that do not affect encumbrance',
+          items: []
         }
       ],
       encumbrance: {
         readiedItems: 0,
-        readiedMax: 4,
+        readiedMax: 5, // Will be updated by useEffect based on Strength
         stowedItems: 0,
-        stowedMax: 10
+        stowedMax: 10  // Will be updated by useEffect based on Strength
       }
     },
     experience: 0,
@@ -98,6 +103,10 @@ const CharacterSheet = () => {
       strain: 0,
       maxStrain: 0,
       damage: 0,
+      armorClass: 10,
+      armorBonus: 0,
+      shieldBonus: 0,
+      otherACBonus: 0,
       physicalSave: 16,
       evasionSave: 16,
       mentalSave: 16,
@@ -424,6 +433,61 @@ const CharacterSheet = () => {
       }));
     }
   }, [character.constitution]);
+
+  // Add useEffect to automatically update armor class
+  useEffect(() => {
+    const getModifier = (value) => {
+      if (value <= 3) return -2;
+      if (value <= 7) return -1;
+      if (value <= 13) return 0;
+      if (value <= 17) return 1;
+      return 2;
+    };
+
+    const dexModifier = getModifier(character.dexterity);
+    
+    // AC = 10 (base) + DEX modifier + armor bonus + shield bonus + other bonuses
+    const newArmorClass = 10 + dexModifier + 
+                         character.combatStats.armorBonus + 
+                         character.combatStats.shieldBonus + 
+                         character.combatStats.otherACBonus;
+    
+    // Only update if the value has actually changed
+    if (character.combatStats.armorClass !== newArmorClass) {
+      setCharacter(prevChar => ({
+        ...prevChar,
+        combatStats: {
+          ...prevChar.combatStats,
+          armorClass: newArmorClass
+        }
+      }));
+    }
+  }, [character.dexterity, character.combatStats.armorBonus, character.combatStats.shieldBonus, character.combatStats.otherACBonus]);
+
+  // Add useEffect to automatically update encumbrance limits based on Strength
+  useEffect(() => {
+    // WWN Encumbrance Rules:
+    // Readied: Half of Strength score (rounded down)
+    // Stowed: Full Strength score
+    const newReadiedMax = Math.floor(character.strength / 2);
+    const newStowedMax = character.strength;
+    
+    // Only update if the values have actually changed
+    if (character.inventory.encumbrance.readiedMax !== newReadiedMax || 
+        character.inventory.encumbrance.stowedMax !== newStowedMax) {
+      setCharacter(prevChar => ({
+        ...prevChar,
+        inventory: {
+          ...prevChar.inventory,
+          encumbrance: {
+            ...prevChar.inventory.encumbrance,
+            readiedMax: newReadiedMax,
+            stowedMax: newStowedMax
+          }
+        }
+      }));
+    }
+  }, [character.strength]);
 
   // Add the missing callback functions
   const handleCombatStatsChange = (newCombatStats) => {

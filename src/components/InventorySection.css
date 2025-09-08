@@ -244,3 +244,115 @@
 .remove-currency:hover {
     background: #5c2e0d;
 }
+
+/* Enhanced Item Display Styles */
+.item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.item-main-info {
+    flex: 1;
+}
+
+.item-name-type {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+}
+
+.item-name {
+    font-weight: bold;
+    color: #333;
+    font-size: 1rem;
+}
+
+.item-type-badge {
+    padding: 0.125rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    color: white;
+}
+
+.item-type-badge.gear {
+    background-color: #6c757d;
+}
+
+.item-type-badge.armor {
+    background-color: #007bff;
+}
+
+.item-type-badge.weapons {
+    background-color: #dc3545;
+}
+
+.item-type-badge.property {
+    background-color: #28a745;
+}
+
+.item-stats {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.875rem;
+    color: #666;
+}
+
+.item-quantity {
+    font-weight: bold;
+}
+
+.item-encumbrance {
+    font-style: italic;
+}
+
+.item-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+}
+
+.move-item {
+    background: #17a2b8;
+    color: white;
+    border: none;
+    border-radius: 3px;
+    width: 30px;
+    height: 30px;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.move-item:hover {
+    background: #138496;
+}
+
+.item-details {
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid rgba(139, 69, 19, 0.2);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.875rem;
+}
+
+.item-detail {
+    background: rgba(139, 69, 19, 0.1);
+    padding: 0.25rem 0.5rem;
+    border-radius: 3px;
+    font-weight: bold;
+}
+
+.item-notes {
+    font-style: italic;
+    color: #666;
+    flex: 1 1 100%;
+}

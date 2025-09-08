@@ -1,0 +1,472 @@
+// Basic item library with generic items and WWN page references
+// Items are organized by type for easy filtering
+
+export const itemLibrary = {
+  weapons: [
+    {
+      name: "Club",
+      type: "weapons",
+      encumbrance: 1,
+      properties: {
+        damage: "1d4",
+        range: "Melee",
+        cost: "Free"
+      },
+      pageRef: "WWN p. 36-37"
+    },
+    {
+      name: "Dagger",
+      type: "weapons",
+      encumbrance: 0,
+      properties: {
+        damage: "1d4",
+        range: "Melee/Thrown 30'",
+        cost: "2 sp"
+      },
+      pageRef: "WWN p. 36-37"
+    },
+    {
+      name: "Sword",
+      type: "weapons",
+      encumbrance: 1,
+      properties: {
+        damage: "1d8",
+        range: "Melee",
+        cost: "10 gp"
+      },
+      pageRef: "WWN p. 36-37"
+    },
+    {
+      name: "Spear",
+      type: "weapons",
+      encumbrance: 1,
+      properties: {
+        damage: "1d6",
+        range: "Melee/Thrown 30'",
+        cost: "3 sp"
+      },
+      pageRef: "WWN p. 36-37"
+    },
+    {
+      name: "Staff",
+      type: "weapons",
+      encumbrance: 1,
+      properties: {
+        damage: "1d6",
+        range: "Melee",
+        cost: "Free"
+      },
+      pageRef: "WWN p. 36-37"
+    },
+    {
+      name: "Bow",
+      type: "weapons",
+      encumbrance: 1,
+      properties: {
+        damage: "1d6",
+        range: "150'",
+        cost: "5 gp",
+        ammo: "Arrows"
+      },
+      pageRef: "WWN p. 36-37"
+    },
+    {
+      name: "Crossbow",
+      type: "weapons",
+      encumbrance: 1,
+      properties: {
+        damage: "1d8",
+        range: "200'",
+        cost: "30 gp",
+        ammo: "Bolts"
+      },
+      pageRef: "WWN p. 36-37"
+    }
+  ],
+
+  armor: [
+    {
+      name: "Leather Armor",
+      type: "armor",
+      encumbrance: 1,
+      properties: {
+        ac: "12",
+        cost: "5 gp"
+      },
+      pageRef: "WWN p. 35"
+    },
+    {
+      name: "Studded Leather",
+      type: "armor",
+      encumbrance: 1,
+      properties: {
+        ac: "13",
+        cost: "20 gp"
+      },
+      pageRef: "WWN p. 35"
+    },
+    {
+      name: "Chain Mail",
+      type: "armor",
+      encumbrance: 2,
+      properties: {
+        ac: "15",
+        cost: "150 gp"
+      },
+      pageRef: "WWN p. 35"
+    },
+    {
+      name: "Plate Mail",
+      type: "armor",
+      encumbrance: 3,
+      properties: {
+        ac: "18",
+        cost: "600 gp"
+      },
+      pageRef: "WWN p. 35"
+    },
+    {
+      name: "Shield",
+      type: "armor",
+      encumbrance: 1,
+      properties: {
+        ac: "+1",
+        cost: "10 gp"
+      },
+      pageRef: "WWN p. 35"
+    }
+  ],
+
+  gear: [
+    {
+      name: "Backpack",
+      type: "gear",
+      encumbrance: 1,
+      properties: {
+        cost: "2 gp",
+        capacity: "Reduces encumbrance of carried items"
+      },
+      pageRef: "WWN p. 33"
+    },
+    {
+      name: "Rope (50')",
+      type: "gear",
+      encumbrance: 1,
+      properties: {
+        cost: "2 gp"
+      },
+      pageRef: "WWN p. 33"
+    },
+    {
+      name: "Torch",
+      type: "gear",
+      encumbrance: 0,
+      properties: {
+        cost: "1 cp",
+        duration: "1 hour light"
+      },
+      pageRef: "WWN p. 33"
+    },
+    {
+      name: "Lantern",
+      type: "gear",
+      encumbrance: 1,
+      properties: {
+        cost: "10 gp",
+        fuel: "Oil flask (4 hour light)"
+      },
+      pageRef: "WWN p. 33"
+    },
+    {
+      name: "Oil Flask",
+      type: "gear",
+      encumbrance: 0,
+      properties: {
+        cost: "2 sp",
+        use: "Lantern fuel or weapon"
+      },
+      pageRef: "WWN p. 33"
+    },
+    {
+      name: "Rations (1 day)",
+      type: "gear",
+      encumbrance: 0,
+      properties: {
+        cost: "1 sp"
+      },
+      pageRef: "WWN p. 33"
+    },
+    {
+      name: "Waterskin",
+      type: "gear",
+      encumbrance: 0,
+      properties: {
+        cost: "1 gp",
+        capacity: "1 day water"
+      },
+      pageRef: "WWN p. 33"
+    },
+    {
+      name: "Bedroll",
+      type: "gear",
+      encumbrance: 1,
+      properties: {
+        cost: "2 sp"
+      },
+      pageRef: "WWN p. 33"
+    },
+    {
+      name: "Blanket",
+      type: "gear",
+      encumbrance: 1,
+      properties: {
+        cost: "5 sp"
+      },
+      pageRef: "WWN p. 33"
+    },
+    {
+      name: "Crowbar",
+      type: "gear",
+      encumbrance: 1,
+      properties: {
+        cost: "2 gp",
+        use: "Force doors/containers"
+      },
+      pageRef: "WWN p. 33"
+    },
+    {
+      name: "Grappling Hook",
+      type: "gear",
+      encumbrance: 1,
+      properties: {
+        cost: "2 gp"
+      },
+      pageRef: "WWN p. 33"
+    },
+    {
+      name: "Hammer",
+      type: "gear",
+      encumbrance: 0,
+      properties: {
+        cost: "5 sp"
+      },
+      pageRef: "WWN p. 33"
+    },
+    {
+      name: "Pitons (10)",
+      type: "gear",
+      encumbrance: 0,
+      properties: {
+        cost: "1 gp"
+      },
+      pageRef: "WWN p. 33"
+    },
+    {
+      name: "Thieves' Tools",
+      type: "gear",
+      encumbrance: 0,
+      properties: {
+        cost: "25 gp",
+        use: "Pick locks, disable traps"
+      },
+      pageRef: "WWN p. 33"
+    }
+  ],
+
+  property: [
+    {
+      name: "Cart",
+      type: "property",
+      encumbrance: 0,
+      properties: {
+        cost: "15 gp",
+        capacity: "Can carry large loads",
+        requirement: "Draft animal needed"
+      },
+      pageRef: "WWN p. 33-34"
+    },
+    {
+      name: "Wagon",
+      type: "property",
+      encumbrance: 0,
+      properties: {
+        cost: "35 gp",
+        capacity: "Large cargo capacity",
+        requirement: "Draft animals needed"
+      },
+      pageRef: "WWN p. 33-34"
+    },
+    {
+      name: "Carriage",
+      type: "property",
+      encumbrance: 0,
+      properties: {
+        cost: "100 gp",
+        capacity: "Passenger transport",
+        requirement: "Horses needed"
+      },
+      pageRef: "WWN p. 33-34"
+    },
+    {
+      name: "Rowboat",
+      type: "property",
+      encumbrance: 0,
+      properties: {
+        cost: "50 gp",
+        capacity: "2-4 passengers",
+        use: "River/lake travel"
+      },
+      pageRef: "WWN p. 33-34"
+    },
+    {
+      name: "Sailing Ship (Small)",
+      type: "property",
+      encumbrance: 0,
+      properties: {
+        cost: "10,000 gp",
+        capacity: "Crew of 10-20",
+        use: "Ocean travel"
+      },
+      pageRef: "WWN p. 33-34"
+    },
+    {
+      name: "Horse (Riding)",
+      type: "property",
+      encumbrance: 0,
+      properties: {
+        cost: "75 gp",
+        upkeep: "2 sp/day",
+        use: "Personal mount"
+      },
+      pageRef: "WWN p. 33-34"
+    },
+    {
+      name: "Horse (War)",
+      type: "property",
+      encumbrance: 0,
+      properties: {
+        cost: "200 gp",
+        upkeep: "2 sp/day",
+        use: "Combat mount"
+      },
+      pageRef: "WWN p. 33-34"
+    },
+    {
+      name: "Mule",
+      type: "property",
+      encumbrance: 0,
+      properties: {
+        cost: "20 gp",
+        upkeep: "1 sp/day",
+        use: "Pack animal"
+      },
+      pageRef: "WWN p. 33-34"
+    },
+    {
+      name: "Ox",
+      type: "property",
+      encumbrance: 0,
+      properties: {
+        cost: "15 gp",
+        upkeep: "1 sp/day",
+        use: "Draft animal"
+      },
+      pageRef: "WWN p. 33-34"
+    },
+    {
+      name: "Cottage",
+      type: "property",
+      encumbrance: 0,
+      properties: {
+        cost: "600 gp",
+        size: "Small dwelling",
+        upkeep: "Minimal"
+      },
+      pageRef: "WWN p. 33-34"
+    },
+    {
+      name: "House (Town)",
+      type: "property",
+      encumbrance: 0,
+      properties: {
+        cost: "1,200 gp",
+        size: "Urban dwelling",
+        upkeep: "Moderate"
+      },
+      pageRef: "WWN p. 33-34"
+    },
+    {
+      name: "Manor House",
+      type: "property",
+      encumbrance: 0,
+      properties: {
+        cost: "5,000 gp",
+        size: "Large estate",
+        upkeep: "High"
+      },
+      pageRef: "WWN p. 33-34"
+    },
+    {
+      name: "Shop/Workshop",
+      type: "property",
+      encumbrance: 0,
+      properties: {
+        cost: "2,000 gp",
+        use: "Business premises",
+        income: "Potential revenue"
+      },
+      pageRef: "WWN p. 33-34"
+    },
+    {
+      name: "Inn/Tavern",
+      type: "property",
+      encumbrance: 0,
+      properties: {
+        cost: "3,000 gp",
+        use: "Hospitality business",
+        income: "Regular revenue"
+      },
+      pageRef: "WWN p. 33-34"
+    },
+    {
+      name: "Farmland (Acre)",
+      type: "property",
+      encumbrance: 0,
+      properties: {
+        cost: "100 gp",
+        use: "Agricultural land",
+        income: "Seasonal crop yield"
+      },
+      pageRef: "WWN p. 33-34"
+    },
+    {
+      name: "City Lot",
+      type: "property",
+      encumbrance: 0,
+      properties: {
+        cost: "500 gp",
+        use: "Urban building site",
+        potential: "Development opportunity"
+      },
+      pageRef: "WWN p. 33-34"
+    }
+  ]
+};
+
+// Helper function to get all items of a specific type
+export const getItemsByType = (type) => {
+  return itemLibrary[type] || [];
+};
+
+// Helper function to get all items
+export const getAllItems = () => {
+  return Object.values(itemLibrary).flat();
+};
+
+// Helper function to search items by name
+export const searchItems = (searchTerm) => {
+  const allItems = getAllItems();
+  return allItems.filter(item => 
+    item.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+};

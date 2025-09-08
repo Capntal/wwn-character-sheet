@@ -241,3 +241,31 @@
     border-radius: 3px;
     background-color: rgba(255, 255, 255, 0.7);
 }
+
+/* AC Components Section */
+.ac-components {
+    margin-top: 2rem;
+    background: rgba(255, 255, 255, 0.3);
+    border: 1px solid #8b4513;
+    border-radius: 5px;
+    padding: 1rem;
+}
+
+.ac-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+}
+
+.ac-grid > div {
+    padding: 0.5rem;
+}
+
+.ac-grid input {
+    width: 100%;
+    padding: 0.5rem;
+    margin-top: 0.25rem;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.7);
+}
