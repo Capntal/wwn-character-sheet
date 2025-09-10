@@ -9,19 +9,52 @@ export const itemLibrary = {
       encumbrance: 1,
       properties: {
         damage: "1d4",
-        range: "Melee",
+        range: "Melee thrown 10'",
         cost: "Free"
+      },
+      pageRef: "WWN p. 36-37"
+    },
+    {
+      name: "Greatclub",
+      type: "weapons",
+      encumbrance: 2,
+      properties: {
+        damage: "1d10",
+        range: "Melee",
+        cost: "1 sp"
       },
       pageRef: "WWN p. 36-37"
     },
     {
       name: "Dagger",
       type: "weapons",
-      encumbrance: 0,
+      encumbrance: 1,
       properties: {
         damage: "1d4",
         range: "Melee/Thrown 30'",
         cost: "2 sp"
+      },
+      pageRef: "WWN p. 36-37"
+    },
+    {
+      name: "Hand Axe",
+      type: "weapons",
+      encumbrance: 1,
+      properties: {
+        damage: "1d6",
+        range: "Melee/Thrown 10'",
+        cost: "10 sp"
+      },
+      pageRef: "WWN p. 36-37"
+    },
+    {
+      name: "War Axe",
+      type: "weapons",
+      encumbrance: 2,
+      properties: {
+        damage: "1d10",
+        range: "Melee",
+        cost: "50 sp"
       },
       pageRef: "WWN p. 36-37"
     },
