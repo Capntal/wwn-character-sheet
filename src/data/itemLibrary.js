@@ -32,7 +32,7 @@ export const itemLibrary = {
       properties: {
         damage: "1d4",
         range: "Melee/Thrown 30'",
-        cost: "2 sp"
+        cost: "3 sp"
       },
       pageRef: "WWN p. 36-37"
     },
@@ -59,7 +59,7 @@ export const itemLibrary = {
       pageRef: "WWN p. 36-37"
     },
     {
-      name: "Sword",
+      name: "Longsword",
       type: "weapons",
       encumbrance: 1,
       properties: {
@@ -70,7 +70,62 @@ export const itemLibrary = {
       pageRef: "WWN p. 36-37"
     },
     {
-      name: "Spear",
+      name: "Greatsword",
+      type: "weapons",
+      encumbrance: 2,
+      properties: {
+        damage: "1d12",
+        range: "Melee",
+        cost: "25 gp"
+      },
+      pageRef: "WWN p. 36-37"
+    },
+    {
+      name: "Shortsword",
+      type: "weapons",
+      encumbrance: 1,
+      properties: {
+        damage: "1d6",
+        range: "Melee",
+        cost: "10 sp"
+      },
+      pageRef: "WWN p. 36-37"
+    },
+    {
+      name: "War Hammer",
+      type: "weapons",
+      encumbrance: 1,
+      properties: {
+        damage: "1d8",
+        range: "Melee",
+        cost: "30 gp"
+      },
+      pageRef: "WWN p. 36-37"
+    },
+    {
+      name: "Great Hammer",
+      type: "weapons",
+      encumbrance: 2,
+      properties: {
+        damage: "1d10",
+        range: "Melee",
+        cost: "50 gp"
+      },
+      pageRef: "WWN p. 36-37"
+    },
+    {
+      name: "Halberd",
+      type: "weapons",
+      encumbrance: 2,
+      properties: {
+        damage: "1d10",
+        range: "Melee",
+        cost: "50 gp"
+      },
+      pageRef: "WWN p. 36-37"
+    },
+    {
+      name: "Light Spear",
       type: "weapons",
       encumbrance: 1,
       properties: {
@@ -81,18 +136,51 @@ export const itemLibrary = {
       pageRef: "WWN p. 36-37"
     },
     {
+      name: "Heavy Spear",
+      type: "weapons",
+      encumbrance: 2,
+      properties: {
+        damage: "1d10",
+        range: "Melee",
+        cost: "10 sp"
+      },
+      pageRef: "WWN p. 36-37"
+    },
+    {
+      name: "Mace",
+      type: "weapons",
+      encumbrance: 1,
+      properties: {
+        damage: "1d6",
+        range: "Melee",
+        cost: "15 gp"
+      },
+      pageRef: "WWN p. 36-37"
+    },
+    {
+      name: "Pike",
+      type: "weapons",
+      encumbrance: 2,
+      properties: {
+        damage: "1d8",
+        range: "Melee",
+        cost: "10 gp"
+      },
+      pageRef: "WWN p. 36-37"
+    },
+    {
       name: "Staff",
       type: "weapons",
       encumbrance: 1,
       properties: {
         damage: "1d6",
         range: "Melee",
-        cost: "Free"
+        cost: "1 sp"
       },
       pageRef: "WWN p. 36-37"
     },
     {
-      name: "Bow",
+      name: "Longbow",
       type: "weapons",
       encumbrance: 1,
       properties: {
