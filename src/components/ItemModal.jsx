@@ -107,16 +107,36 @@ const ItemModal = ({ isOpen, onClose, onAccept, defaultContainer = 'readied' }) 
     const defaultContainerForType = formType === 'property' ? 'property' : defaultContainer;
     
     // Convert library item to our item format
-    setItemData({
+    const baseItemData = {
       type: formType,
       name: libraryItem.name,
       quantity: 1,
       encumbrance: libraryItem.encumbrance,
       notes: libraryItem.pageRef ? `See ${libraryItem.pageRef}` : '',
-      container: defaultContainerForType,
-      // Copy any properties from the library item
-      ...libraryItem.properties
-    });
+      container: defaultContainerForType
+    };
+
+    // Handle type-specific property mapping
+    if (formType === 'armor' && libraryItem.properties) {
+      // For armor items, map 'ac' to 'armorClass'
+      const armorData = { ...baseItemData };
+      if (libraryItem.properties.ac) {
+        armorData.armorClass = libraryItem.properties.ac;
+      }
+      // Copy other properties except 'ac' since we mapped it to 'armorClass'
+      Object.entries(libraryItem.properties).forEach(([key, value]) => {
+        if (key !== 'ac') {
+          armorData[key] = value;
+        }
+      });
+      setItemData(armorData);
+    } else {
+      // For non-armor items, copy properties directly
+      setItemData({
+        ...baseItemData,
+        ...libraryItem.properties
+      });
+    }
   };
 
   const getFilteredLibraryItems = () => {

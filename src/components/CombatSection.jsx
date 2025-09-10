@@ -161,30 +161,110 @@ const CombatSection = ({
       {/* Armor Class Components Section */}
       <section className="ac-components">
         <h3>Armor Class Components</h3>
-        <div className="ac-grid">
-          <div>
-            <label>Armor Bonus:</label>
-            <input
-              type="number"
-              value={combatStats.armorBonus}
-              onChange={(e) => onCombatStatsChange({
-                ...combatStats,
-                armorBonus: parseInt(e.target.value) || 0
-              })}
-              min="0"
-            />
+        {(combatStats.equippedArmor?.length > 0 || combatStats.equippedShields?.length > 0) && (
+          <div className="equipped-armor-info">
+            {combatStats.equippedArmor?.length > 0 && (
+              <div className="equipped-item">
+                <span className="equipment-icon">🛡️</span>
+                <span>Equipped Armor: {combatStats.equippedArmor.join(', ')}</span>
+              </div>
+            )}
+            {combatStats.equippedShields?.length > 0 && (
+              <div className="equipped-item">
+                <span className="equipment-icon">🔰</span>
+                <span>Equipped Shield: {combatStats.equippedShields.join(', ')}</span>
+              </div>
+            )}
           </div>
-          <div>
+        )}
+        <div className="ac-grid">
+          <div className="armor-bonus-field">
+            <label>Armor Bonus:</label>
+            <div className="bonus-input-group">
+              <input
+                type="number"
+                value={combatStats.armorBonus}
+                onChange={(e) => {
+                  const newValue = parseInt(e.target.value) || 0;
+                  onCombatStatsChange({
+                    ...combatStats,
+                    armorBonus: newValue,
+                    manualArmorOverride: newValue !== (combatStats.calculatedArmorBonus || 0)
+                  });
+                }}
+                min="0"
+                className={combatStats.manualArmorOverride ? 'manual-override' : 'auto-calculated'}
+              />
+              {combatStats.calculatedArmorBonus !== undefined && (
+                <div className="armor-source-info">
+                  {combatStats.manualArmorOverride ? (
+                    <span className="manual-indicator" title="Manual override active. Calculated from inventory: +{combatStats.calculatedArmorBonus}">
+                      ✏️ Manual ({combatStats.calculatedArmorBonus} auto)
+                    </span>
+                  ) : (
+                    <span className="auto-indicator" title="Automatically calculated from inventory armor">
+                      📦 From Inventory
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onCombatStatsChange({
+                      ...combatStats,
+                      armorBonus: combatStats.calculatedArmorBonus || 0,
+                      manualArmorOverride: false
+                    })}
+                    className="reset-to-auto"
+                    title="Reset to automatic calculation"
+                  >
+                    🔄
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="shield-bonus-field">
             <label>Shield Bonus:</label>
-            <input
-              type="number"
-              value={combatStats.shieldBonus}
-              onChange={(e) => onCombatStatsChange({
-                ...combatStats,
-                shieldBonus: parseInt(e.target.value) || 0
-              })}
-              min="0"
-            />
+            <div className="bonus-input-group">
+              <input
+                type="number"
+                value={combatStats.shieldBonus}
+                onChange={(e) => {
+                  const newValue = parseInt(e.target.value) || 0;
+                  onCombatStatsChange({
+                    ...combatStats,
+                    shieldBonus: newValue,
+                    manualShieldOverride: newValue !== (combatStats.calculatedShieldBonus || 0)
+                  });
+                }}
+                min="0"
+                className={combatStats.manualShieldOverride ? 'manual-override' : 'auto-calculated'}
+              />
+              {combatStats.calculatedShieldBonus !== undefined && (
+                <div className="armor-source-info">
+                  {combatStats.manualShieldOverride ? (
+                    <span className="manual-indicator" title="Manual override active. Calculated from inventory: +{combatStats.calculatedShieldBonus}">
+                      ✏️ Manual ({combatStats.calculatedShieldBonus} auto)
+                    </span>
+                  ) : (
+                    <span className="auto-indicator" title="Automatically calculated from inventory shields">
+                      📦 From Inventory
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onCombatStatsChange({
+                      ...combatStats,
+                      shieldBonus: combatStats.calculatedShieldBonus || 0,
+                      manualShieldOverride: false
+                    })}
+                    className="reset-to-auto"
+                    title="Reset to automatic calculation"
+                  >
+                    🔄
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
           <div>
             <label>Other Bonus:</label>
@@ -286,8 +366,13 @@ const CombatSection = ({
       <div className="weapons">
         <h3>Weapons</h3>
         {weapons.map((weapon, index) => (
-          <div key={index} className="weapon-entry">
+          <div key={index} className={`weapon-entry ${weapon.source === 'inventory' ? 'from-inventory' : 'manual'}`}>
             <div className="weapon-header">
+              {weapon.source === 'inventory' && (
+                <div className="weapon-source-indicator">
+                  📦 From Inventory
+                </div>
+              )}
               <div className="weapon-name-attribute">
                 <input
                   type="text"
@@ -295,6 +380,8 @@ const CombatSection = ({
                   value={weapon.name}
                   onChange={(e) => handleWeaponChange(index, 'name', e.target.value)}
                   className="weapon-name"
+                  readOnly={weapon.source === 'inventory'}
+                  title={weapon.source === 'inventory' ? 'This weapon is from your inventory. Name cannot be changed here.' : ''}
                 />
                 <select
                   value={weapon.attribute}
@@ -321,13 +408,20 @@ const CombatSection = ({
                   {weaponAttackBonuses[index] || 0}
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => removeWeapon(index)}
-                className="remove-weapon"
-              >
-                ×
-              </button>
+              {weapon.source !== 'inventory' && (
+                <button
+                  type="button"
+                  onClick={() => removeWeapon(index)}
+                  className="remove-weapon"
+                >
+                  ×
+                </button>
+              )}
+              {weapon.source === 'inventory' && (
+                <span className="inventory-weapon-note" title="This weapon is from your inventory and cannot be removed here. Remove it from the inventory to remove it from combat.">
+                  🔒
+                </span>
+              )}
             </div>
             
             <div className="weapon-details">

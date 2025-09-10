@@ -110,7 +110,14 @@ const CharacterSheet = () => {
       physicalSave: 16,
       evasionSave: 16,
       mentalSave: 16,
-      luckSave: 16
+      luckSave: 16,
+      // Armor sync fields
+      calculatedArmorBonus: 0,
+      calculatedShieldBonus: 0,
+      equippedArmor: [],
+      equippedShields: [],
+      manualArmorOverride: false,
+      manualShieldOverride: false
     },
     weapons: [{
       name: '',
@@ -489,6 +496,100 @@ const CharacterSheet = () => {
     }
   }, [character.strength]);
 
+  // Add useEffect to sync weapons from inventory to combat section
+  useEffect(() => {
+    const inventoryWeapons = character.inventory.containers
+      .flatMap(container => container.items)
+      .filter(item => item.type === 'weapons');
+
+    // Create combat weapons from inventory weapons
+    const combatWeaponsFromInventory = inventoryWeapons.map(invWeapon => ({
+      name: invWeapon.name,
+      damage: invWeapon.damage || '',
+      attribute: invWeapon.attribute || 'strength',
+      combatSkill: invWeapon.combatSkill || 'Punch',
+      shock: {
+        damage: invWeapon.shock?.damage || '',
+        ac: invWeapon.shock?.ac || ''
+      },
+      notes: invWeapon.notes || '',
+      inventoryId: invWeapon.id, // Link to inventory item
+      source: 'inventory'
+    }));
+
+    // Get manually added weapons (those without inventoryId)
+    const manualWeapons = character.weapons.filter(weapon => !weapon.inventoryId);
+
+    // Combine inventory weapons with manual weapons
+    const allWeapons = [...combatWeaponsFromInventory, ...manualWeapons];
+
+    // Only update if the weapons have actually changed
+    if (JSON.stringify(character.weapons) !== JSON.stringify(allWeapons)) {
+      setCharacter(prevChar => ({
+        ...prevChar,
+        weapons: allWeapons
+      }));
+    }
+  }, [character.inventory.containers]);
+
+  // Add useEffect to sync armor from inventory to combat stats
+  useEffect(() => {
+    const inventoryArmor = character.inventory.containers
+      .flatMap(container => container.items)
+      .filter(item => item.type === 'armor');
+
+    // Calculate armor and shield bonuses from inventory
+    let calculatedArmorBonus = 0;
+    let calculatedShieldBonus = 0;
+    const equippedArmor = [];
+    const equippedShields = [];
+
+    inventoryArmor.forEach(armor => {
+      if (armor.name.toLowerCase().includes('shield')) {
+        // Handle shields
+        const shieldAC = armor.armorClass || armor.ac;
+        if (shieldAC) {
+          const acValue = parseInt(shieldAC.toString().replace(/\+/, '')) || 0;
+          calculatedShieldBonus = Math.max(calculatedShieldBonus, acValue);
+          equippedShields.push(armor.name);
+        }
+      } else {
+        // Handle armor
+        const armorAC = armor.armorClass || armor.ac;
+        if (armorAC) {
+          const acValue = parseInt(armorAC.toString()) || 0;
+          // For armor, we want the AC - 10 to get the bonus (AC 15 = +5 bonus)
+          const armorBonus = Math.max(0, acValue - 10);
+          calculatedArmorBonus = Math.max(calculatedArmorBonus, armorBonus);
+          equippedArmor.push(armor.name);
+        }
+      }
+    });
+
+    // Check if we need to update combat stats
+    const needsUpdate = 
+      character.combatStats.calculatedArmorBonus !== calculatedArmorBonus ||
+      character.combatStats.calculatedShieldBonus !== calculatedShieldBonus ||
+      JSON.stringify(character.combatStats.equippedArmor || []) !== JSON.stringify(equippedArmor) ||
+      JSON.stringify(character.combatStats.equippedShields || []) !== JSON.stringify(equippedShields);
+
+    if (needsUpdate) {
+      setCharacter(prevChar => ({
+        ...prevChar,
+        combatStats: {
+          ...prevChar.combatStats,
+          calculatedArmorBonus,
+          calculatedShieldBonus,
+          equippedArmor,
+          equippedShields,
+          // If user hasn't manually set armor/shield bonus, use calculated values
+          armorBonus: prevChar.combatStats.manualArmorOverride ? prevChar.combatStats.armorBonus : calculatedArmorBonus,
+          shieldBonus: prevChar.combatStats.manualShieldOverride ? prevChar.combatStats.shieldBonus : calculatedShieldBonus
+        }
+      }));
+    }
+  }, [character.inventory.containers]);
+
   // Add the missing callback functions
   const handleCombatStatsChange = (newCombatStats) => {
     setCharacter(prev => ({
@@ -498,10 +599,45 @@ const CharacterSheet = () => {
   };
 
   const handleWeaponsChange = (newWeapons) => {
+    // Update weapons in combat section
     setCharacter(prev => ({
       ...prev,
       weapons: newWeapons
     }));
+
+    // Also update corresponding inventory items for inventory-linked weapons
+    const updatedContainers = character.inventory.containers.map(container => ({
+      ...container,
+      items: container.items.map(item => {
+        if (item.type === 'weapons') {
+          // Find corresponding combat weapon
+          const combatWeapon = newWeapons.find(w => w.inventoryId === item.id);
+          if (combatWeapon) {
+            // Update inventory item with combat weapon changes
+            return {
+              ...item,
+              damage: combatWeapon.damage,
+              attribute: combatWeapon.attribute,
+              combatSkill: combatWeapon.combatSkill,
+              shock: combatWeapon.shock,
+              notes: combatWeapon.notes
+            };
+          }
+        }
+        return item;
+      })
+    }));
+
+    // Update inventory if any changes were made
+    if (JSON.stringify(updatedContainers) !== JSON.stringify(character.inventory.containers)) {
+      setCharacter(prev => ({
+        ...prev,
+        inventory: {
+          ...prev.inventory,
+          containers: updatedContainers
+        }
+      }));
+    }
   };
 
   const tabs = [

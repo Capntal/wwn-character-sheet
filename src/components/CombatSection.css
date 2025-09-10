@@ -269,3 +269,105 @@
     border-radius: 3px;
     background-color: rgba(255, 255, 255, 0.7);
 }
+
+/* Inventory Weapon Styles */
+.weapon-entry.from-inventory {
+    border-left: 4px solid #2e7d32;
+    background: rgba(46, 125, 50, 0.1);
+}
+
+.weapon-source-indicator {
+    font-size: 0.85rem;
+    color: #2e7d32;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.weapon-name[readonly] {
+    background-color: rgba(200, 200, 200, 0.3);
+    cursor: not-allowed;
+}
+
+.inventory-weapon-note {
+    color: #666;
+    font-size: 1.2rem;
+    cursor: help;
+}
+
+.weapon-entry.manual {
+    border-left: 4px solid transparent;
+}
+
+/* Armor Sync Styles */
+.equipped-armor-info {
+    background: rgba(46, 125, 50, 0.1);
+    border: 1px solid #2e7d32;
+    border-radius: 4px;
+    padding: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.equipped-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+}
+
+.equipped-item:last-child {
+    margin-bottom: 0;
+}
+
+.equipment-icon {
+    font-size: 1.1rem;
+}
+
+.bonus-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.armor-source-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+}
+
+.auto-indicator {
+    color: #2e7d32;
+    font-weight: bold;
+}
+
+.manual-indicator {
+    color: #ed6c02;
+    font-weight: bold;
+}
+
+.reset-to-auto {
+    background: none;
+    border: none;
+    font-size: 0.9rem;
+    cursor: pointer;
+    padding: 0.1rem;
+    border-radius: 2px;
+    transition: background-color 0.2s;
+}
+
+.reset-to-auto:hover {
+    background: rgba(0, 0, 0, 0.1);
+}
+
+.manual-override {
+    border-color: #ed6c02;
+    background-color: rgba(237, 108, 2, 0.1);
+}
+
+.auto-calculated {
+    border-color: #2e7d32;
+    background-color: rgba(46, 125, 50, 0.1);
+}
