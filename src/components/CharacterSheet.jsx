@@ -10,6 +10,7 @@ import AdvancementSection from './AdvancementSection';
 import AttributeRollModal from './AttributeRollModal';
 import ClassSection from './ClassSection';
 import DetailsSection from './DetailsSection';
+import { useCharacterCalculations } from '../hooks/useWWNCalculations';
 
 const CharacterSheet = () => {
   const [activeTab, setActiveTab] = useState('main');
@@ -147,6 +148,9 @@ const CharacterSheet = () => {
     },
   });
 
+  // Use custom calculations hook
+  const calculations = useCharacterCalculations(character, selectedClass, selectedAdventurerType, characterLevel);
+
   // Automatically set magic type based on selected class and adventurer type
   useEffect(() => {
     if (!selectedClass) return; // Don't update if no class is selected
@@ -211,12 +215,7 @@ const CharacterSheet = () => {
 
   // Automatically calculate skill points based on level
   useEffect(() => {
-    const calculateSkillPoints = (level) => {
-      // Level 1: 4 points, then +3 points per additional level
-      return 4 + ((level - 1) * 3);
-    };
-
-    const newTotal = calculateSkillPoints(characterLevel);
+    const newTotal = calculations.skillPointsTotal;
     
     setCharacter(prev => {
       if (prev.skillPoints.total !== newTotal) {
@@ -230,77 +229,11 @@ const CharacterSheet = () => {
       }
       return prev;
     });
-  }, [characterLevel]);
-
-  // Remove this duplicate function since it's now only used in the useEffect above
-  // const calculateBaseAttackBonus = (selectedClass, level) => { ... }
+  }, [calculations.skillPointsTotal]);
 
   // Add useEffect to automatically update base attack bonus when class or level changes
   useEffect(() => {
-    const calculateBaseAttackBonus = (selectedClass, selectedAdventurerType, level) => {
-      if (!selectedClass || level < 1) return 0;
-      
-      // Get the class data - all classes use d6, but with different modifiers
-      const classData = {
-        warrior: {
-          name: 'Warrior',
-          hitDie: 'd6',
-          hitDieModifier: 2, // d6+2 per level
-          attackBonus: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-        },
-        expert: {
-          name: 'Expert', 
-          hitDie: 'd6',
-          hitDieModifier: 0, // d6+0 per level
-          attackBonus: [0, 1, 1, 2, 2, 3, 3, 4, 4, 5]
-        },
-        mage: {
-          name: 'Mage',
-          hitDie: 'd6',
-          hitDieModifier: -2, // d6-2 per level (minimum 1)
-          attackBonus: [0, 0, 0, 0, 1, 1, 1, 1, 1, 2]
-        },
-        'warrior-expert': {
-          name: 'Warrior/Expert',
-          hitDie: 'd6',
-          hitDieModifier: 2,
-          attackBonus: [1, 2, 2, 3, 4, 5, 5, 6, 6, 7]
-        },
-        'expert-mage': {
-          name: 'Expert/Mage',
-          hitDie: 'd6',
-          hitDieModifier: 0,
-          attackBonus: [0, 1, 1, 2, 2, 3, 3, 4, 4, 5]
-        },
-        'mage-warrior': {
-          name: 'Mage/Warrior',
-          hitDie: 'd6',
-          hitDieModifier: 2,
-          attackBonus: [1, 2, 2, 3, 4, 5, 5, 6, 6, 7]
-        },
-        'dual-mage': {
-          name: 'Dual Mage',
-          hitDie: 'd6',
-          hitDieModifier: -2,
-          attackBonus: [0, 0, 0, 0, 1, 1, 1, 1, 1, 2]
-        }
-      };
-
-      // For adventurer class, use the sub-class data
-      let classKey = selectedClass;
-      if (selectedClass === 'adventurer' && selectedAdventurerType) {
-        classKey = selectedAdventurerType;
-      }
-
-      const classInfo = classData[classKey];
-      if (!classInfo) return 0;
-      
-      // Level is 1-based, but array is 0-based
-      const bonusIndex = Math.min(level - 1, classInfo.attackBonus.length - 1);
-      return classInfo.attackBonus[bonusIndex];
-    };
-
-    const newBaseAttackBonus = calculateBaseAttackBonus(selectedClass, selectedAdventurerType, characterLevel);
+    const newBaseAttackBonus = calculations.baseAttackBonus;
     
     // Only update if the value has actually changed
     if (character.combatStats.baseAttackBonus !== newBaseAttackBonus) {
@@ -312,7 +245,7 @@ const CharacterSheet = () => {
         }
       }));
     }
-  }, [selectedClass, selectedAdventurerType, characterLevel]);
+  }, [calculations.baseAttackBonus, character.combatStats.baseAttackBonus]);
 
   // Add useEffect to automatically update initiative based on dexterity modifier
   useEffect(() => {

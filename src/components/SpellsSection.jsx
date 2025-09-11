@@ -1,30 +1,7 @@
 import './SpellsSection.css';
+import { MAGIC_TYPES, getMagicTypeFromClass } from '../data/constants';
 
 const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, onMagicChange }) => {
-  const getMagicTypeFromClass = (classType, adventurerType) => {
-    switch (classType) {
-      case 'warrior':
-      case 'expert':
-        return 'Non-Magical';
-      case 'mage':
-        return 'Full Mage';
-      case 'adventurer':
-        if (!adventurerType) return 'Select Adventurer Type';
-        switch (adventurerType) {
-          case 'warrior-expert':
-            return 'Non-Magical';
-          case 'expert-mage':
-          case 'mage-warrior':
-            return 'Partial Mage';
-          case 'dual-mage':
-            return 'Full Mage';
-          default:
-            return 'Non-Magical';
-        }
-      default:
-        return 'Non-Magical';
-    }
-  };
   const handleMagicTypeChange = (type) => {
     let newMagic = {
       ...magic,

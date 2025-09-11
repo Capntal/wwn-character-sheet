@@ -1,48 +1,16 @@
 import { useState, useEffect } from 'react';
 import './SkillsSection.css';
 import FocusModal from './FocusModal';
-
-// Skills organized by type with their default attribute associations
-const COMBAT_SKILLS = [
-  { name: 'Magic', defaultAttr: 'wisdom' },
-  { name: 'Punch', defaultAttr: 'strength' },
-  { name: 'Shoot', defaultAttr: 'dexterity' },
-  { name: 'Stab', defaultAttr: 'dexterity' }
-];
-
-const NON_COMBAT_SKILLS = [
-  { name: 'Administer', defaultAttr: 'wisdom' },
-  { name: 'Connect', defaultAttr: 'charisma' },
-  { name: 'Convince', defaultAttr: 'charisma' },
-  { name: 'Craft', defaultAttr: 'intelligence' },
-  { name: 'Exert', defaultAttr: 'constitution' },
-  { name: 'Heal', defaultAttr: 'intelligence' },
-  { name: 'Know', defaultAttr: 'intelligence' },
-  { name: 'Lead', defaultAttr: 'charisma' },
-  { name: 'Notice', defaultAttr: 'wisdom' },
-  { name: 'Perform', defaultAttr: 'charisma' },
-  { name: 'Pray', defaultAttr: 'wisdom' },
-  { name: 'Ride', defaultAttr: 'dexterity' },
-  { name: 'Sail', defaultAttr: 'dexterity' },
-  { name: 'Sneak', defaultAttr: 'dexterity' },
-  { name: 'Survive', defaultAttr: 'wisdom' },
-  { name: 'Trade', defaultAttr: 'charisma' },
-  { name: 'Work', defaultAttr: 'strength' }
-];
-
-// Combined skill list for backwards compatibility
-const SKILL_LIST = [...COMBAT_SKILLS, ...NON_COMBAT_SKILLS];
-
-const ATTRIBUTES = ['strength', 'dexterity', 'constitution', 'intelligence', 'wisdom', 'charisma'];
-
-// Calculate attribute modifier based on WWN rules
-const calculateAttrMod = (score) => {
-  if (score <= 3) return -2;
-  if (score <= 7) return -1;
-  if (score <= 13) return 0;
-  if (score <= 17) return 1;
-  return 2;
-};
+import { calculateAttributeModifier } from '../hooks/useWWNCalculations';
+import { 
+  COMBAT_SKILLS, 
+  NON_COMBAT_SKILLS, 
+  ALL_SKILLS, 
+  ATTRIBUTES,
+  SKILL_NAMES,
+  getSkillDefaultAttribute,
+  isCombatSkill
+} from '../data/constants';
 
 // Calculate total bonus from foci for a skill or attribute
 const calculateFocusBonus = (foci, skillName, attributeName) => {
@@ -128,7 +96,7 @@ const SkillsSection = ({
   // Convert array format to object format for internal use
   const [skillsState, setSkillsState] = useState(() => {
     // Start with default skills
-    const skillsObj = SKILL_LIST.reduce((acc, skill) => ({
+    const skillsObj = ALL_SKILLS.reduce((acc, skill) => ({
       ...acc,
       [skill.name]: { 
         level: -1, 
@@ -144,7 +112,7 @@ const SkillsSection = ({
         skillsObj[skill.name] = {
           level: skill.level ?? -1,
           notes: skill.notes || '',
-          selectedAttr: skill.selectedAttr || SKILL_LIST.find(s => s.name === skill.name)?.defaultAttr,
+          selectedAttr: skill.selectedAttr || getSkillDefaultAttribute(skill.name),
           usedQuickLearner: skill.usedQuickLearner || false
         };
       }
@@ -308,7 +276,7 @@ const SkillsSection = ({
             const baseAttrScore = attributes[currentSkill.selectedAttr] || 10;
             const attrFocusBonus = calculateFocusBonus(fociState, null, currentSkill.selectedAttr);
             const effectiveAttrScore = baseAttrScore + attrFocusBonus;
-            const attrMod = calculateAttrMod(effectiveAttrScore);
+            const attrMod = calculateAttributeModifier(effectiveAttrScore);
             const skillFocusBonus = calculateFocusBonus(fociState, skill.name, null);
             const skillBonus = currentSkill.level >= 0 ? currentSkill.level + attrMod + skillFocusBonus : attrMod + skillFocusBonus - 1;
             const canUseQuickLearner = hasQuickLearner() && isNonCombat && currentSkill.level >= 0;

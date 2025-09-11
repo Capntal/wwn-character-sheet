@@ -1,80 +1,8 @@
 import { useState } from 'react';
 import './ClassSection.css';
+import { CLASS_DATA } from '../data/constants';
 
 const ClassSection = ({ selectedClass, setSelectedClass, selectedAdventurerType, setSelectedAdventurerType }) => {
-
-  const classCharts = {
-    warrior: {
-      hitDice: Array.from({ length: 10 }, (_, i) => `${i + 1}d6+${(i + 1) * 2}`),
-      attackBonus: Array.from({ length: 10 }, (_, i) => `+${i + 1}`),
-      fociPicks: Array.from({ length: 10 }, (_, i) => {
-        if (i === 0) return '1 Any, +1 Warrior';
-        if ([1, 4, 6, 9].includes(i)) return '+1 Any';
-        return '';
-      }),
-      abilities: ['Killing Blow', "Veteran's Luck"]
-    },
-    expert: {
-      hitDice: Array.from({ length: 10 }, (_, i) => `${i + 1}d6`),
-      attackBonus: ['+0', '+1', '+1', '+2', '+2', '+3', '+3', '+4', '+4', '+5'],
-      fociPicks: Array.from({ length: 10 }, (_, i) => {
-        if (i === 0) return '1 Any, +1 Expert';
-        if ([1, 4, 6, 9].includes(i)) return '+1 Any';
-        return '';
-      }),
-      abilities: ['Masterful Expertise', 'Quick Learner']
-    },
-    mage: {
-      hitDice: Array.from({ length: 10 }, (_, i) => `${i + 1}d6-${i + 1}`),
-      attackBonus: ['+0', '+0', '+0', '+0', '+1', '+1', '+1', '+1', '+1', '+2'],
-      fociPicks: Array.from({ length: 10 }, (_, i) => {
-        if (i === 0) return '1 Any';
-        if ([1, 4, 6, 9].includes(i)) return '+1 Any';
-        return '';
-      }),
-      abilities: ['Arcane Tradition']
-    },
-    'warrior-expert': {
-      hitDice: Array.from({ length: 10 }, (_, i) => `${i + 1}d6+${(i + 1) * 2}`),
-      attackBonus: ['+1', '+2', '+2', '+3', '+4', '+5', '+5', '+6', '+6', '+7'],
-      fociPicks: Array.from({ length: 10 }, (_, i) => {
-        if (i === 0) return '1 Expert, 1 Warrior, 1 Any';
-        if ([1, 4, 6, 9].includes(i)) return '+1 Any';
-        return '';
-      }),
-      abilities: ['Quick Learner']
-    },
-    'expert-mage': {
-      hitDice: Array.from({ length: 10 }, (_, i) => `${i + 1}d6`),
-      attackBonus: ['+0', '+1', '+1', '+2', '+2', '+3', '+3', '+4', '+4', '+5'],
-      fociPicks: Array.from({ length: 10 }, (_, i) => {
-        if (i === 0) return '1 Any, +1 Expert';
-        if ([1, 4, 6, 9].includes(i)) return '+1 Any';
-        return '';
-      }),
-      abilities: ['Quick Learner', 'Arcane Tradition']
-    },
-    'mage-warrior': {
-      hitDice: Array.from({ length: 10 }, (_, i) => `${i + 1}d6+${(i + 1) * 2}`),
-      attackBonus: ['+1', '+2', '+2', '+3', '+4', '+5', '+5', '+6', '+6', '+7'],
-      fociPicks: Array.from({ length: 10 }, (_, i) => {
-        if (i === 0) return '1 Warrior, 1 Any';
-        if ([1, 4, 6, 9].includes(i)) return '+1 Any';
-        return '';
-      }),
-      abilities: ['Arcane Tradition']
-    },
-    'dual-mage': {
-      hitDice: Array.from({ length: 10 }, (_, i) => `${i + 1}d6-${i + 1}`),
-      attackBonus: ['+0', '+0', '+0', '+0', '+1', '+1', '+1', '+1', '+1', '+2'],
-      fociPicks: Array.from({ length: 10 }, (_, i) => {
-        if (i === 0) return '1 Any';
-        if ([1, 4, 6, 9].includes(i)) return '+1 Any';
-        return '';
-      }),
-      abilities: ['Arcane Tradition']
-    }
-  };
 
   const adventurerTypes = [
     {
@@ -164,9 +92,9 @@ const ClassSection = ({ selectedClass, setSelectedClass, selectedAdventurerType,
               {Array.from({ length: 10 }, (_, i) => (
                 <tr key={i}>
                   <td>{i + 1}</td>
-                  <td>{classCharts[selectedClass].hitDice[i]}</td>
-                  <td>{classCharts[selectedClass].attackBonus[i]}</td>
-                  <td>{classCharts[selectedClass].fociPicks[i] || '-'}</td>
+                  <td>{CLASS_DATA[selectedClass].hitDice[i]}</td>
+                  <td>{CLASS_DATA[selectedClass].attackBonus[i] >= 0 ? '+' : ''}{CLASS_DATA[selectedClass].attackBonus[i]}</td>
+                  <td>{CLASS_DATA[selectedClass].fociPicks[i] || '-'}</td>
                 </tr>
               ))}
             </tbody>
@@ -175,7 +103,7 @@ const ClassSection = ({ selectedClass, setSelectedClass, selectedAdventurerType,
           <div className="class-abilities">
             <h4>Class Abilities</h4>
             <ul>
-              {classCharts[selectedClass].abilities.map((ability, index) => (
+              {CLASS_DATA[selectedClass].abilities.map((ability, index) => (
                 <li key={index}>{ability}</li>
               ))}
             </ul>
@@ -225,9 +153,9 @@ const ClassSection = ({ selectedClass, setSelectedClass, selectedAdventurerType,
               {Array.from({ length: 10 }, (_, i) => (
                 <tr key={i}>
                   <td>{i + 1}</td>
-                  <td>{classCharts[selectedAdventurerType].hitDice[i]}</td>
-                  <td>{classCharts[selectedAdventurerType].attackBonus[i]}</td>
-                  <td>{classCharts[selectedAdventurerType].fociPicks[i] || '-'}</td>
+                  <td>{CLASS_DATA[selectedAdventurerType].hitDice[i]}</td>
+                  <td>{CLASS_DATA[selectedAdventurerType].attackBonus[i] >= 0 ? '+' : ''}{CLASS_DATA[selectedAdventurerType].attackBonus[i]}</td>
+                  <td>{CLASS_DATA[selectedAdventurerType].fociPicks[i] || '-'}</td>
                 </tr>
               ))}
             </tbody>
@@ -236,7 +164,7 @@ const ClassSection = ({ selectedClass, setSelectedClass, selectedAdventurerType,
           <div className="class-abilities">
             <h4>Class Abilities</h4>
             <ul>
-              {classCharts[selectedAdventurerType].abilities.map((ability, index) => (
+              {CLASS_DATA[selectedAdventurerType].abilities.map((ability, index) => (
                 <li key={index}>{ability}</li>
               ))}
             </ul>

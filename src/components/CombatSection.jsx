@@ -1,33 +1,7 @@
 import { useMemo } from 'react';
 import './CombatSection.css';
-
-const calculateAttackBonus = (baseAttack, attribute, skills, combatSkill) => {
-  // WWN Attack Bonus calculation
-  const attrMod = (() => {
-    if (attribute <= 3) return -2;
-    if (attribute <= 7) return -1;
-    if (attribute <= 13) return 0;
-    if (attribute <= 17) return 1;
-    return 2;
-  })();
-  
-  // Get skill bonus - handle both array and object formats
-  let skill;
-  if (Array.isArray(skills)) {
-    skill = skills.find(s => s.name === combatSkill);
-  } else {
-    skill = skills && skills[combatSkill];
-  }
-  
-  let skillBonus = 0;
-  if (skill) {
-    // The skill bonus is just the skill level, not including attribute modifier
-    // since attribute is already accounted for separately
-    skillBonus = skill.level >= 0 ? skill.level : -1;
-  }
-  
-  return baseAttack + attrMod + skillBonus;
-};
+import { calculateAttackBonus } from '../hooks/useWWNCalculations';
+import { ATTRIBUTES, COMBAT_SKILLS } from '../data/constants';
 
 const CombatSection = ({ 
   attributes = {},
@@ -388,8 +362,9 @@ const CombatSection = ({
                   onChange={(e) => handleWeaponChange(index, 'attribute', e.target.value)}
                   className="weapon-attribute"
                 >
-                  <option value="strength">Strength</option>
-                  <option value="dexterity">Dexterity</option>
+                  {ATTRIBUTES.slice(0, 2).map(attr => (
+                    <option key={attr} value={attr.toLowerCase()}>{attr}</option>
+                  ))}
                 </select>
                 <select
                   value={weapon.combatSkill || 'Punch'}
@@ -397,9 +372,9 @@ const CombatSection = ({
                   className="weapon-skill"
                 >
                   <option value="Magic">Magic</option>
-                  <option value="Punch">Punch</option>
-                  <option value="Shoot">Shoot</option>
-                  <option value="Stab">Stab</option>
+                  {COMBAT_SKILLS.map(skill => (
+                    <option key={skill.name} value={skill.name}>{skill.name}</option>
+                  ))}
                 </select>
                 <div className="attack-bonus">
                   Attack Bonus: {

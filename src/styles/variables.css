@@ -1,0 +1,223 @@
+/* ===================================
+   WWN CHARACTER SHEET CSS VARIABLES
+   =================================== */
+
+:root {
+  /* ===== COLOR PALETTE ===== */
+  
+  /* Primary Colors - Medieval Brown/Tan Theme */
+  --color-primary: #8b4513;              /* Saddle Brown - main brand color */
+  --color-primary-light: #a0522d;        /* Lighter brown for hovers */
+  --color-primary-dark: #5c2e0d;         /* Dark brown for text/accents */
+  --color-primary-darker: #2c1810;       /* Darkest brown for high contrast */
+  
+  /* Background Colors */
+  --color-bg-primary: #f4e4bc;           /* Parchment - main background */
+  --color-bg-body: #2c1810;              /* Dark brown body background */
+  --color-bg-body-secondary: #3a2218;    /* Slightly lighter for pattern */
+  
+  /* Surface Colors - For cards, sections, etc. */
+  --color-surface: rgba(255, 255, 255, 0.3);     /* Light overlay */
+  --color-surface-hover: rgba(255, 255, 255, 0.4); /* Hover state */
+  --color-surface-focus: rgba(255, 255, 255, 0.7); /* Focus/input state */
+  --color-surface-accent: rgba(139, 69, 19, 0.1);  /* Primary tinted surface */
+  --color-surface-accent-hover: rgba(139, 69, 19, 0.2);
+  
+  /* Text Colors */
+  --color-text-primary: #2c1810;         /* Main text on light backgrounds */
+  --color-text-secondary: #5c2e0d;       /* Secondary text, labels */
+  --color-text-light: #f4e4bc;          /* Light text on dark backgrounds */
+  --color-text-muted: #8b4513;          /* Muted/disabled text */
+  
+  /* State Colors */
+  --color-success: #2c5f2d;             /* Success states, valid inputs */
+  --color-warning: #b8860b;             /* Warning states */
+  --color-error: #a83232;               /* Error states, exceeded values */
+  --color-info: #4682b4;                /* Info states, quick learner */
+  
+  /* Special Purpose Colors */
+  --color-focus-bonus: rgba(70, 130, 180, 0.1);  /* Quick learner background */
+  --color-focus-bonus-border: #4682b4;            /* Quick learner border */
+  
+  /* ===== SPACING SYSTEM ===== */
+  
+  /* Base spacing unit - all spacing should be multiples of this */
+  --spacing-unit: 0.25rem;               /* 4px base unit */
+  
+  /* Spacing Scale */
+  --spacing-xs: calc(var(--spacing-unit) * 1);     /* 4px */
+  --spacing-sm: calc(var(--spacing-unit) * 2);     /* 8px */
+  --spacing-md: calc(var(--spacing-unit) * 4);     /* 16px */
+  --spacing-lg: calc(var(--spacing-unit) * 6);     /* 24px */
+  --spacing-xl: calc(var(--spacing-unit) * 8);     /* 32px */
+  --spacing-2xl: calc(var(--spacing-unit) * 12);   /* 48px */
+  --spacing-3xl: calc(var(--spacing-unit) * 16);   /* 64px */
+  
+  /* Component-specific spacing */
+  --spacing-section-padding: var(--spacing-md);
+  --spacing-card-padding: var(--spacing-md);
+  --spacing-input-padding: calc(var(--spacing-unit) * 2);
+  --spacing-button-padding: calc(var(--spacing-unit) * 2) var(--spacing-md);
+  
+  /* ===== TYPOGRAPHY ===== */
+  
+  /* Font Families */
+  --font-family-primary: 'Crimson Text', Georgia, serif;
+  --font-family-secondary: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  
+  /* Font Sizes */
+  --font-size-xs: 0.75rem;              /* 12px */
+  --font-size-sm: 0.875rem;             /* 14px */
+  --font-size-base: 1rem;               /* 16px */
+  --font-size-lg: 1.125rem;             /* 18px */
+  --font-size-xl: 1.25rem;              /* 20px */
+  --font-size-2xl: 1.5rem;              /* 24px */
+  --font-size-3xl: 2rem;                /* 32px */
+  --font-size-4xl: 3rem;                /* 48px */
+  
+  /* Font Weights */
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  
+  /* Line Heights */
+  --line-height-tight: 1.2;
+  --line-height-normal: 1.4;
+  --line-height-relaxed: 1.5;
+  --line-height-loose: 1.6;
+  
+  /* Letter Spacing */
+  --letter-spacing-tight: -0.025em;
+  --letter-spacing-normal: 0;
+  --letter-spacing-wide: 0.1em;
+  --letter-spacing-wider: 0.2em;
+  
+  /* ===== LAYOUT & SIZING ===== */
+  
+  /* Border Radius */
+  --border-radius-none: 0;
+  --border-radius-sm: 3px;
+  --border-radius-md: 5px;
+  --border-radius-lg: 8px;
+  --border-radius-full: 50%;
+  
+  /* Border Widths */
+  --border-width-thin: 1px;
+  --border-width-medium: 2px;
+  --border-width-thick: 3px;
+  
+  /* Box Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 0 5px rgba(139, 69, 19, 0.3);
+  --shadow-lg: 0 0 15px rgba(0, 0, 0, 0.2);
+  --shadow-focus: 0 0 5px rgba(139, 69, 19, 0.3);
+  
+  /* Container Sizes */
+  --container-max-width: 1280px;
+  --sheet-max-width: 1200px;
+  --modal-max-width: 600px;
+  
+  /* Grid System */
+  --grid-gap-sm: var(--spacing-sm);
+  --grid-gap-md: var(--spacing-md);
+  --grid-gap-lg: var(--spacing-lg);
+  
+  /* Component Minimum Widths */
+  --min-width-attribute: 150px;
+  --min-width-skill: 250px;
+  --min-width-combat-stat: 250px;
+  --min-width-info-field: 200px;
+  
+  /* ===== TRANSITIONS & ANIMATIONS ===== */
+  
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.2s ease;
+  --transition-slow: 0.3s ease;
+  
+  /* Common transition properties */
+  --transition-colors: color var(--transition-normal), 
+                       background-color var(--transition-normal), 
+                       border-color var(--transition-normal);
+  --transition-all: all var(--transition-normal);
+  
+  /* ===== Z-INDEX SCALE ===== */
+  
+  --z-background: -1;
+  --z-base: 0;
+  --z-overlay: 10;
+  --z-modal: 100;
+  --z-tooltip: 200;
+  
+  /* ===== COMPONENT-SPECIFIC VARIABLES ===== */
+  
+  /* Buttons */
+  --button-height: 2.5rem;
+  --button-padding: var(--spacing-sm) var(--spacing-md);
+  --button-font-weight: var(--font-weight-semibold);
+  
+  /* Inputs */
+  --input-height: 2.5rem;
+  --input-padding: var(--spacing-sm);
+  --input-border-color: var(--color-primary);
+  --input-focus-border-color: var(--color-primary-dark);
+  --input-bg: var(--color-surface-focus);
+  
+  /* Cards/Sections */
+  --card-border: var(--border-width-thin) solid var(--color-primary);
+  --card-border-radius: var(--border-radius-sm);
+  --card-padding: var(--spacing-md);
+  --card-bg: var(--color-surface);
+  
+  /* Tabs */
+  --tab-padding: var(--spacing-sm) var(--spacing-md);
+  --tab-border-width: var(--border-width-medium);
+  
+  /* Headers */
+  --header-border-bottom: var(--border-width-medium) solid var(--color-primary);
+  
+  /* ===== RESPONSIVE BREAKPOINTS ===== */
+  
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  
+  /* ===== BACKGROUND PATTERNS ===== */
+  
+  /* Parchment texture overlay */
+  --bg-texture-opacity: 0.07;
+  --bg-texture-url: url('data:image/png;base64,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');
+  
+  /* Body background pattern */
+  --bg-pattern-size: 56.57px;
+  --bg-pattern: linear-gradient(45deg, 
+                var(--color-bg-body) 25%, 
+                var(--color-bg-body-secondary) 25%, 
+                var(--color-bg-body-secondary) 50%, 
+                var(--color-bg-body) 50%, 
+                var(--color-bg-body) 75%, 
+                var(--color-bg-body-secondary) 75%, 
+                var(--color-bg-body-secondary) 100%);
+}
+
+/* ===== DARK MODE SUPPORT (Future Enhancement) ===== */
+/* 
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg-primary: #1a1a1a;
+    --color-text-primary: #ffffff;
+  }
+}
+*/
+
+/* ===== ACCESSIBILITY ===== */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-fast: none;
+    --transition-normal: none;
+    --transition-slow: none;
+    --transition-colors: none;
+    --transition-all: none;
+  }
+}

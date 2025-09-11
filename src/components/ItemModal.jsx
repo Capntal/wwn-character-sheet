@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import './ItemModal.css';
 import { itemLibrary, getItemsByType, searchItems } from '../data/itemLibrary';
+import { ATTRIBUTES, COMBAT_SKILLS } from '../data/constants';
 
 // Item types and their configurations
 const ITEM_TYPES = {
@@ -35,8 +36,18 @@ const ITEM_TYPES = {
       name: { label: 'Name', type: 'text', required: true },
       quantity: { label: 'Quantity', type: 'number', default: 1, min: 1 },
       damage: { label: 'Damage', type: 'text', placeholder: 'e.g., 1d6' },
-      attribute: { label: 'Attribute', type: 'select', options: ['strength', 'dexterity'], default: 'strength' },
-      combatSkill: { label: 'Combat Skill', type: 'select', options: ['Punch', 'Stab', 'Shoot', 'Magic'], default: 'Punch' },
+      attribute: { 
+        label: 'Attribute', 
+        type: 'select', 
+        options: ATTRIBUTES.slice(0, 2).map(attr => attr.toLowerCase()), 
+        default: 'strength' 
+      },
+      combatSkill: { 
+        label: 'Combat Skill', 
+        type: 'select', 
+        options: ['Magic', ...COMBAT_SKILLS.map(skill => skill.name)], 
+        default: 'Punch' 
+      },
       range: { label: 'Range', type: 'text', placeholder: 'e.g., Melee, 100\'' },
       encumbrance: { label: 'Encumbrance (each)', type: 'number', default: 1, min: 0 },
       notes: { label: 'Notes', type: 'textarea' }
