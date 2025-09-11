@@ -26,6 +26,28 @@ export const itemLibrary = {
       pageRef: "WWN p. 36-37"
     },
     {
+      name: "Blackjack",
+      type: "weapons",
+      encumbrance: 1,
+      properties: {
+        damage: "1d4",
+        range: "Melee",
+        cost: "1 sp"
+      },
+      pageRef: "WWN p. 36-37"
+    },
+    {
+      name: "Claw Blades",
+      type: "weapons",
+      encumbrance: 1,
+      properties: {
+        damage: "1d6",
+        range: "Melee",
+        cost: "10 sp"
+      },
+      pageRef: "WWN p. 36-37"
+    },
+    {
       name: "Dagger",
       type: "weapons",
       encumbrance: 1,
@@ -182,11 +204,23 @@ export const itemLibrary = {
     {
       name: "Longbow",
       type: "weapons",
+      encumbrance: 2,
+      properties: {
+        damage: "1d8",
+        range: "100'",
+        cost: "20 sp",
+        ammo: "Arrows"
+      },
+      pageRef: "WWN p. 36-37"
+    },
+    {
+      name: "Shortbow",
+      type: "weapons",
       encumbrance: 1,
       properties: {
         damage: "1d6",
-        range: "150'",
-        cost: "5 gp",
+        range: "50'",
+        cost: "20 sp",
         ammo: "Arrows"
       },
       pageRef: "WWN p. 36-37"
@@ -196,9 +230,9 @@ export const itemLibrary = {
       type: "weapons",
       encumbrance: 1,
       properties: {
-        damage: "1d8",
-        range: "200'",
-        cost: "30 gp",
+        damage: "1d10",
+        range: "100'",
+        cost: "10 sp",
         ammo: "Bolts"
       },
       pageRef: "WWN p. 36-37"
@@ -207,42 +241,122 @@ export const itemLibrary = {
 
   armor: [
     {
-      name: "Leather Armor",
+      name: "War Shirt",
       type: "armor",
-      encumbrance: 1,
+      encumbrance: 0,
       properties: {
-        ac: "12",
-        cost: "5 gp"
+        ac: "11",
+        cost: "5 sp"
       },
       pageRef: "WWN p. 35"
     },
     {
-      name: "Studded Leather",
+      name: "Buff Coat",
+      type: "armor",
+      encumbrance: 0,
+      properties: {
+        ac: "12",
+        cost: "50 sp"
+      },
+      pageRef: "WWN p. 35"
+    },
+    {
+      name: "Linothorax",
       type: "armor",
       encumbrance: 1,
       properties: {
         ac: "13",
-        cost: "20 gp"
+        cost: "20 sp"
       },
       pageRef: "WWN p. 35"
     },
     {
-      name: "Chain Mail",
+      name: "War Robe",
+      type: "armor",
+      encumbrance: 3,
+      properties: {
+        ac: "14",
+        cost: "50 sp"
+      },
+      pageRef: "WWN p. 35"
+    },
+    {
+      name: "Pieced Armor",
+      type: "armor",
+      encumbrance: 2,
+      properties: {
+        ac: "14",
+        cost: "100 sp"
+      },
+      pageRef: "WWN p. 35"
+    },
+    {
+      name: "Mail Shirt",
+      type: "armor",
+      encumbrance: 1,
+      properties: {
+        ac: "14",
+        cost: "250 sp"
+      },
+      pageRef: "WWN p. 35"
+    },
+    {
+      name: "Cuirass and Greaves",
       type: "armor",
       encumbrance: 2,
       properties: {
         ac: "15",
-        cost: "150 gp"
+        cost: "250 sp"
       },
       pageRef: "WWN p. 35"
     },
     {
-      name: "Plate Mail",
+      name: "Scaled Armor",
       type: "armor",
       encumbrance: 3,
       properties: {
-        ac: "18",
-        cost: "600 gp"
+        ac: "16",
+        cost: "500 sp"
+      },
+      pageRef: "WWN p. 35"
+    },
+    {
+      name: "Mail Hauberk",
+      type: "armor",
+      encumbrance: 2,
+      properties: {
+        ac: "16",
+        cost: "750 sp"
+      },
+      pageRef: "WWN p. 35"
+    },
+    {
+      name: "Plate Armor",
+      type: "armor",
+      encumbrance: 2,
+      properties: {
+        ac: "17",
+        cost: "1000 sp"
+      },
+      pageRef: "WWN p. 35"
+    },
+    {
+      name: "Great Armor",
+      type: "armor",
+      encumbrance: 3,
+      properties: {
+        ac: "19",
+        cost: "2000 sp"
+      },
+      pageRef: "WWN p. 35"
+    },
+    {
+      name: "Grand Plate",
+      type: "armor",
+      encumbrance: 3,
+      properties: {
+        ac: "16",
+        cost: "2000 sp"
       },
       pageRef: "WWN p. 35"
     },
@@ -252,7 +366,7 @@ export const itemLibrary = {
       encumbrance: 1,
       properties: {
         ac: "+1",
-        cost: "10 gp"
+        cost: "10 sp"
       },
       pageRef: "WWN p. 35"
     }
@@ -264,7 +378,7 @@ export const itemLibrary = {
       type: "gear",
       encumbrance: 1,
       properties: {
-        cost: "2 gp",
+        cost: "2 sp",
         capacity: "Reduces encumbrance of carried items"
       },
       pageRef: "WWN p. 33"
@@ -274,7 +388,7 @@ export const itemLibrary = {
       type: "gear",
       encumbrance: 1,
       properties: {
-        cost: "2 gp"
+        cost: "2 sp"
       },
       pageRef: "WWN p. 33"
     },
@@ -283,7 +397,7 @@ export const itemLibrary = {
       type: "gear",
       encumbrance: 0,
       properties: {
-        cost: "1 cp",
+        cost: "2 cp",
         duration: "1 hour light"
       },
       pageRef: "WWN p. 33"
@@ -293,7 +407,7 @@ export const itemLibrary = {
       type: "gear",
       encumbrance: 1,
       properties: {
-        cost: "10 gp",
+        cost: "10 sp",
         fuel: "Oil flask (4 hour light)"
       },
       pageRef: "WWN p. 33"
@@ -303,27 +417,27 @@ export const itemLibrary = {
       type: "gear",
       encumbrance: 0,
       properties: {
-        cost: "2 sp",
+        cost: "1 sp",
         use: "Lantern fuel or weapon"
       },
       pageRef: "WWN p. 33"
     },
     {
-      name: "Rations (1 day)",
+      name: "Rations (1 week)",
       type: "gear",
-      encumbrance: 0,
+      encumbrance: 4,
       properties: {
-        cost: "1 sp"
+        cost: "5 sp"
       },
       pageRef: "WWN p. 33"
     },
     {
       name: "Waterskin",
       type: "gear",
-      encumbrance: 0,
+      encumbrance: 1,
       properties: {
-        cost: "1 gp",
-        capacity: "1 day water"
+        cost: "1 sp",
+        capacity: "1 gallon water"
       },
       pageRef: "WWN p. 33"
     },
@@ -350,7 +464,7 @@ export const itemLibrary = {
       type: "gear",
       encumbrance: 1,
       properties: {
-        cost: "2 gp",
+        cost: "4 sp",
         use: "Force doors/containers"
       },
       pageRef: "WWN p. 33"
@@ -360,7 +474,7 @@ export const itemLibrary = {
       type: "gear",
       encumbrance: 1,
       properties: {
-        cost: "2 gp"
+        cost: "5 sp"
       },
       pageRef: "WWN p. 33"
     },
@@ -369,7 +483,7 @@ export const itemLibrary = {
       type: "gear",
       encumbrance: 0,
       properties: {
-        cost: "5 sp"
+        cost: "2 sp"
       },
       pageRef: "WWN p. 33"
     },
@@ -378,7 +492,154 @@ export const itemLibrary = {
       type: "gear",
       encumbrance: 0,
       properties: {
-        cost: "1 gp"
+        cost: "1 sp"
+      },
+      pageRef: "WWN p. 33"
+    },
+    {
+      name: "Arrows (20)",
+      type: "gear",
+      encumbrance: 1,
+      properties: {
+        cost: "2 sp"
+      },
+      pageRef: "WWN p. 33"
+    },
+    {
+      name: "Boots",
+      type: "gear",
+      encumbrance: 1,
+      properties: {
+        cost: "2 sp"
+      },
+      pageRef: "WWN p. 33"
+    },
+    {
+      name: "Candle",
+      type: "gear",
+      encumbrance: 0,
+      properties: {
+        cost: "1 cp",
+        duration: "1 hour light"
+      },
+      pageRef: "WWN p. 33"
+    },
+    {
+      name: "Common Clothes",
+      type: "gear",
+      encumbrance: 1,
+      properties: {
+        cost: "25 sp"
+      },
+      pageRef: "WWN p. 33"
+    },
+    {
+      name: "Fine Clothes",
+      type: "gear",
+      encumbrance: 1,
+      properties: {
+        cost: "100 sp"
+      },
+      pageRef: "WWN p. 33"
+    },
+    {
+      name: "Noble Clothes",
+      type: "gear",
+      encumbrance: 2,
+      properties: {
+        cost: "500 sp"
+      },
+      pageRef: "WWN p. 33"
+    },
+    {
+      name: "Cooking Utensils",
+      type: "gear",
+      encumbrance: 1,
+      properties: {
+        cost: "4 sp"
+      },
+      pageRef: "WWN p. 33"
+    },
+    {
+      name: "Firewood (1 bundle)",
+      type: "gear",
+      encumbrance: 4,
+      properties: {
+        cost: "2 cp",
+        duration: "1 night's fire"
+      },
+      pageRef: "WWN p. 33"
+    },
+    {
+      name: "Metal Flask",
+      type: "gear",
+      encumbrance: 1,
+      properties: {
+        cost: "3 sp",
+        capacity: "1 pint liquid"
+      },
+      pageRef: "WWN p. 33"
+    },
+    {
+      name: "Healer's Pouch",
+      type: "gear",
+      encumbrance: 1,
+      properties: {
+        cost: "5 sp"
+      },
+      pageRef: "WWN p. 33"
+    },
+    {
+      name: "Hand Mirror",
+      type: "gear",
+      encumbrance: 0,
+      properties: {
+        cost: "10 sp"
+      },
+      pageRef: "WWN p. 33"
+    },
+    {
+      name: "Paper (10 sheet)",
+      type: "gear",
+      encumbrance: 0,
+      properties: {
+        cost: "1 sp"
+      },
+      pageRef: "WWN p. 33"
+    },
+    {
+      name: "Sack",
+      type: "gear",
+      encumbrance: 1,
+      properties: {
+        cost: "1 sp"
+      },
+      pageRef: "WWN p. 33"
+    },
+    {
+      name: "Shovel, pick, or similar tool",
+      type: "gear",
+      encumbrance: 2,
+      properties: {
+        cost: "4 sp"
+      },
+      pageRef: "WWN p. 33"
+    },
+    {
+      name: "Tinder Box",
+      type: "gear",
+      encumbrance: 0,
+      properties: {
+        cost: "1 sp"
+      },
+      pageRef: "WWN p. 33"
+    },
+    {
+      name: "Writing Kit",
+      type: "gear",
+      encumbrance: 1,
+      properties: {
+        cost: "3 sp"
       },
       pageRef: "WWN p. 33"
     },
@@ -400,7 +661,7 @@ export const itemLibrary = {
       type: "property",
       encumbrance: 0,
       properties: {
-        cost: "15 gp",
+        cost: "50 sp",
         capacity: "Can carry large loads",
         requirement: "Draft animal needed"
       },
@@ -440,12 +701,23 @@ export const itemLibrary = {
       pageRef: "WWN p. 33-34"
     },
     {
-      name: "Sailing Ship (Small)",
+      name: "Sailing Ship (Merchant)",
       type: "property",
       encumbrance: 0,
       properties: {
-        cost: "10,000 gp",
+        cost: "5,000 sp",
         capacity: "Crew of 10-20",
+        use: "Ocean travel"
+      },
+      pageRef: "WWN p. 33-34"
+    },
+    {
+      name: "Sailing Ship (Warship)",
+      type: "property",
+      encumbrance: 0,
+      properties: {
+        cost: "50,000 sp",
+        capacity: "Crew of 50-100",
         use: "Ocean travel"
       },
       pageRef: "WWN p. 33-34"
@@ -455,7 +727,7 @@ export const itemLibrary = {
       type: "property",
       encumbrance: 0,
       properties: {
-        cost: "75 gp",
+        cost: "200 sp",
         upkeep: "2 sp/day",
         use: "Personal mount"
       },
@@ -466,7 +738,7 @@ export const itemLibrary = {
       type: "property",
       encumbrance: 0,
       properties: {
-        cost: "200 gp",
+        cost: "2000 sp",
         upkeep: "2 sp/day",
         use: "Combat mount"
       },
@@ -477,7 +749,7 @@ export const itemLibrary = {
       type: "property",
       encumbrance: 0,
       properties: {
-        cost: "20 gp",
+        cost: "30 sp",
         upkeep: "1 sp/day",
         use: "Pack animal"
       },
@@ -488,9 +760,53 @@ export const itemLibrary = {
       type: "property",
       encumbrance: 0,
       properties: {
-        cost: "15 gp",
+        cost: "15 sp",
         upkeep: "1 sp/day",
         use: "Draft animal"
+      },
+      pageRef: "WWN p. 33-34"
+    },
+    {
+      name: "Chicken",
+      type: "property",
+      encumbrance: 0,
+      properties: {
+        cost: "5 cp",
+        upkeep: "1 sp/day",
+        use: "Farm animal"
+      },
+      pageRef: "WWN p. 33-34"
+    },
+    {
+      name: "Pig",
+      type: "property",
+      encumbrance: 0,
+      properties: {
+        cost: "3 sp",
+        upkeep: "1 sp/day",
+        use: "Farm animal"
+      },
+      pageRef: "WWN p. 33-34"
+    },
+    {
+      name: "Dog",
+      type: "property",
+      encumbrance: 0,
+      properties: {
+        cost: "20 sp",
+        upkeep: "1 sp/day",
+        use: "Guard animal"
+      },
+      pageRef: "WWN p. 33-34"
+    },
+    {
+      name: "Sheep or Goat",
+      type: "property",
+      encumbrance: 0,
+      properties: {
+        cost: "5 sp",
+        upkeep: "1 sp/day",
+        use: "Farm animal"
       },
       pageRef: "WWN p. 33-34"
     },
