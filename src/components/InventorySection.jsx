@@ -376,10 +376,15 @@ const InventorySection = ({ inventory, onInventoryChange }) => {
                   </div>
                   
                   {/* Additional item details */}
-                  {(item.damage || item.armorClass || item.value || item.notes) && (
+                  {(item.damage || item.shock || item.armorClass || item.value || item.notes) && (
                     <div className="item-details">
                       {item.damage && (
                         <span className="item-detail">Damage: {item.damage}</span>
+                      )}
+                      {item.shock && (item.shock.damage || item.shock.ac) && (
+                        <span className="item-detail">
+                          Shock: {item.shock.damage || '0'}/{item.shock.ac || '15'}
+                        </span>
                       )}
                       {item.armorClass && (
                         <span className="item-detail">AC: +{item.armorClass}</span>

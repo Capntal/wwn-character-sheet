@@ -44,6 +44,27 @@ const calculateAttrMod = (score) => {
   return 2;
 };
 
+// Calculate total bonus from foci for a skill or attribute
+const calculateFocusBonus = (foci, skillName, attributeName) => {
+  let totalBonus = 0;
+  
+  if (!Array.isArray(foci)) return totalBonus;
+  
+  foci.forEach(focus => {
+    if (focus.bonuses && Array.isArray(focus.bonuses)) {
+      focus.bonuses.forEach(bonus => {
+        if (bonus.type === 'skill' && bonus.target === skillName) {
+          totalBonus += bonus.value || 0;
+        } else if (bonus.type === 'attribute' && bonus.target === attributeName) {
+          totalBonus += bonus.value || 0;
+        }
+      });
+    }
+  });
+  
+  return totalBonus;
+};
+
 const SkillsSection = ({ 
   attributes = {}, 
   skills: parentSkills = [], 
@@ -284,8 +305,12 @@ const SkillsSection = ({
         <div className="skills-grid">
           {skills.map(skill => {
             const currentSkill = skillsState[skill.name];
-            const attrMod = calculateAttrMod(attributes[currentSkill.selectedAttr] || 10);
-            const skillBonus = currentSkill.level >= 0 ? currentSkill.level + attrMod : attrMod - 1;
+            const baseAttrScore = attributes[currentSkill.selectedAttr] || 10;
+            const attrFocusBonus = calculateFocusBonus(fociState, null, currentSkill.selectedAttr);
+            const effectiveAttrScore = baseAttrScore + attrFocusBonus;
+            const attrMod = calculateAttrMod(effectiveAttrScore);
+            const skillFocusBonus = calculateFocusBonus(fociState, skill.name, null);
+            const skillBonus = currentSkill.level >= 0 ? currentSkill.level + attrMod + skillFocusBonus : attrMod + skillFocusBonus - 1;
             const canUseQuickLearner = hasQuickLearner() && isNonCombat && currentSkill.level >= 0;
             const regularExceeded = skillPoints.used > skillPoints.total;
             const quickLearnerExceeded = skillPoints.quickLearnerUsed > skillPoints.quickLearnerTotal;
@@ -319,8 +344,15 @@ const SkillsSection = ({
                       </option>
                     ))}
                   </select>
-                  <div className="skill-bonus" title="Total Skill Check Bonus">
+                  <div className="skill-bonus" title={
+                    skillFocusBonus > 0 || attrFocusBonus > 0 
+                      ? `Total: ${skillBonus >= 0 ? '+' : ''}${skillBonus} (Skill: ${currentSkill.level >= 0 ? currentSkill.level : 'untrained'}, Attr: ${attrMod}${attrFocusBonus > 0 ? ` (+${attrFocusBonus} focus)` : ''}${skillFocusBonus > 0 ? `, Skill Focus: +${skillFocusBonus}` : ''})`
+                      : "Total Skill Check Bonus"
+                  }>
                     {skillBonus >= 0 ? `+${skillBonus}` : skillBonus}
+                    {(skillFocusBonus > 0 || attrFocusBonus > 0) && (
+                      <span className="focus-bonus-indicator">*</span>
+                    )}
                   </div>
                 </div>
                 {canUseQuickLearner && (
@@ -427,6 +459,17 @@ const SkillsSection = ({
             <div className="focus-description">
               {focus.description}
             </div>
+            {focus.bonuses && Array.isArray(focus.bonuses) && focus.bonuses.length > 0 && (
+              <div className="focus-bonuses">
+                <strong>Bonuses:</strong>
+                {focus.bonuses.map((bonus, bonusIndex) => (
+                  <span key={bonusIndex} className="focus-bonus-item">
+                    {bonus.type === 'skill' ? `${bonus.target}` : `${bonus.target.charAt(0).toUpperCase() + bonus.target.slice(1)}`} 
+                    {(bonus.value || 0) >= 0 ? '+' : ''}{bonus.value || 0}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         ))}
         <button 

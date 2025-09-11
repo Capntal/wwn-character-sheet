@@ -21,7 +21,11 @@ export const itemLibrary = {
       properties: {
         damage: "1d10",
         range: "Melee",
-        cost: "1 sp"
+        cost: "1 sp",
+        shock: {
+          damage: "2",
+          ac: "15"
+        }
       },
       pageRef: "WWN p. 36-37"
     },
@@ -43,7 +47,11 @@ export const itemLibrary = {
       properties: {
         damage: "1d6",
         range: "Melee",
-        cost: "10 sp"
+        cost: "10 sp",
+        shock: {
+          damage: "2",
+          ac: "13"
+        }
       },
       pageRef: "WWN p. 36-37"
     },
@@ -54,7 +62,11 @@ export const itemLibrary = {
       properties: {
         damage: "1d4",
         range: "Melee/Thrown 30'",
-        cost: "3 sp"
+        cost: "3 sp",
+        shock: {
+          damage: "1",
+          ac: "15"
+        }
       },
       pageRef: "WWN p. 36-37"
     },
@@ -65,7 +77,11 @@ export const itemLibrary = {
       properties: {
         damage: "1d6",
         range: "Melee/Thrown 10'",
-        cost: "10 sp"
+        cost: "10 sp",
+        shock: {
+          damage: "1",
+          ac: "15"
+        }
       },
       pageRef: "WWN p. 36-37"
     },
@@ -76,7 +92,11 @@ export const itemLibrary = {
       properties: {
         damage: "1d10",
         range: "Melee",
-        cost: "50 sp"
+        cost: "50 sp",
+        shock: {
+          damage: "3",
+          ac: "15"
+        }
       },
       pageRef: "WWN p. 36-37"
     },
@@ -87,7 +107,11 @@ export const itemLibrary = {
       properties: {
         damage: "1d8",
         range: "Melee",
-        cost: "10 gp"
+        cost: "10 gp",
+        shock: {
+          damage: "2",
+          ac: "13"
+        }
       },
       pageRef: "WWN p. 36-37"
     },
@@ -98,7 +122,11 @@ export const itemLibrary = {
       properties: {
         damage: "1d12",
         range: "Melee",
-        cost: "25 gp"
+        cost: "25 gp",
+        shock: {
+          damage: "2",
+          ac: "15"
+        }
       },
       pageRef: "WWN p. 36-37"
     },
@@ -109,7 +137,11 @@ export const itemLibrary = {
       properties: {
         damage: "1d6",
         range: "Melee",
-        cost: "10 sp"
+        cost: "10 sp",
+        shock: {
+          damage: "2",
+          ac: "15"
+        }
       },
       pageRef: "WWN p. 36-37"
     },
@@ -120,7 +152,11 @@ export const itemLibrary = {
       properties: {
         damage: "1d8",
         range: "Melee",
-        cost: "30 gp"
+        cost: "30 gp",
+        shock: {
+          damage: "1",
+          ac: "18"
+        }
       },
       pageRef: "WWN p. 36-37"
     },
@@ -131,7 +167,11 @@ export const itemLibrary = {
       properties: {
         damage: "1d10",
         range: "Melee",
-        cost: "50 gp"
+        cost: "50 gp",
+        shock: {
+          damage: "2",
+          ac: "18"
+        }
       },
       pageRef: "WWN p. 36-37"
     },
@@ -142,7 +182,11 @@ export const itemLibrary = {
       properties: {
         damage: "1d10",
         range: "Melee",
-        cost: "50 gp"
+        cost: "50 gp",
+        shock: {
+          damage: "2",
+          ac: "15"
+        }
       },
       pageRef: "WWN p. 36-37"
     },
@@ -153,7 +197,11 @@ export const itemLibrary = {
       properties: {
         damage: "1d6",
         range: "Melee/Thrown 30'",
-        cost: "3 sp"
+        cost: "3 sp",
+        shock: {
+          damage: "2",
+          ac: "13"
+        }
       },
       pageRef: "WWN p. 36-37"
     },
@@ -164,7 +212,11 @@ export const itemLibrary = {
       properties: {
         damage: "1d10",
         range: "Melee",
-        cost: "10 sp"
+        cost: "10 sp",
+        shock: {
+          damage: "2",
+          ac: "15"
+        }
       },
       pageRef: "WWN p. 36-37"
     },
@@ -175,7 +227,11 @@ export const itemLibrary = {
       properties: {
         damage: "1d6",
         range: "Melee",
-        cost: "15 gp"
+        cost: "15 gp",
+        shock: {
+          damage: "1",
+          ac: "18"
+        }
       },
       pageRef: "WWN p. 36-37"
     },
@@ -186,7 +242,11 @@ export const itemLibrary = {
       properties: {
         damage: "1d8",
         range: "Melee",
-        cost: "10 gp"
+        cost: "10 gp",
+        shock: {
+          damage: "1",
+          ac: "18"
+        }
       },
       pageRef: "WWN p. 36-37"
     },
@@ -197,7 +257,11 @@ export const itemLibrary = {
       properties: {
         damage: "1d6",
         range: "Melee",
-        cost: "1 sp"
+        cost: "1 sp",
+        shock: {
+          damage: "1",
+          ac: "13"
+        }
       },
       pageRef: "WWN p. 36-37"
     },

@@ -80,3 +80,20 @@
 .roll-attributes-button:hover {
     background-color: #a0522d;
 }
+
+.focus-bonus-display {
+    font-size: 0.75em;
+    color: #8b4513;
+    background: rgba(139, 69, 19, 0.1);
+    border: 1px solid rgba(139, 69, 19, 0.3);
+    border-radius: 3px;
+    padding: 0.2rem 0.4rem;
+    white-space: nowrap;
+}
+
+.focus-indicator {
+    color: #8b4513;
+    font-weight: bold;
+    margin-left: 2px;
+    font-size: 0.8em;
+}

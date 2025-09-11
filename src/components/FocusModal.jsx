@@ -44,7 +44,8 @@ const FocusModal = ({ isOpen, onClose, onAccept }) => {
   const [focusData, setFocusData] = useState({
     name: '',
     level: 1,
-    description: ''
+    description: '',
+    bonuses: [] // Array of {type: 'skill'|'attribute', target: string, value: number}
   });
 
   const [selectedFocus, setSelectedFocus] = useState('');
@@ -69,7 +70,12 @@ const FocusModal = ({ isOpen, onClose, onAccept }) => {
   };
 
   const resetForm = () => {
-    setFocusData({ name: '', level: 1, description: '' });
+    setFocusData({ 
+      name: '', 
+      level: 1, 
+      description: '',
+      bonuses: []
+    });
     setSelectedFocus('');
     setCustomFocus('');
   };
@@ -127,6 +133,121 @@ const FocusModal = ({ isOpen, onClose, onAccept }) => {
               <option value={1}>Level 1</option>
               <option value={2}>Level 2</option>
             </select>
+          </div>
+
+          {/* Bonuses Section */}
+          <div className="form-group">
+            <label>Bonuses</label>
+            <div className="bonus-list">
+              {focusData.bonuses.map((bonus, index) => (
+                <div key={index} className="bonus-item">
+                  <select
+                    value={bonus.type}
+                    onChange={(e) => {
+                      const newBonuses = [...focusData.bonuses];
+                      newBonuses[index] = { ...bonus, type: e.target.value, target: '' };
+                      setFocusData(prev => ({ ...prev, bonuses: newBonuses }));
+                    }}
+                    className="bonus-type-select"
+                  >
+                    <option value="">Select Type</option>
+                    <option value="skill">Skill</option>
+                    <option value="attribute">Attribute</option>
+                  </select>
+                  
+                  {bonus.type === 'skill' && (
+                    <select
+                      value={bonus.target}
+                      onChange={(e) => {
+                        const newBonuses = [...focusData.bonuses];
+                        newBonuses[index] = { ...bonus, target: e.target.value };
+                        setFocusData(prev => ({ ...prev, bonuses: newBonuses }));
+                      }}
+                      className="skill-select"
+                    >
+                      <option value="">Select Skill</option>
+                      <option value="Administer">Administer</option>
+                      <option value="Connect">Connect</option>
+                      <option value="Convince">Convince</option>
+                      <option value="Craft">Craft</option>
+                      <option value="Exert">Exert</option>
+                      <option value="Heal">Heal</option>
+                      <option value="Know">Know</option>
+                      <option value="Lead">Lead</option>
+                      <option value="Magic">Magic</option>
+                      <option value="Notice">Notice</option>
+                      <option value="Perform">Perform</option>
+                      <option value="Pray">Pray</option>
+                      <option value="Punch">Punch</option>
+                      <option value="Ride">Ride</option>
+                      <option value="Sail">Sail</option>
+                      <option value="Shoot">Shoot</option>
+                      <option value="Sneak">Sneak</option>
+                      <option value="Stab">Stab</option>
+                      <option value="Survive">Survive</option>
+                      <option value="Trade">Trade</option>
+                      <option value="Work">Work</option>
+                    </select>
+                  )}
+                  
+                  {bonus.type === 'attribute' && (
+                    <select
+                      value={bonus.target}
+                      onChange={(e) => {
+                        const newBonuses = [...focusData.bonuses];
+                        newBonuses[index] = { ...bonus, target: e.target.value };
+                        setFocusData(prev => ({ ...prev, bonuses: newBonuses }));
+                      }}
+                      className="attribute-select"
+                    >
+                      <option value="">Select Attribute</option>
+                      <option value="strength">Strength</option>
+                      <option value="dexterity">Dexterity</option>
+                      <option value="constitution">Constitution</option>
+                      <option value="intelligence">Intelligence</option>
+                      <option value="wisdom">Wisdom</option>
+                      <option value="charisma">Charisma</option>
+                    </select>
+                  )}
+                  
+                  <input
+                    type="number"
+                    value={bonus.value || 0}
+                    onChange={(e) => {
+                      const newBonuses = [...focusData.bonuses];
+                      newBonuses[index] = { ...bonus, value: parseInt(e.target.value) || 0 };
+                      setFocusData(prev => ({ ...prev, bonuses: newBonuses }));
+                    }}
+                    placeholder="Bonus"
+                    min="-3"
+                    max="4"
+                    className="bonus-input"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const newBonuses = focusData.bonuses.filter((_, i) => i !== index);
+                      setFocusData(prev => ({ ...prev, bonuses: newBonuses }));
+                    }}
+                    className="remove-bonus"
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setFocusData(prev => ({ 
+                    ...prev, 
+                    bonuses: [...prev.bonuses, { type: '', target: '', value: 1 }]
+                  }));
+                }}
+                className="add-bonus"
+              >
+                Add Bonus
+              </button>
+            </div>
           </div>
           
           <div className="form-group">

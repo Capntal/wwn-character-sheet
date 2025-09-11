@@ -1,13 +1,32 @@
 import { memo } from 'react';
 import './MainTab.css';
 
-const MainTab = memo(({ character, setCharacter, selectedClass, selectedAdventurerType, characterLevel, setIsAttributeModalOpen }) => {
+const MainTab = memo(({ character, setCharacter, selectedClass, selectedAdventurerType, characterLevel, foci = [], setIsAttributeModalOpen }) => {
   const getModifier = (value) => {
     if (value <= 3) return -2;
     if (value <= 7) return -1;
     if (value <= 13) return 0;
     if (value <= 17) return 1;
     return 2;
+  };
+
+  // Calculate total bonus from foci for an attribute
+  const calculateFocusBonus = (attributeName) => {
+    let totalBonus = 0;
+    
+    if (!Array.isArray(foci)) return totalBonus;
+    
+    foci.forEach(focus => {
+      if (focus.bonuses && Array.isArray(focus.bonuses)) {
+        focus.bonuses.forEach(bonus => {
+          if (bonus.type === 'attribute' && bonus.target === attributeName) {
+            totalBonus += bonus.value || 0;
+          }
+        });
+      }
+    });
+    
+    return totalBonus;
   };
 
   const getDisplayClassName = () => {
@@ -66,8 +85,11 @@ const MainTab = memo(({ character, setCharacter, selectedClass, selectedAdventur
         </div>
         <div className="attributes-grid">
           {['Strength', 'Dexterity', 'Constitution', 'Intelligence', 'Wisdom', 'Charisma'].map((attr) => {
-            const attrValue = character[attr.toLowerCase()];
-            const modifier = getModifier(attrValue);
+            const attrKey = attr.toLowerCase();
+            const baseAttrValue = character[attrKey];
+            const focusBonus = calculateFocusBonus(attrKey);
+            const effectiveAttrValue = baseAttrValue + focusBonus;
+            const modifier = getModifier(effectiveAttrValue);
             
             return (
               <div key={attr} className="attribute-box">
@@ -75,14 +97,24 @@ const MainTab = memo(({ character, setCharacter, selectedClass, selectedAdventur
                 <div className="attribute-value-container">
                   <input
                     type="number"
-                    value={attrValue}
+                    value={baseAttrValue}
                     onChange={(e) => setCharacter({
                       ...character,
-                      [attr.toLowerCase()]: parseInt(e.target.value) || 0
+                      [attrKey]: parseInt(e.target.value) || 0
                     })}
                   />
-                  <div className="attribute-modifier">
+                  {focusBonus > 0 && (
+                    <div className="focus-bonus-display">
+                      +{focusBonus} focus
+                    </div>
+                  )}
+                  <div className="attribute-modifier" title={
+                    focusBonus > 0 
+                      ? `Total: ${effectiveAttrValue} (Base: ${baseAttrValue}, Focus: +${focusBonus})`
+                      : `Total: ${effectiveAttrValue}`
+                  }>
                     {modifier >= 0 ? `+${modifier}` : modifier}
+                    {focusBonus > 0 && <span className="focus-indicator">*</span>}
                   </div>
                 </div>
               </div>

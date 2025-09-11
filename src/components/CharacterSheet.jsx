@@ -651,6 +651,7 @@ const CharacterSheet = () => {
           selectedClass={selectedClass}
           selectedAdventurerType={selectedAdventurerType}
           characterLevel={characterLevel}
+          foci={character.foci}
           setIsAttributeModalOpen={setIsAttributeModalOpen}
         />
       )

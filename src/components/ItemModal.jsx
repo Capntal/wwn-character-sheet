@@ -130,8 +130,26 @@ const ItemModal = ({ isOpen, onClose, onAccept, defaultContainer = 'readied' }) 
         }
       });
       setItemData(armorData);
+    } else if (formType === 'weapons' && libraryItem.properties) {
+      // For weapon items, handle shock and other properties
+      const weaponData = { ...baseItemData };
+      
+      // Map weapon properties
+      Object.entries(libraryItem.properties).forEach(([key, value]) => {
+        if (key === 'shock' && typeof value === 'object') {
+          // Ensure shock is properly structured
+          weaponData.shock = {
+            damage: value.damage || '',
+            ac: value.ac || ''
+          };
+        } else {
+          weaponData[key] = value;
+        }
+      });
+      
+      setItemData(weaponData);
     } else {
-      // For non-armor items, copy properties directly
+      // For non-armor, non-weapon items, copy properties directly
       setItemData({
         ...baseItemData,
         ...libraryItem.properties
@@ -255,7 +273,11 @@ const ItemModal = ({ isOpen, onClose, onAccept, defaultContainer = 'readied' }) 
                       <div className="library-item-properties">
                         {Object.entries(item.properties).map(([key, value]) => (
                           <span key={key} className="property">
-                            {key}: {value}
+                            {key}: {
+                              key === 'shock' && typeof value === 'object' 
+                                ? `${value.damage || '0'}/${value.ac || '15'}`
+                                : value
+                            }
                           </span>
                         ))}
                       </div>

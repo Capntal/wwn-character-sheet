@@ -284,3 +284,31 @@ textarea:focus {
   border-color: #5c2e0d;
   box-shadow: 0 0 5px rgba(139, 69, 19, 0.3);
 }
+
+/* Focus bonus display styles */
+.focus-bonuses {
+  background: rgba(139, 69, 19, 0.05);
+  border: 1px solid rgba(139, 69, 19, 0.2);
+  border-radius: 3px;
+  padding: 0.5rem;
+  margin-top: 0.5rem;
+  font-size: 0.9em;
+}
+
+.focus-bonus-item {
+  display: inline-block;
+  background: rgba(139, 69, 19, 0.1);
+  color: #8b4513;
+  padding: 0.2rem 0.5rem;
+  margin: 0.1rem 0.2rem;
+  border-radius: 3px;
+  font-weight: 600;
+  border: 1px solid rgba(139, 69, 19, 0.3);
+}
+
+.focus-bonus-indicator {
+  color: #8b4513;
+  font-weight: bold;
+  margin-left: 2px;
+  font-size: 0.8em;
+}
