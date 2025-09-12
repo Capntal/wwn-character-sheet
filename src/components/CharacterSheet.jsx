@@ -10,7 +10,9 @@ import AdvancementSection from './AdvancementSection';
 import AttributeRollModal from './AttributeRollModal';
 import ClassSection from './ClassSection';
 import DetailsSection from './DetailsSection';
+import CharacterSelector from './CharacterSelector';
 import { useCharacterCalculations } from '../hooks/useWWNCalculations';
+import SaveLoadManager from '../utils/SaveLoadManager';
 
 const CharacterSheet = () => {
   const [activeTab, setActiveTab] = useState('main');
@@ -18,6 +20,12 @@ const CharacterSheet = () => {
   const [isAttributeModalOpen, setIsAttributeModalOpen] = useState(false);
   const [selectedClass, setSelectedClass] = useState('');
   const [selectedAdventurerType, setSelectedAdventurerType] = useState('');
+  
+  // Save/Load state
+  const [isCharacterSelectorOpen, setIsCharacterSelectorOpen] = useState(false);
+  const [currentCharacterId, setCurrentCharacterId] = useState(null);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [lastSaveTime, setLastSaveTime] = useState(null);
   const [character, setCharacter] = useState({
     // Basic Info
     name: '',
@@ -150,6 +158,276 @@ const CharacterSheet = () => {
 
   // Use custom calculations hook
   const calculations = useCharacterCalculations(character, selectedClass, selectedAdventurerType, characterLevel);
+
+  // Save/Load Functions
+  const saveCharacter = (showConfirmation = true) => {
+    const characterName = character.name || 'Unnamed Character';
+    const gameSettings = {
+      selectedClass,
+      selectedAdventurerType,
+      characterLevel,
+      activeTab
+    };
+
+    const success = SaveLoadManager.saveCharacter(
+      character,
+      gameSettings,
+      characterName,
+      currentCharacterId
+    );
+
+    if (success) {
+      setHasUnsavedChanges(false);
+      setLastSaveTime(Date.now());
+      if (showConfirmation) {
+        alert('Character saved successfully!');
+      }
+      // If this is a new character (no currentCharacterId), set it after saving
+      if (!currentCharacterId) {
+        const characters = SaveLoadManager.getSavedCharacters();
+        const latestCharacter = characters.find(char => char.metadata.name === characterName);
+        if (latestCharacter) {
+          setCurrentCharacterId(latestCharacter.id);
+        }
+      }
+    } else {
+      alert('Failed to save character. Please try again.');
+    }
+  };
+
+  const loadCharacter = (characterData) => {
+    const { character: loadedCharacter, gameSettings, metadata } = characterData;
+    
+    setCharacter(loadedCharacter);
+    setSelectedClass(gameSettings.selectedClass || '');
+    setSelectedAdventurerType(gameSettings.selectedAdventurerType || '');
+    setCharacterLevel(gameSettings.characterLevel || 1);
+    setActiveTab(gameSettings.activeTab || 'main');
+    setCurrentCharacterId(characterData.metadata?.id || null);
+    setHasUnsavedChanges(false);
+    setLastSaveTime(metadata?.modified || Date.now());
+  };
+
+  const newCharacter = () => {
+    if (hasUnsavedChanges) {
+      const shouldContinue = window.confirm(
+        'You have unsaved changes. Are you sure you want to create a new character? Unsaved changes will be lost.'
+      );
+      if (!shouldContinue) return;
+    }
+
+    // Reset to default character state
+    setCharacter({
+      // Basic Info
+      name: '',
+      background: '',
+      species: '',
+      age: '',
+      
+      // Physical Features
+      height: '',
+      weight: '',
+      hair: '',
+      eyes: '',
+      description: '',
+      
+      // Attributes
+      strength: 10,
+      dexterity: 10,
+      constitution: 10,
+      intelligence: 10,
+      wisdom: 10,
+      charisma: 10,
+      
+      // Core Stats
+      hitPoints: 0,
+      savingThrows: {
+        physical: 15,
+        evasion: 15,
+        mental: 15,
+      },
+      
+      // Skills and Foci
+      skills: [],
+      foci: [],
+      skillPoints: {
+        total: 0,
+        used: 0,
+        quickLearnerTotal: 0,
+        quickLearnerUsed: 0
+      },
+      
+      // Equipment and Resources
+      inventory: {
+        currency: {
+          silver: 0,
+          gold: 0,
+          other: []
+        },
+        containers: [
+          {
+            id: 'readied',
+            name: 'Readied Items',
+            description: 'Quickly accessible items that count toward Readied encumbrance',
+            items: []
+          },
+          {
+            id: 'stowed',
+            name: 'Stowed Items',
+            description: 'Items in backpack or bags that count toward Stowed encumbrance',
+            items: []
+          },
+          {
+            id: 'property',
+            name: 'Other Property',
+            description: 'Property, vehicles, animals, and assets that do not affect encumbrance',
+            items: []
+          }
+        ],
+        encumbrance: {
+          readiedItems: 0,
+          readiedMax: 5,
+          stowedItems: 0,
+          stowedMax: 10
+        }
+      },
+      experience: 0,
+      silver: 0,
+      
+      // Combat
+      combatStats: {
+        baseAttackBonus: 0,
+        meleeAttackBonus: 0,
+        rangedAttackBonus: 0,
+        initiative: 0,
+        strain: 0,
+        maxStrain: 0,
+        damage: 0,
+        armorClass: 10,
+        armorBonus: 0,
+        shieldBonus: 0,
+        otherACBonus: 0,
+        physicalSave: 16,
+        evasionSave: 16,
+        mentalSave: 16,
+        luckSave: 16,
+        calculatedArmorBonus: 0,
+        calculatedShieldBonus: 0,
+        equippedArmor: [],
+        equippedShields: [],
+        manualArmorOverride: false,
+        manualShieldOverride: false
+      },
+      weapons: [{
+        name: '',
+        damage: '',
+        attribute: 'strength',
+        combatSkill: 'Punch',
+        shock: {
+          damage: '',
+          ac: ''
+        },
+        notes: ''
+      }],
+      
+      // Magic
+      magic: {
+        magicType: 'none',
+        tradition: '',
+        spellLevels: {
+          1: { known: false, prepared: 0, max: 0 },
+          2: { known: false, prepared: 0, max: 0 },
+          3: { known: false, prepared: 0, max: 0 },
+          4: { known: false, prepared: 0, max: 0 },
+          5: { known: false, prepared: 0, max: 0 }
+        },
+        spells: [],
+        arts: []
+      }
+    });
+
+    setSelectedClass('');
+    setSelectedAdventurerType('');
+    setCharacterLevel(1);
+    setActiveTab('main');
+    setCurrentCharacterId(null);
+    setHasUnsavedChanges(false);
+    setLastSaveTime(null);
+  };
+
+  const exportCharacter = () => {
+    try {
+      const fileName = character.name || 'character';
+      const gameSettings = {
+        selectedClass,
+        selectedAdventurerType,
+        characterLevel,
+        activeTab
+      };
+      
+      SaveLoadManager.exportCharacter(character, gameSettings, fileName);
+    } catch (error) {
+      alert('Failed to export character. Please try again.');
+    }
+  };
+
+  const importCharacter = async (file) => {
+    try {
+      const characterData = await SaveLoadManager.importCharacter(file);
+      loadCharacter(characterData);
+      alert('Character imported successfully!');
+    } catch (error) {
+      alert(`Failed to import character: ${error.message}`);
+    }
+  };
+
+  // Check for auto-save on component mount
+  useEffect(() => {
+    const autoSave = SaveLoadManager.loadAutoSave();
+    if (autoSave) {
+      const shouldRestore = window.confirm(
+        'Found an auto-saved character from a previous session. Would you like to restore it?'
+      );
+      if (shouldRestore) {
+        setCharacter(autoSave.character);
+        if (autoSave.gameSettings) {
+          setSelectedClass(autoSave.gameSettings.selectedClass || '');
+          setSelectedAdventurerType(autoSave.gameSettings.selectedAdventurerType || '');
+          setCharacterLevel(autoSave.gameSettings.characterLevel || 1);
+          setActiveTab(autoSave.gameSettings.activeTab || 'main');
+        }
+        setHasUnsavedChanges(true);
+      } else {
+        SaveLoadManager.clearAutoSave();
+      }
+    }
+  }, []);
+
+  // Track changes to mark as unsaved
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setHasUnsavedChanges(true);
+    }, 500); // Small delay to avoid marking changes on initial load
+
+    return () => clearTimeout(timeout);
+  }, [character, selectedClass, selectedAdventurerType, characterLevel]);
+
+  // Auto-save functionality
+  useEffect(() => {
+    const autoSaveInterval = setInterval(() => {
+      if (hasUnsavedChanges) {
+        const gameSettings = {
+          selectedClass,
+          selectedAdventurerType,
+          characterLevel,
+          activeTab
+        };
+        SaveLoadManager.autoSave(character, gameSettings);
+      }
+    }, 30000); // Auto-save every 30 seconds
+
+    return () => clearInterval(autoSaveInterval);
+  }, [character, selectedClass, selectedAdventurerType, characterLevel, activeTab, hasUnsavedChanges]);
 
   // Automatically set magic type based on selected class and adventurer type
   useEffect(() => {
@@ -703,7 +981,66 @@ const CharacterSheet = () => {
 
   return (
     <div className="character-sheet">
-      <h2>WWN Character Sheet</h2>
+      <div className="character-sheet-header">
+        <h2>WWN Character Sheet</h2>
+        <div className="save-load-controls">
+          <div className="character-info">
+            {character.name && <span className="character-name">{character.name}</span>}
+            {hasUnsavedChanges && <span className="unsaved-indicator">●</span>}
+            {lastSaveTime && (
+              <span className="last-saved">
+                Saved {new Date(lastSaveTime).toLocaleTimeString()}
+              </span>
+            )}
+          </div>
+          <div className="control-buttons">
+            <button 
+              onClick={() => setIsCharacterSelectorOpen(true)}
+              className="load-button"
+              title="Load Character"
+            >
+              📂 Load
+            </button>
+            <button 
+              onClick={() => saveCharacter(true)}
+              className="save-button"
+              title="Save Character"
+            >
+              💾 Save
+            </button>
+            <button 
+              onClick={newCharacter}
+              className="new-button"
+              title="New Character"
+            >
+              📄 New
+            </button>
+            <div className="import-export-controls">
+              <button 
+                onClick={exportCharacter}
+                className="export-button"
+                title="Export Character"
+              >
+                📤 Export
+              </button>
+              <label className="import-button" title="Import Character">
+                📥 Import
+                <input
+                  type="file"
+                  accept=".json"
+                  onChange={(e) => {
+                    if (e.target.files[0]) {
+                      importCharacter(e.target.files[0]);
+                      e.target.value = ''; // Reset input
+                    }
+                  }}
+                  style={{ display: 'none' }}
+                />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
       <TabSystem
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -726,6 +1063,16 @@ const CharacterSheet = () => {
           intelligence: character.intelligence,
           wisdom: character.wisdom,
           charisma: character.charisma
+        }}
+      />
+
+      <CharacterSelector
+        isOpen={isCharacterSelectorOpen}
+        onClose={() => setIsCharacterSelectorOpen(false)}
+        onSelectCharacter={loadCharacter}
+        onNewCharacter={() => {
+          setIsCharacterSelectorOpen(false);
+          newCharacter();
         }}
       />
     </div>
