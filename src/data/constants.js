@@ -223,6 +223,76 @@ export const CLASS_MAGIC_MAPPING = {
   [ADVENTURER_TYPES.DUAL_MAGE]: MAGIC_TYPES.FULL
 };
 
+// ===== MAGICAL TRADITIONS =====
+
+export const TRADITION_TYPES = {
+  FULL: 'full',
+  PARTIAL: 'partial'
+};
+
+export const MAGICAL_TRADITIONS = {
+  HIGH_MAGE: {
+    id: 'high-mage',
+    name: 'High Mage',
+    type: TRADITION_TYPES.FULL,
+    description: 'Classical wizard tradition with broad spell access',
+    spellAccess: 'All arcane spells',
+    specialRules: 'Can prepare spells from spell books, bonus to spell research'
+  },
+  ELEMENTALIST: {
+    id: 'elementalist',
+    name: 'Elementalist',
+    type: TRADITION_TYPES.FULL,
+    description: 'Masters of elemental forces',
+    spellAccess: 'Elemental spells (fire, water, earth, air)',
+    specialRules: 'Enhanced elemental damage, elemental resistance'
+  },
+  NECROMANCER: {
+    id: 'necromancer',
+    name: 'Necromancer',
+    type: TRADITION_TYPES.FULL,
+    description: 'Death magic practitioners',
+    spellAccess: 'Death, undead, and life-draining spells',
+    specialRules: 'Can animate undead, speak with dead, resist negative energy'
+  },
+  HEALER: {
+    id: 'healer',
+    name: 'Healer',
+    type: TRADITION_TYPES.PARTIAL,
+    description: 'Divine healing and protection magic',
+    spellAccess: 'Healing, protection, and blessing spells',
+    specialRules: 'Enhanced healing effects, disease immunity, turn undead'
+  },
+  VOWED: {
+    id: 'vowed',
+    name: 'Vowed',
+    type: TRADITION_TYPES.PARTIAL,
+    description: 'Oath-bound warriors with divine power',
+    spellAccess: 'Combat blessings, divine favor, oath magic',
+    specialRules: 'Oath abilities, divine intervention, sacred weapons'
+  }
+};
+
+export const TRADITION_SELECTION_RULES = {
+  [MAGIC_TYPES.FULL]: {
+    canSelectFull: true,
+    canSelectPartial: true,
+    maxSelections: 1,
+    alternativeRule: 'Can select 2 partial traditions instead of 1 full tradition'
+  },
+  [MAGIC_TYPES.PARTIAL]: {
+    canSelectFull: true, // Can take full traditions as partial
+    canSelectPartial: true,
+    maxSelections: 1,
+    fullAsPartialRule: 'Full traditions taken as partial have reduced effectiveness'
+  },
+  [MAGIC_TYPES.NONE]: {
+    canSelectFull: false,
+    canSelectPartial: false,
+    maxSelections: 0
+  }
+};
+
 // ===== LEVEL SYSTEM =====
 
 export const MIN_LEVEL = 1;
@@ -477,4 +547,235 @@ export const getMagicTypeFromClass = (classType, adventurerType) => {
     default:
       return 'Non-Magical';
   }
+};
+
+/**
+ * Get available magical traditions for selection based on magic type
+ * @param {string} magicType - MAGIC_TYPES constant
+ * @returns {Array} Array of available tradition objects
+ */
+export const getAvailableTraditions = (magicType) => {
+  const rules = TRADITION_SELECTION_RULES[magicType];
+  if (!rules) return [];
+  
+  const available = [];
+  
+  if (rules.canSelectFull) {
+    available.push(...Object.values(MAGICAL_TRADITIONS).filter(t => t.type === TRADITION_TYPES.FULL));
+  }
+  
+  if (rules.canSelectPartial) {
+    available.push(...Object.values(MAGICAL_TRADITIONS).filter(t => t.type === TRADITION_TYPES.PARTIAL));
+  }
+  
+  return available;
+};
+
+/**
+ * Calculate attribute modifier (helper function)
+ * @param {number} attributeValue - Raw attribute value
+ * @returns {number} Attribute modifier
+ */
+const calculateAttributeModifier = (attributeValue) => {
+  return Math.floor((attributeValue - 10) / 2);
+};
+
+/**
+ * Calculate maximum effort for a character based on WWN rules
+ * @param {Object} character - Character object with attributes, skills, and magic type
+ * @param {string} magicType - MAGIC_TYPES constant (full/partial/none)
+ * @returns {number|Object} Maximum effort points, or object with separate pools for dual traditions
+ */
+export const calculateMaxEffort = (character, magicType) => {
+  if (!character || magicType === MAGIC_TYPES.NONE) return 0;
+  
+  const magicSkill = character.skills?.magic || 0;
+  const intModifier = calculateAttributeModifier(character.intelligence || 10);
+  const chaModifier = calculateAttributeModifier(character.charisma || 10);
+  const higherMentalMod = Math.max(intModifier, chaModifier);
+  
+  // Base effort: 1 + magic skill + higher of INT/CHA modifier
+  let baseEffort = 1 + magicSkill + higherMentalMod;
+  
+  // Partial mages (adventurers) have one less, but never lower than 1
+  if (magicType === MAGIC_TYPES.PARTIAL) {
+    baseEffort = Math.max(1, baseEffort - 1);
+  }
+  
+  return baseEffort;
+};
+
+/**
+ * Calculate effort pools for dual partial traditions
+ * @param {Object} character - Character object
+ * @param {Array} selectedTraditions - Array of selected tradition objects
+ * @returns {Object} Object with separate effort pools for each tradition
+ */
+export const calculateDualTraditionEffort = (character, selectedTraditions) => {
+  if (!selectedTraditions?.length === 2) return {};
+  
+  const baseEffort = calculateMaxEffort(character, MAGIC_TYPES.FULL);
+  
+  return {
+    [selectedTraditions[0].id]: {
+      max: baseEffort,
+      current: baseEffort,
+      committed: {
+        day: 0,
+        scene: 0,
+        indefinite: 0
+      }
+    },
+    [selectedTraditions[1].id]: {
+      max: baseEffort,
+      current: baseEffort,
+      committed: {
+        day: 0,
+        scene: 0,
+        indefinite: 0
+      }
+    }
+  };
+};
+
+// ===== EFFORT MANAGEMENT =====
+
+export const EFFORT_COMMITMENT_TYPES = {
+  SCENE: 'scene',
+  DAY: 'day',
+  INDEFINITE: 'indefinite'
+};
+
+/**
+ * Commit effort for a specific duration
+ * @param {Object} effortPool - Current effort pool state
+ * @param {number} amount - Amount of effort to commit
+ * @param {string} durationType - EFFORT_COMMITMENT_TYPES constant
+ * @returns {Object} Updated effort pool or error
+ */
+export const commitEffort = (effortPool, amount, durationType) => {
+  const totalCommitted = Object.values(effortPool.committed).reduce((sum, val) => sum + val, 0);
+  const availableEffort = effortPool.max - totalCommitted;
+  
+  if (amount > availableEffort) {
+    return {
+      success: false,
+      message: `Not enough effort available. Available: ${availableEffort}, Requested: ${amount}`
+    };
+  }
+  
+  return {
+    success: true,
+    effortPool: {
+      ...effortPool,
+      committed: {
+        ...effortPool.committed,
+        [durationType]: effortPool.committed[durationType] + amount
+      }
+    }
+  };
+};
+
+/**
+ * Release committed effort
+ * @param {Object} effortPool - Current effort pool state
+ * @param {number} amount - Amount of effort to release
+ * @param {string} durationType - EFFORT_COMMITMENT_TYPES constant
+ * @returns {Object} Updated effort pool
+ */
+export const releaseEffort = (effortPool, amount, durationType) => {
+  const currentCommitted = effortPool.committed[durationType];
+  const releaseAmount = Math.min(amount, currentCommitted);
+  
+  return {
+    ...effortPool,
+    committed: {
+      ...effortPool.committed,
+      [durationType]: currentCommitted - releaseAmount
+    }
+  };
+};
+
+/**
+ * Recover effort based on rest type
+ * @param {Object} effortPool - Current effort pool state
+ * @param {string} restType - 'scene' or 'day'
+ * @returns {Object} Updated effort pool
+ */
+export const recoverEffort = (effortPool, restType) => {
+  const newCommitted = { ...effortPool.committed };
+  
+  if (restType === 'scene') {
+    newCommitted.scene = 0;
+  } else if (restType === 'day') {
+    newCommitted.scene = 0;
+    newCommitted.day = 0;
+  }
+  
+  return {
+    ...effortPool,
+    committed: newCommitted
+  };
+};
+
+/**
+ * Get available (uncommitted) effort
+ * @param {Object} effortPool - Current effort pool state
+ * @returns {number} Available effort points
+ */
+export const getAvailableEffort = (effortPool) => {
+  const totalCommitted = Object.values(effortPool.committed).reduce((sum, val) => sum + val, 0);
+  return effortPool.max - totalCommitted;
+};
+
+/**
+ * Validate tradition selection based on magic type and current selections
+ * @param {string} magicType - MAGIC_TYPES constant
+ * @param {Array} currentSelections - Currently selected traditions
+ * @param {string} newTraditionId - ID of tradition being added
+ * @returns {Object} Validation result with isValid and message
+ */
+export const validateTraditionSelection = (magicType, currentSelections, newTraditionId) => {
+  const rules = TRADITION_SELECTION_RULES[magicType];
+  const newTradition = Object.values(MAGICAL_TRADITIONS).find(t => t.id === newTraditionId);
+  
+  if (!rules || !newTradition) {
+    return { isValid: false, message: 'Invalid tradition or magic type' };
+  }
+  
+  // Check if already selected
+  if (currentSelections.find(t => t.id === newTraditionId)) {
+    return { isValid: false, message: 'Tradition already selected' };
+  }
+  
+  // Full mage rules
+  if (magicType === MAGIC_TYPES.FULL) {
+    if (currentSelections.length === 0) {
+      return { isValid: true, message: '' };
+    }
+    
+    // If one full tradition selected, can't select more
+    if (currentSelections.some(t => t.type === TRADITION_TYPES.FULL)) {
+      return { isValid: false, message: 'Full mages can only select one full tradition' };
+    }
+    
+    // If selecting second partial tradition
+    if (currentSelections.length === 1 && newTradition.type === TRADITION_TYPES.PARTIAL) {
+      return { isValid: true, message: '' };
+    }
+    
+    // If trying to select more than 2 partial traditions
+    if (currentSelections.length >= 2) {
+      return { isValid: false, message: 'Cannot select more than 2 partial traditions' };
+    }
+  }
+  
+  // Partial mage rules - only one tradition
+  if (magicType === MAGIC_TYPES.PARTIAL) {
+    if (currentSelections.length >= 1) {
+      return { isValid: false, message: 'Partial mages can only select one tradition' };
+    }
+  }
+  
+  return { isValid: true, message: '' };
 };
