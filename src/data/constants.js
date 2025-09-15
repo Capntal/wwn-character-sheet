@@ -234,7 +234,8 @@ export const MAGICAL_TRADITIONS = {
   HIGH_MAGE: {
     id: 'high-mage',
     name: 'High Mage',
-    type: TRADITION_TYPES.FULL,
+    availableAs: ['full', 'partial'], // Can be taken as either full or partial
+    effortSkill: 'Magic', // Uses Magic skill for effort calculation
     description: 'Classical wizard tradition with broad spell access',
     spellAccess: 'All arcane spells',
     specialRules: 'Can prepare spells from spell books, bonus to spell research'
@@ -242,7 +243,8 @@ export const MAGICAL_TRADITIONS = {
   ELEMENTALIST: {
     id: 'elementalist',
     name: 'Elementalist',
-    type: TRADITION_TYPES.FULL,
+    availableAs: ['full', 'partial'], // Can be taken as either full or partial
+    effortSkill: 'Magic', // Uses Magic skill for effort calculation
     description: 'Masters of elemental forces',
     spellAccess: 'Elemental spells (fire, water, earth, air)',
     specialRules: 'Enhanced elemental damage, elemental resistance'
@@ -250,7 +252,8 @@ export const MAGICAL_TRADITIONS = {
   NECROMANCER: {
     id: 'necromancer',
     name: 'Necromancer',
-    type: TRADITION_TYPES.FULL,
+    availableAs: ['full', 'partial'], // Can be taken as either full or partial
+    effortSkill: 'Magic', // Uses Magic skill for effort calculation
     description: 'Death magic practitioners',
     spellAccess: 'Death, undead, and life-draining spells',
     specialRules: 'Can animate undead, speak with dead, resist negative energy'
@@ -258,7 +261,8 @@ export const MAGICAL_TRADITIONS = {
   HEALER: {
     id: 'healer',
     name: 'Healer',
-    type: TRADITION_TYPES.PARTIAL,
+    availableAs: ['partial'], // Only available as partial
+    effortSkill: 'Heal', // Uses Heal skill for effort calculation
     description: 'Divine healing and protection magic',
     spellAccess: 'Healing, protection, and blessing spells',
     specialRules: 'Enhanced healing effects, disease immunity, turn undead'
@@ -266,7 +270,8 @@ export const MAGICAL_TRADITIONS = {
   VOWED: {
     id: 'vowed',
     name: 'Vowed',
-    type: TRADITION_TYPES.PARTIAL,
+    availableAs: ['partial'], // Only available as partial
+    effortSkill: 'selectable', // Can choose which skill to use
     description: 'Oath-bound warriors with divine power',
     spellAccess: 'Combat blessings, divine favor, oath magic',
     specialRules: 'Oath abilities, divine intervention, sacred weapons'
@@ -560,15 +565,37 @@ export const getAvailableTraditions = (magicType) => {
   
   const available = [];
   
-  if (rules.canSelectFull) {
-    available.push(...Object.values(MAGICAL_TRADITIONS).filter(t => t.type === TRADITION_TYPES.FULL));
-  }
-  
-  if (rules.canSelectPartial) {
-    available.push(...Object.values(MAGICAL_TRADITIONS).filter(t => t.type === TRADITION_TYPES.PARTIAL));
-  }
+  // Get all traditions that can be used for this magic type
+  Object.values(MAGICAL_TRADITIONS).forEach(tradition => {
+    if (magicType === MAGIC_TYPES.FULL) {
+      // Full mages in single tradition mode can only select traditions available as full
+      if (tradition.availableAs.includes('full')) {
+        available.push({
+          ...tradition,
+          type: 'full' // Mark as being used as full tradition
+        });
+      }
+    } else if (magicType === MAGIC_TYPES.PARTIAL) {
+      // Partial mages can select any tradition, but use it as partial
+      available.push({
+        ...tradition,
+        type: 'partial' // Mark as being used as partial tradition
+      });
+    }
+  });
   
   return available;
+};
+
+/**
+ * Get traditions available for dual partial selection (full mages only)
+ * @returns {Array} Array of traditions that can be used as partial
+ */
+export const getAvailablePartialTraditions = () => {
+  return Object.values(MAGICAL_TRADITIONS).map(tradition => ({
+    ...tradition,
+    type: 'partial' // All traditions can be used as partial in dual mode
+  }));
 };
 
 /**
@@ -581,7 +608,44 @@ const calculateAttributeModifier = (attributeValue) => {
 };
 
 /**
- * Calculate maximum effort for a character based on WWN rules
+ * Calculate maximum effort for a character with a specific tradition
+ * @param {Object} character - Character object with attributes, skills, and magic type
+ * @param {string} magicType - MAGIC_TYPES constant (full/partial/none)
+ * @param {Object} tradition - Tradition object with effortSkill property
+ * @param {string} selectedSkill - For 'selectable' traditions, the chosen skill name
+ * @returns {number} Maximum effort points
+ */
+export const calculateTraditionEffort = (character, magicType, tradition, selectedSkill = null) => {
+  if (!character || magicType === MAGIC_TYPES.NONE || !tradition) return 0;
+  
+  let skillToUse = tradition.effortSkill;
+  
+  // Handle selectable skill for Vowed tradition
+  if (tradition.effortSkill === 'selectable') {
+    skillToUse = selectedSkill || 'Magic'; // Default to Magic if no skill selected
+  }
+  
+  // Find the appropriate skill in the skills array
+  const skillObj = character.skills?.find(skill => skill.name === skillToUse);
+  const skillLevel = skillObj?.level >= 0 ? skillObj.level : 0;
+  
+  const intModifier = calculateAttributeModifier(character.intelligence || 10);
+  const chaModifier = calculateAttributeModifier(character.charisma || 10);
+  const higherMentalMod = Math.max(intModifier, chaModifier);
+  
+  // Base effort: 1 + skill level + higher of INT/CHA modifier
+  let baseEffort = 1 + skillLevel + higherMentalMod;
+  
+  // Partial mages (adventurers) have one less, but never lower than 1
+  if (magicType === MAGIC_TYPES.PARTIAL) {
+    baseEffort = Math.max(1, baseEffort - 1);
+  }
+  
+  return baseEffort;
+};
+
+/**
+ * Calculate maximum effort for a character based on WWN rules (legacy function, uses Magic skill)
  * @param {Object} character - Character object with attributes, skills, and magic type
  * @param {string} magicType - MAGIC_TYPES constant (full/partial/none)
  * @returns {number|Object} Maximum effort points, or object with separate pools for dual traditions
@@ -589,7 +653,10 @@ const calculateAttributeModifier = (attributeValue) => {
 export const calculateMaxEffort = (character, magicType) => {
   if (!character || magicType === MAGIC_TYPES.NONE) return 0;
   
-  const magicSkill = character.skills?.magic || 0;
+  // Find Magic skill in the skills array
+  const magicSkillObj = character.skills?.find(skill => skill.name === 'Magic');
+  const magicSkill = magicSkillObj?.level >= 0 ? magicSkillObj.level : 0;
+  
   const intModifier = calculateAttributeModifier(character.intelligence || 10);
   const chaModifier = calculateAttributeModifier(character.charisma || 10);
   const higherMentalMod = Math.max(intModifier, chaModifier);
@@ -609,17 +676,31 @@ export const calculateMaxEffort = (character, magicType) => {
  * Calculate effort pools for dual partial traditions
  * @param {Object} character - Character object
  * @param {Array} selectedTraditions - Array of selected tradition objects
+ * @param {Object} skillSelections - Object mapping tradition IDs to selected skills (for Vowed)
  * @returns {Object} Object with separate effort pools for each tradition
  */
-export const calculateDualTraditionEffort = (character, selectedTraditions) => {
-  if (!selectedTraditions?.length === 2) return {};
+export const calculateDualTraditionEffort = (character, selectedTraditions, skillSelections = {}) => {
+  if (!selectedTraditions || selectedTraditions.length !== 2) return {};
   
-  const baseEffort = calculateMaxEffort(character, MAGIC_TYPES.FULL);
+  // Calculate effort for each tradition individually
+  const firstTraditionEffort = calculateTraditionEffort(
+    character, 
+    MAGIC_TYPES.FULL, 
+    selectedTraditions[0], 
+    skillSelections[selectedTraditions[0].id]
+  );
+  
+  const secondTraditionEffort = calculateTraditionEffort(
+    character, 
+    MAGIC_TYPES.FULL, 
+    selectedTraditions[1], 
+    skillSelections[selectedTraditions[1].id]
+  );
   
   return {
     [selectedTraditions[0].id]: {
-      max: baseEffort,
-      current: baseEffort,
+      max: firstTraditionEffort,
+      current: firstTraditionEffort,
       committed: {
         day: 0,
         scene: 0,
@@ -627,8 +708,8 @@ export const calculateDualTraditionEffort = (character, selectedTraditions) => {
       }
     },
     [selectedTraditions[1].id]: {
-      max: baseEffort,
-      current: baseEffort,
+      max: secondTraditionEffort,
+      current: secondTraditionEffort,
       committed: {
         day: 0,
         scene: 0,

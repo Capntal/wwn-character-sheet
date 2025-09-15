@@ -1,7 +1,162 @@
+import { useMemo, useEffect, useState } from 'react';
 import './SpellsSection.css';
-import { MAGIC_TYPES, getMagicTypeFromClass } from '../data/constants';
+import SpellModal from './SpellModal';
+import ArtModal from './ArtModal';
+import { 
+  MAGIC_TYPES, 
+  getMagicTypeFromClass, 
+  MAGICAL_TRADITIONS, 
+  getAvailableTraditions,
+  getAvailablePartialTraditions,
+  calculateMaxEffort,
+  calculateTraditionEffort,
+  calculateDualTraditionEffort,
+  EFFORT_COMMITMENT_TYPES,
+  TRADITION_TYPES
+} from '../data/constants';
 
-const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, onMagicChange }) => {
+const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wisdom, character, onMagicChange }) => {
+  
+  // Modal state management
+  const [isSpellModalOpen, setIsSpellModalOpen] = useState(false);
+  const [isArtModalOpen, setIsArtModalOpen] = useState(false);
+  const [editingSpell, setEditingSpell] = useState(null);
+  const [editingArt, setEditingArt] = useState(null);
+  
+  // Helper function to get the skill name used for effort calculation
+  const getEffortSkillName = (tradition) => {
+    if (tradition.effortSkill === 'selectable') {
+      return magic.traditionSkills?.[tradition.id] || 'Magic (select skill)';
+    }
+    return tradition.effortSkill;
+  };
+
+  // Helper function to handle effort commitment changes
+  const handleEffortCommitment = (commitmentType, value, traditionId = null) => {
+    const numValue = parseInt(value) || 0;
+    
+    if (traditionId) {
+      // Dual tradition effort commitment
+      const tradition = Object.values(MAGICAL_TRADITIONS).find(t => t.id === traditionId);
+      if (!tradition) return;
+      
+      // Get current effort pools
+      const effortPools = typeof currentEffort === 'object' ? currentEffort : {};
+      const currentPool = effortPools[traditionId];
+      if (!currentPool) return;
+      
+      // Calculate current total committed for this tradition
+      const currentCommitted = (currentPool.committed?.scene || 0) + 
+                              (currentPool.committed?.day || 0) + 
+                              (currentPool.committed?.indefinite || 0);
+      
+      // Calculate what the new total would be
+      const otherCommitted = currentCommitted - (currentPool.committed?.[commitmentType] || 0);
+      const newTotal = otherCommitted + numValue;
+      
+      // Prevent over-commitment
+      if (newTotal > currentPool.max) return;
+      
+      // Update dual tradition effort
+      onMagicChange({
+        ...magic,
+        dualEffortPools: {
+          ...magic.dualEffortPools,
+          [traditionId]: {
+            ...currentPool,
+            committed: {
+              ...currentPool.committed,
+              [commitmentType]: numValue
+            }
+          }
+        }
+      });
+    } else {
+      // Single tradition effort commitment
+      const maxEffort = typeof currentEffort === 'number' ? currentEffort : 0;
+      
+      // Calculate current total committed
+      const currentCommitted = (magic.effort?.committed?.scene || 0) + 
+                              (magic.effort?.committed?.day || 0) + 
+                              (magic.effort?.committed?.indefinite || 0);
+      
+      // Calculate what the new total would be
+      const otherCommitted = currentCommitted - (magic.effort?.committed?.[commitmentType] || 0);
+      const newTotal = otherCommitted + numValue;
+      
+      // Prevent over-commitment
+      if (newTotal > maxEffort) return;
+      
+      // Update single tradition effort
+      onMagicChange({
+        ...magic,
+        effort: {
+          ...magic.effort,
+          committed: {
+            ...magic.effort?.committed,
+            [commitmentType]: numValue
+          }
+        }
+      });
+    }
+  };
+  
+  // Calculate current effort based on character stats
+  const currentEffort = useMemo(() => {
+    if (!character || magic.magicType === 'none') return 0;
+    
+    // Handle dual traditions for full mages
+    if (magic.magicType === 'full' && magic.traditionMode === 'dual' && 
+        magic.dualTraditions?.first && magic.dualTraditions?.second) {
+      const firstTradition = Object.values(MAGICAL_TRADITIONS).find(t => t.id === magic.dualTraditions.first);
+      const secondTradition = Object.values(MAGICAL_TRADITIONS).find(t => t.id === magic.dualTraditions.second);
+      
+      if (firstTradition && secondTradition) {
+        return calculateDualTraditionEffort(character, [firstTradition, secondTradition], magic.traditionSkills);
+      }
+    }
+    
+    // Single tradition effort calculation
+    if (magic.tradition) {
+      const tradition = Object.values(MAGICAL_TRADITIONS).find(t => t.id === magic.tradition);
+      if (tradition) {
+        return calculateTraditionEffort(
+          character, 
+          magic.magicType, 
+          tradition, 
+          magic.traditionSkills?.[tradition.id]
+        );
+      }
+    }
+    
+    // Fallback to legacy calculation if no tradition selected
+    return calculateMaxEffort(character, magic.magicType);
+  }, [character, magic.magicType, magic.traditionMode, magic.dualTraditions, magic.tradition, magic.traditionSkills]);
+
+  // Auto-initialize dual effort pools when dual traditions are selected
+  useEffect(() => {
+    if (magic.magicType === 'full' && magic.traditionMode === 'dual' && 
+        magic.dualTraditions?.first && magic.dualTraditions?.second) {
+      
+      const firstTradition = Object.values(MAGICAL_TRADITIONS).find(t => t.id === magic.dualTraditions.first);
+      const secondTradition = Object.values(MAGICAL_TRADITIONS).find(t => t.id === magic.dualTraditions.second);
+      
+      if (firstTradition && secondTradition && 
+          (!magic.dualEffortPools?.[firstTradition.id] || !magic.dualEffortPools?.[secondTradition.id])) {
+        
+        const freshPools = calculateDualTraditionEffort(character, [firstTradition, secondTradition], magic.traditionSkills);
+        
+        onMagicChange({
+          ...magic,
+          dualEffortPools: {
+            ...magic.dualEffortPools,
+            ...freshPools
+          }
+        });
+      }
+    }
+  }, [magic.dualTraditions, magic.magicType, magic.traditionMode, character, magic.traditionSkills]);
+  
   const handleMagicTypeChange = (type) => {
     let newMagic = {
       ...magic,
@@ -42,35 +197,33 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, onMagicCh
   };
 
   const addSpell = () => {
-    const newSpell = {
-      id: Date.now().toString(),
-      name: '',
-      level: 1,
-      prepared: 0,
-      description: '',
-      castingTime: '',
-      duration: '',
-      range: '',
-      save: '',
-      notes: ''
-    };
-    const newMagic = {
-      ...magic,
-      spells: [...magic.spells, newSpell]
-    };
-    onMagicChange(newMagic);
+    setEditingSpell(null);
+    setIsSpellModalOpen(true);
   };
 
-  const updateSpell = (id, field, value) => {
-    const newMagic = {
-      ...magic,
-      spells: magic.spells.map(spell =>
-        spell.id === id
-          ? { ...spell, [field]: field === 'level' || field === 'prepared' ? parseInt(value) || 0 : value }
-          : spell
-      )
-    };
-    onMagicChange(newMagic);
+  const editSpell = (spell) => {
+    setEditingSpell(spell);
+    setIsSpellModalOpen(true);
+  };
+
+  const handleSpellAccept = (spell) => {
+    if (editingSpell) {
+      // Update existing spell
+      const newMagic = {
+        ...magic,
+        spells: magic.spells.map(s => s.id === spell.id ? spell : s)
+      };
+      onMagicChange(newMagic);
+    } else {
+      // Add new spell
+      const newMagic = {
+        ...magic,
+        spells: [...magic.spells, spell]
+      };
+      onMagicChange(newMagic);
+    }
+    setIsSpellModalOpen(false);
+    setEditingSpell(null);
   };
 
   const removeSpell = (id) => {
@@ -82,33 +235,33 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, onMagicCh
   };
 
   const addArt = () => {
-    const newArt = {
-      id: Date.now().toString(),
-      name: '',
-      commitment: 0,
-      description: '',
-      activation: '',
-      duration: '',
-      range: '',
-      notes: ''
-    };
-    const newMagic = {
-      ...magic,
-      arts: [...magic.arts, newArt]
-    };
-    onMagicChange(newMagic);
+    setEditingArt(null);
+    setIsArtModalOpen(true);
   };
 
-  const updateArt = (id, field, value) => {
-    const newMagic = {
-      ...magic,
-      arts: magic.arts.map(art =>
-        art.id === id
-          ? { ...art, [field]: field === 'commitment' ? parseInt(value) || 0 : value }
-          : art
-      )
-    };
-    onMagicChange(newMagic);
+  const editArt = (art) => {
+    setEditingArt(art);
+    setIsArtModalOpen(true);
+  };
+
+  const handleArtAccept = (art) => {
+    if (editingArt) {
+      // Update existing art
+      const newMagic = {
+        ...magic,
+        arts: magic.arts.map(a => a.id === art.id ? art : a)
+      };
+      onMagicChange(newMagic);
+    } else {
+      // Add new art
+      const newMagic = {
+        ...magic,
+        arts: [...magic.arts, art]
+      };
+      onMagicChange(newMagic);
+    }
+    setIsArtModalOpen(false);
+    setEditingArt(null);
   };
 
   const removeArt = (id) => {
@@ -137,14 +290,581 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, onMagicCh
 
       {magic.magicType !== 'none' && (
         <section className="magic-details">
-          <div className="tradition-input">
-            <label>Magical Tradition:</label>
-            <input
-              type="text"
-              value={magic.tradition}
-              onChange={(e) => updateTradition(e.target.value)}
-              placeholder="e.g., High Church, Necromancer, Elementalist..."
-            />
+          {magic.magicType === 'full' && (
+            <div className="tradition-mode-selection">
+              <h4>Tradition Selection</h4>
+              <div className="tradition-mode-options">
+                <label className="tradition-mode-option">
+                  <input
+                    type="radio"
+                    name="traditionMode"
+                    value="single"
+                    checked={magic.traditionMode !== 'dual'}
+                    onChange={() => onMagicChange({
+                      ...magic,
+                      traditionMode: 'single',
+                      tradition: '',
+                      dualTraditions: { first: '', second: '' }
+                    })}
+                  />
+                  Single Tradition (Full)
+                </label>
+                <label className="tradition-mode-option">
+                  <input
+                    type="radio"
+                    name="traditionMode"
+                    value="dual"
+                    checked={magic.traditionMode === 'dual'}
+                    onChange={() => onMagicChange({
+                      ...magic,
+                      traditionMode: 'dual',
+                      tradition: '',
+                      dualTraditions: { first: '', second: '' }
+                    })}
+                  />
+                  Two Partial Traditions
+                </label>
+              </div>
+            </div>
+          )}
+          
+          <div className="tradition-selection">
+            {magic.magicType === 'full' && magic.traditionMode === 'dual' ? (
+              <div className="dual-tradition-selection">
+                <h4>Select Two Partial Traditions:</h4>
+                <div className="dual-tradition-dropdowns">
+                  <div className="tradition-dropdown-container">
+                    <label>First Tradition:</label>
+                    <select
+                      value={magic.dualTraditions?.first || ''}
+                      onChange={(e) => onMagicChange({
+                        ...magic,
+                        dualTraditions: {
+                          ...magic.dualTraditions,
+                          first: e.target.value
+                        }
+                      })}
+                      className="tradition-dropdown"
+                    >
+                      <option value="">Select first tradition...</option>
+                      {getAvailablePartialTraditions().map(tradition => (
+                        <option key={tradition.id} value={tradition.id}>
+                          {tradition.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  
+                  <div className="tradition-dropdown-container">
+                    <label>Second Tradition:</label>
+                    <select
+                      value={magic.dualTraditions?.second || ''}
+                      onChange={(e) => onMagicChange({
+                        ...magic,
+                        dualTraditions: {
+                          ...magic.dualTraditions,
+                          second: e.target.value
+                        }
+                      })}
+                      className="tradition-dropdown"
+                      disabled={!magic.dualTraditions?.first}
+                    >
+                      <option value="">Select second tradition...</option>
+                      {getAvailablePartialTraditions()
+                        .filter(t => t.id !== magic.dualTraditions?.first)
+                        .map(tradition => (
+                          <option key={tradition.id} value={tradition.id}>
+                            {tradition.name}
+                          </option>
+                        ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="single-tradition-selection">
+                <label>Magical Tradition:</label>
+                <select
+                  value={magic.tradition}
+                  onChange={(e) => updateTradition(e.target.value)}
+                  className="tradition-dropdown"
+                >
+                  <option value="">Select a tradition...</option>
+                  {getAvailableTraditions(magic.magicType).map(tradition => (
+                    <option key={tradition.id} value={tradition.id}>
+                      {tradition.name} ({tradition.type})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+            
+            {/* Tradition Details Section */}
+            {magic.magicType === 'full' && magic.traditionMode === 'dual' ? (
+              // Dual Tradition Details
+              magic.dualTraditions?.first && magic.dualTraditions?.second && (() => {
+                const firstTradition = Object.values(MAGICAL_TRADITIONS).find(
+                  t => t.id === magic.dualTraditions.first
+                );
+                const secondTradition = Object.values(MAGICAL_TRADITIONS).find(
+                  t => t.id === magic.dualTraditions.second
+                );
+                
+                if (!firstTradition || !secondTradition) return null;
+                
+                // Get dual effort pools - use stored pools if available, otherwise calculate fresh
+                let effortPools = magic.dualEffortPools;
+                
+                // If no stored pools or they're outdated, calculate fresh ones
+                if (!effortPools || 
+                    !effortPools[firstTradition.id] || 
+                    !effortPools[secondTradition.id]) {
+                  effortPools = typeof currentEffort === 'object' ? currentEffort : null;
+                }
+                
+                const firstEffortPool = effortPools?.[firstTradition.id];
+                const secondEffortPool = effortPools?.[secondTradition.id];
+                
+                return (
+                  <div className="dual-tradition-details">
+                    <div className="tradition-details-container">
+                      <div className="tradition-details">
+                        <div className="tradition-info">
+                          <h5>{firstTradition.name}</h5>
+                          <p className="tradition-description">
+                            {firstTradition.description}
+                          </p>
+                          <div className="tradition-specs">
+                            <div className="spell-access">
+                              <strong>Spell Access:</strong> {firstTradition.spellAccess}
+                            </div>
+                            <div className="special-rules">
+                              <strong>Special Rules:</strong> {firstTradition.specialRules}
+                            </div>
+                            {firstTradition.effortSkill === 'selectable' && (
+                              <div className="skill-selection">
+                                <label>
+                                  <strong>Effort Skill:</strong>
+                                  <select
+                                    value={magic.traditionSkills?.[firstTradition.id] || ''}
+                                    onChange={(e) => onMagicChange({
+                                      ...magic,
+                                      traditionSkills: {
+                                        ...magic.traditionSkills,
+                                        [firstTradition.id]: e.target.value
+                                      }
+                                    })}
+                                    className="skill-dropdown"
+                                  >
+                                    <option value="">Choose skill...</option>
+                                    {character.skills?.map(skill => (
+                                      <option key={skill.name} value={skill.name}>
+                                        {skill.name} ({skill.level >= 0 ? skill.level : 0})
+                                      </option>
+                                    ))}
+                                  </select>
+                                </label>
+                              </div>
+                            )}
+                            {firstTradition.effortSkill !== 'selectable' && (
+                              <div className="skill-display">
+                                <strong>Effort Skill:</strong> {firstTradition.effortSkill}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                        
+                        <div className="effort-tracking">
+                          <h6>Effort Pool - {firstTradition.name}</h6>
+                          <div className="effort-summary">
+                            <span className="effort-total">
+                              Total: {firstEffortPool?.max || 0} points
+                            </span>
+                            <span className="effort-formula">
+                              (1 + {getEffortSkillName(firstTradition)} skill + higher of INT/CHA mod)
+                            </span>
+                          </div>
+                          
+                          <div className="effort-commitments">
+                            <h6>Committed Effort</h6>
+                            <div className="commitment-types">
+                              <div className="commitment-type">
+                                <label>Scene:</label>
+                                <input 
+                                  type="number" 
+                                  min="0" 
+                                  max={firstEffortPool?.max || 0}
+                                  value={firstEffortPool?.committed?.scene || 0}
+                                  onChange={(e) => handleEffortCommitment('scene', e.target.value, firstTradition.id)}
+                                  className="effort-input"
+                                />
+                              </div>
+                              <div className="commitment-type">
+                                <label>Day:</label>
+                                <input 
+                                  type="number" 
+                                  min="0" 
+                                  max={firstEffortPool?.max || 0}
+                                  value={firstEffortPool?.committed?.day || 0}
+                                  onChange={(e) => handleEffortCommitment('day', e.target.value, firstTradition.id)}
+                                  className="effort-input"
+                                />
+                              </div>
+                              <div className="commitment-type">
+                                <label>Indefinite:</label>
+                                <input 
+                                  type="number" 
+                                  min="0" 
+                                  max={firstEffortPool?.max || 0}
+                                  value={firstEffortPool?.committed?.indefinite || 0}
+                                  onChange={(e) => handleEffortCommitment('indefinite', e.target.value, firstTradition.id)}
+                                  className="effort-input"
+                                />
+                              </div>
+                            </div>
+                            <div className="available-effort">
+                              Available: {(firstEffortPool?.max || 0) - 
+                                ((firstEffortPool?.committed?.scene || 0) + 
+                                 (firstEffortPool?.committed?.day || 0) + 
+                                 (firstEffortPool?.committed?.indefinite || 0))} points
+                            </div>
+                            
+                            <div className="effort-controls">
+                              <button 
+                                type="button"
+                                onClick={() => onMagicChange({
+                                  ...magic,
+                                  dualEffortPools: {
+                                    ...magic.dualEffortPools,
+                                    [firstTradition.id]: {
+                                      ...firstEffortPool,
+                                      committed: { scene: 0, day: 0, indefinite: 0 }
+                                    }
+                                  }
+                                })}
+                                className="reclaim-btn reclaim-all"
+                                disabled={!firstEffortPool}
+                              >
+                                Reclaim All
+                              </button>
+                              <button 
+                                type="button"
+                                onClick={() => onMagicChange({
+                                  ...magic,
+                                  dualEffortPools: {
+                                    ...magic.dualEffortPools,
+                                    [firstTradition.id]: {
+                                      ...firstEffortPool,
+                                      committed: {
+                                        ...firstEffortPool?.committed,
+                                        scene: 0
+                                      }
+                                    }
+                                  }
+                                })}
+                                className="reclaim-btn reclaim-scene"
+                                disabled={!firstEffortPool}
+                              >
+                                Reclaim Scene
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div className="tradition-details">
+                        <div className="tradition-info">
+                          <h5>{secondTradition.name}</h5>
+                          <p className="tradition-description">
+                            {secondTradition.description}
+                          </p>
+                          <div className="tradition-specs">
+                            <div className="spell-access">
+                              <strong>Spell Access:</strong> {secondTradition.spellAccess}
+                            </div>
+                            <div className="special-rules">
+                              <strong>Special Rules:</strong> {secondTradition.specialRules}
+                            </div>
+                            {secondTradition.effortSkill === 'selectable' && (
+                              <div className="skill-selection">
+                                <label>
+                                  <strong>Effort Skill:</strong>
+                                  <select
+                                    value={magic.traditionSkills?.[secondTradition.id] || ''}
+                                    onChange={(e) => onMagicChange({
+                                      ...magic,
+                                      traditionSkills: {
+                                        ...magic.traditionSkills,
+                                        [secondTradition.id]: e.target.value
+                                      }
+                                    })}
+                                    className="skill-dropdown"
+                                  >
+                                    <option value="">Choose skill...</option>
+                                    {character.skills?.map(skill => (
+                                      <option key={skill.name} value={skill.name}>
+                                        {skill.name} ({skill.level >= 0 ? skill.level : 0})
+                                      </option>
+                                    ))}
+                                  </select>
+                                </label>
+                              </div>
+                            )}
+                            {secondTradition.effortSkill !== 'selectable' && (
+                              <div className="skill-display">
+                                <strong>Effort Skill:</strong> {secondTradition.effortSkill}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                        
+                        <div className="effort-tracking">
+                          <h6>Effort Pool - {secondTradition.name}</h6>
+                          <div className="effort-summary">
+                            <span className="effort-total">
+                              Total: {secondEffortPool?.max || 0} points
+                            </span>
+                            <span className="effort-formula">
+                              (1 + {getEffortSkillName(secondTradition)} skill + higher of INT/CHA mod)
+                            </span>
+                          </div>
+                          
+                          <div className="effort-commitments">
+                            <h6>Committed Effort</h6>
+                            <div className="commitment-types">
+                              <div className="commitment-type">
+                                <label>Scene:</label>
+                                <input 
+                                  type="number" 
+                                  min="0" 
+                                  max={secondEffortPool?.max || 0}
+                                  value={secondEffortPool?.committed?.scene || 0}
+                                  onChange={(e) => handleEffortCommitment('scene', e.target.value, secondTradition.id)}
+                                  className="effort-input"
+                                />
+                              </div>
+                              <div className="commitment-type">
+                                <label>Day:</label>
+                                <input 
+                                  type="number" 
+                                  min="0" 
+                                  max={secondEffortPool?.max || 0}
+                                  value={secondEffortPool?.committed?.day || 0}
+                                  onChange={(e) => handleEffortCommitment('day', e.target.value, secondTradition.id)}
+                                  className="effort-input"
+                                />
+                              </div>
+                              <div className="commitment-type">
+                                <label>Indefinite:</label>
+                                <input 
+                                  type="number" 
+                                  min="0" 
+                                  max={secondEffortPool?.max || 0}
+                                  value={secondEffortPool?.committed?.indefinite || 0}
+                                  onChange={(e) => handleEffortCommitment('indefinite', e.target.value, secondTradition.id)}
+                                  className="effort-input"
+                                />
+                              </div>
+                            </div>
+                            <div className="available-effort">
+                              Available: {(secondEffortPool?.max || 0) - 
+                                ((secondEffortPool?.committed?.scene || 0) + 
+                                 (secondEffortPool?.committed?.day || 0) + 
+                                 (secondEffortPool?.committed?.indefinite || 0))} points
+                            </div>
+                            
+                            <div className="effort-controls">
+                              <button 
+                                type="button"
+                                onClick={() => onMagicChange({
+                                  ...magic,
+                                  dualEffortPools: {
+                                    ...magic.dualEffortPools,
+                                    [secondTradition.id]: {
+                                      ...secondEffortPool,
+                                      committed: { scene: 0, day: 0, indefinite: 0 }
+                                    }
+                                  }
+                                })}
+                                className="reclaim-btn reclaim-all"
+                                disabled={!secondEffortPool}
+                              >
+                                Reclaim All
+                              </button>
+                              <button 
+                                type="button"
+                                onClick={() => onMagicChange({
+                                  ...magic,
+                                  dualEffortPools: {
+                                    ...magic.dualEffortPools,
+                                    [secondTradition.id]: {
+                                      ...secondEffortPool,
+                                      committed: {
+                                        ...secondEffortPool?.committed,
+                                        scene: 0
+                                      }
+                                    }
+                                  }
+                                })}
+                                className="reclaim-btn reclaim-scene"
+                                disabled={!secondEffortPool}
+                              >
+                                Reclaim Scene
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()
+            ) : (
+              // Single Tradition Details
+              magic.tradition && (() => {
+                const selectedTradition = Object.values(MAGICAL_TRADITIONS).find(
+                  t => t.id === magic.tradition
+                );
+                return selectedTradition ? (
+                  <div className="tradition-details">
+                    <div className="tradition-info">
+                      <h5>{selectedTradition.name}</h5>
+                      <p className="tradition-description">
+                        {selectedTradition.description}
+                      </p>
+                      <div className="tradition-specs">
+                        <div className="spell-access">
+                          <strong>Spell Access:</strong> {selectedTradition.spellAccess}
+                        </div>
+                        <div className="special-rules">
+                          <strong>Special Rules:</strong> {selectedTradition.specialRules}
+                        </div>
+                        {selectedTradition.effortSkill === 'selectable' && (
+                          <div className="skill-selection">
+                            <label>
+                              <strong>Effort Skill:</strong>
+                              <select
+                                value={magic.traditionSkills?.[selectedTradition.id] || ''}
+                                onChange={(e) => onMagicChange({
+                                  ...magic,
+                                  traditionSkills: {
+                                    ...magic.traditionSkills,
+                                    [selectedTradition.id]: e.target.value
+                                  }
+                                })}
+                                className="skill-dropdown"
+                              >
+                                <option value="">Choose skill...</option>
+                                {character.skills?.map(skill => (
+                                  <option key={skill.name} value={skill.name}>
+                                    {skill.name} ({skill.level >= 0 ? skill.level : 0})
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                          </div>
+                        )}
+                        {selectedTradition.effortSkill !== 'selectable' && (
+                          <div className="skill-display">
+                            <strong>Effort Skill:</strong> {selectedTradition.effortSkill}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    
+                    {/* Effort Tracking Section */}
+                    <div className="effort-tracking">
+                      <h6>Effort Pool</h6>
+                      <div className="effort-summary">
+                        <span className="effort-total">
+                          Total: {typeof currentEffort === 'number' ? currentEffort : 0} points
+                        </span>
+                        <span className="effort-formula">
+                          (1 + {getEffortSkillName(selectedTradition)} skill + higher of INT/CHA mod{magic.magicType === 'partial' ? ' - 1' : ''})
+                        </span>
+                      </div>
+                      
+                      <div className="effort-commitments">
+                        <h6>Committed Effort</h6>
+                        <div className="commitment-types">
+                          <div className="commitment-type">
+                            <label>Scene:</label>
+                            <input 
+                              type="number" 
+                              min="0" 
+                              max={typeof currentEffort === 'number' ? currentEffort : 0}
+                              value={magic.effort?.committed?.scene || 0}
+                              onChange={(e) => handleEffortCommitment('scene', e.target.value)}
+                              className="effort-input"
+                            />
+                          </div>
+                          <div className="commitment-type">
+                            <label>Day:</label>
+                            <input 
+                              type="number" 
+                              min="0" 
+                              max={typeof currentEffort === 'number' ? currentEffort : 0}
+                              value={magic.effort?.committed?.day || 0}
+                              onChange={(e) => handleEffortCommitment('day', e.target.value)}
+                              className="effort-input"
+                            />
+                          </div>
+                          <div className="commitment-type">
+                            <label>Indefinite:</label>
+                            <input 
+                              type="number" 
+                              min="0" 
+                              max={typeof currentEffort === 'number' ? currentEffort : 0}
+                              value={magic.effort?.committed?.indefinite || 0}
+                              onChange={(e) => handleEffortCommitment('indefinite', e.target.value)}
+                              className="effort-input"
+                            />
+                          </div>
+                        </div>
+                        <div className="available-effort">
+                          Available: {(typeof currentEffort === 'number' ? currentEffort : 0) - 
+                            ((magic.effort?.committed?.scene || 0) + 
+                             (magic.effort?.committed?.day || 0) + 
+                             (magic.effort?.committed?.indefinite || 0))} points
+                        </div>
+                        
+                        <div className="effort-controls">
+                          <button 
+                            type="button"
+                            onClick={() => onMagicChange({
+                              ...magic,
+                              effort: {
+                                ...magic.effort,
+                                committed: { scene: 0, day: 0, indefinite: 0 }
+                              }
+                            })}
+                            className="reclaim-btn reclaim-all"
+                          >
+                            Reclaim All Effort
+                          </button>
+                          <button 
+                            type="button"
+                            onClick={() => onMagicChange({
+                              ...magic,
+                              effort: {
+                                ...magic.effort,
+                                committed: {
+                                  ...magic.effort?.committed,
+                                  scene: 0
+                                }
+                              }
+                            })}
+                            className="reclaim-btn reclaim-scene"
+                          >
+                            Reclaim Scene Effort
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ) : null;
+              })()
+            )}
           </div>
 
           {(magic.magicType === 'full' || magic.magicType === 'partial') && (
@@ -196,87 +916,45 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, onMagicCh
                   <h4>Spells</h4>
                   {magic.spells.map(spell => (
                     <div key={spell.id} className="spell-entry">
-                      <input
-                        type="text"
-                        value={spell.name}
-                        onChange={(e) => updateSpell(spell.id, 'name', e.target.value)}
-                        placeholder="Spell name"
-                        className="spell-name"
-                      />
                       <div className="spell-header">
-                        <select
-                          value={spell.level}
-                          onChange={(e) => updateSpell(spell.id, 'level', e.target.value)}
-                          className="spell-level-select"
-                        >
-                          {[1, 2, 3, 4, 5].map(level => (
-                            <option key={level} value={level}>Level {level}</option>
-                          ))}
-                        </select>
-                        <div className="spell-prepared-container">
-                          <label>Number of casts prepared:</label>
-                          <input
-                            type="number"
-                            value={spell.prepared}
-                            onChange={(e) => updateSpell(spell.id, 'prepared', e.target.value)}
-                            className="spell-prepared"
-                            min="0"
-                            title="Times Prepared"
-                          />
+                        <span className="spell-name">{spell.name || 'Untitled Spell'}</span>
+                        <div className="spell-info">
+                          <span className="spell-level">Level {spell.level}</span>
+                          {spell.prepared && (
+                            <span className="spell-prepared">Prepared</span>
+                          )}
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => removeSpell(spell.id)}
-                          className="remove-spell"
-                        >
-                          ×
-                        </button>
-                      </div>
-                      <div className="spell-details">
-                        <div className="spell-stats">
-                          <input
-                            type="text"
-                            value={spell.castingTime}
-                            onChange={(e) => updateSpell(spell.id, 'castingTime', e.target.value)}
-                            placeholder="Casting Time"
-                            className="spell-stat"
-                          />
-                          <input
-                            type="text"
-                            value={spell.duration}
-                            onChange={(e) => updateSpell(spell.id, 'duration', e.target.value)}
-                            placeholder="Duration"
-                            className="spell-stat"
-                          />
-                          <input
-                            type="text"
-                            value={spell.range}
-                            onChange={(e) => updateSpell(spell.id, 'range', e.target.value)}
-                            placeholder="Range"
-                            className="spell-stat"
-                          />
-                          <input
-                            type="text"
-                            value={spell.save}
-                            onChange={(e) => updateSpell(spell.id, 'save', e.target.value)}
-                            placeholder="Save"
-                            className="spell-stat"
-                          />
+                        <div className="spell-actions">
+                          <button
+                            type="button"
+                            onClick={() => editSpell(spell)}
+                            className="edit-spell"
+                            title="Edit Spell"
+                          >
+                            ✏️
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => removeSpell(spell.id)}
+                            className="remove-spell"
+                            title="Remove Spell"
+                          >
+                            ×
+                          </button>
                         </div>
-                        <textarea
-                          value={spell.description}
-                          onChange={(e) => updateSpell(spell.id, 'description', e.target.value)}
-                          placeholder="Spell description..."
-                          className="spell-description"
-                        />
-                        <input
-                          type="text"
-                          value={spell.notes}
-                          onChange={(e) => updateSpell(spell.id, 'notes', e.target.value)}
-                          placeholder="Additional notes..."
-                          className="spell-notes"
-                        />
                       </div>
+                      {spell.description && (
+                        <div className="spell-description">{spell.description}</div>
+                      )}
+                      <div className="spell-stats">
+                        {spell.castingTime && <span>Casting: {spell.castingTime}</span>}
+                        {spell.duration && <span>Duration: {spell.duration}</span>}
+                        {spell.range && <span>Range: {spell.range}</span>}
+                        {spell.save && <span>Save: {spell.save}</span>}
+                      </div>
+                      {spell.notes && (
+                        <div className="spell-notes">Notes: {spell.notes}</div>
+                      )}
                     </div>
                   ))}
                   <button type="button" onClick={addSpell} className="add-spell">
@@ -289,68 +967,41 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, onMagicCh
                 <h4>Arts</h4>
                 {magic.arts.map(art => (
                   <div key={art.id} className="art-entry">
-                    <input
-                      type="text"
-                      value={art.name}
-                      onChange={(e) => updateArt(art.id, 'name', e.target.value)}
-                      placeholder="Art name"
-                      className="art-name"
-                    />
                     <div className="art-header">
-                      <input
-                        type="number"
-                        value={art.commitment}
-                        onChange={(e) => updateArt(art.id, 'commitment', e.target.value)}
-                        className="art-commitment"
-                        min="0"
-                        title="Commitment Cost"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => removeArt(art.id)}
-                        className="remove-art"
-                      >
-                        ×
-                      </button>
-                    </div>
-                    <div className="art-details">
-                      <div className="art-stats">
-                        <input
-                          type="text"
-                          value={art.activation}
-                          onChange={(e) => updateArt(art.id, 'activation', e.target.value)}
-                          placeholder="Activation Time"
-                          className="art-stat"
-                        />
-                        <input
-                          type="text"
-                          value={art.duration}
-                          onChange={(e) => updateArt(art.id, 'duration', e.target.value)}
-                          placeholder="Duration"
-                          className="art-stat"
-                        />
-                        <input
-                          type="text"
-                          value={art.range}
-                          onChange={(e) => updateArt(art.id, 'range', e.target.value)}
-                          placeholder="Range"
-                          className="art-stat"
-                        />
+                      <span className="art-name">{art.name || 'Untitled Art'}</span>
+                      <div className="art-info">
+                        <span className="art-commitment">{art.commitment} Effort</span>
                       </div>
-                      <textarea
-                        value={art.description}
-                        onChange={(e) => updateArt(art.id, 'description', e.target.value)}
-                        placeholder="Art description..."
-                        className="art-description"
-                      />
-                      <input
-                        type="text"
-                        value={art.notes}
-                        onChange={(e) => updateArt(art.id, 'notes', e.target.value)}
-                        placeholder="Additional notes..."
-                        className="art-notes"
-                      />
+                      <div className="art-actions">
+                        <button
+                          type="button"
+                          onClick={() => editArt(art)}
+                          className="edit-art"
+                          title="Edit Art"
+                        >
+                          ✏️
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeArt(art.id)}
+                          className="remove-art"
+                          title="Remove Art"
+                        >
+                          ×
+                        </button>
+                      </div>
                     </div>
+                    {art.description && (
+                      <div className="art-description">{art.description}</div>
+                    )}
+                    <div className="art-stats">
+                      {art.activation && <span>Activation: {art.activation}</span>}
+                      {art.duration && <span>Duration: {art.duration}</span>}
+                      {art.range && <span>Range: {art.range}</span>}
+                    </div>
+                    {art.notes && (
+                      <div className="art-notes">Notes: {art.notes}</div>
+                    )}
                   </div>
                 ))}
                 <button type="button" onClick={addArt} className="add-art">
@@ -361,6 +1012,28 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, onMagicCh
           )}
         </section>
       )}
+      
+      {/* Spell Modal */}
+      <SpellModal
+        isOpen={isSpellModalOpen}
+        onClose={() => {
+          setIsSpellModalOpen(false);
+          setEditingSpell(null);
+        }}
+        onAccept={handleSpellAccept}
+        editingSpell={editingSpell}
+      />
+      
+      {/* Art Modal */}
+      <ArtModal
+        isOpen={isArtModalOpen}
+        onClose={() => {
+          setIsArtModalOpen(false);
+          setEditingArt(null);
+        }}
+        onAccept={handleArtAccept}
+        editingArt={editingArt}
+      />
     </div>
   );
 };

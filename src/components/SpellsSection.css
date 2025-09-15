@@ -47,18 +47,286 @@
     cursor: pointer;
 }
 
-/* Tradition Input */
-.tradition-input {
+/* Tradition Selection */
+.tradition-mode-selection {
+    margin: 1rem 0;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+}
+
+.tradition-mode-selection h4 {
+    margin: 0 0 1rem 0;
+    color: #8b4513;
+}
+
+.tradition-mode-options {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+}
+
+.tradition-mode-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+}
+
+.tradition-mode-option input[type="radio"] {
+    cursor: pointer;
+}
+
+.dual-tradition-selection h4 {
+    margin: 0 0 1rem 0;
+    color: #8b4513;
+}
+
+.dual-tradition-dropdowns {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.tradition-dropdown-container {
+    flex: 1;
+    min-width: 250px;
+}
+
+.tradition-dropdown-container label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: bold;
+    color: #5c2e0d;
+}
+
+.dual-tradition-details {
+    margin-top: 1rem;
+}
+
+.tradition-details-container {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.tradition-details-container .tradition-details {
+    flex: 1;
+    min-width: 300px;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* Skill Selection */
+.skill-selection {
+    margin-top: 0.5rem;
+    padding: 0.5rem;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 3px;
+    border: 1px solid #ccc;
+}
+
+.skill-selection label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.skill-dropdown {
+    padding: 0.25rem;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    background: white;
+    color: #333;
+}
+
+.skill-display {
+    margin-top: 0.5rem;
+    padding: 0.25rem;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+    color: #5c2e0d;
+    font-style: italic;
+}
+
+/* Effort Controls */
+.effort-controls {
+    margin-top: 1rem;
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.reclaim-btn {
+    padding: 0.5rem 1rem;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    background: linear-gradient(to bottom, #f4e4bc, #e6d3a7);
+    color: #5c2e0d;
+    cursor: pointer;
+    font-size: 0.9em;
+    transition: all 0.2s ease;
+}
+
+.reclaim-btn:hover:not(:disabled) {
+    background: linear-gradient(to bottom, #e6d3a7, #d4c299);
+    border-color: #5c2e0d;
+}
+
+.reclaim-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: #ccc;
+    border-color: #999;
+    color: #666;
+}
+
+.reclaim-all {
+    background: linear-gradient(to bottom, #ffcccc, #ffaaaa);
+    border-color: #cc6666;
+    color: #662222;
+}
+
+.reclaim-all:hover:not(:disabled) {
+    background: linear-gradient(to bottom, #ffaaaa, #ff8888);
+}
+
+.reclaim-scene {
+    background: linear-gradient(to bottom, #ccffcc, #aaffaa);
+    border-color: #66cc66;
+    color: #226622;
+}
+
+.reclaim-scene:hover:not(:disabled) {
+    background: linear-gradient(to bottom, #aaffaa, #88ff88);
+}
+
+.tradition-selection {
     margin-bottom: 2rem;
 }
 
-.tradition-input input {
+.tradition-dropdown {
     width: 100%;
     padding: 0.5rem;
     margin-top: 0.25rem;
     border: 1px solid #8b4513;
     border-radius: 3px;
     background-color: rgba(255, 255, 255, 0.7);
+    font-size: 0.9rem;
+}
+
+.tradition-details {
+    margin-top: 1rem;
+    padding: 1rem;
+    background-color: rgba(255, 248, 220, 0.3);
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+}
+
+.tradition-info h5 {
+    margin: 0 0 0.5rem 0;
+    color: #8b4513;
+    font-size: 1.1rem;
+}
+
+.tradition-description {
+    margin: 0 0 1rem 0;
+    font-style: italic;
+    color: #654321;
+}
+
+.tradition-specs {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.spell-access, .special-rules {
+    font-size: 0.9rem;
+}
+
+.spell-access strong, .special-rules strong {
+    color: #8b4513;
+}
+
+/* Effort Tracking */
+.effort-tracking {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #8b4513;
+}
+
+.effort-tracking h6 {
+    margin: 0 0 0.5rem 0;
+    color: #8b4513;
+    font-size: 1rem;
+}
+
+.effort-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+}
+
+.effort-total {
+    font-weight: bold;
+    color: #8b4513;
+}
+
+.effort-formula {
+    font-style: italic;
+    color: #654321;
+    font-size: 0.8rem;
+}
+
+.effort-commitments h6 {
+    margin: 1rem 0 0.5rem 0;
+    font-size: 0.9rem;
+}
+
+.commitment-types {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.commitment-type {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.commitment-type label {
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: #8b4513;
+}
+
+.effort-input {
+    width: 60px;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.7);
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+.available-effort {
+    text-align: center;
+    font-weight: bold;
+    color: #8b4513;
+    padding: 0.5rem;
+    background-color: rgba(255, 248, 220, 0.5);
+    border-radius: 3px;
+    border: 1px solid #8b4513;
 }
 
 /* Spell Levels Grid */
@@ -179,13 +447,83 @@
     background-color: rgba(255, 255, 255, 0.7);
 }
 
-.remove-spell, .remove-art {
+/* Updated Spell and Art Entry Styles for Modal Interface */
+.spell-entry, .art-entry {
+    background: rgba(255, 255, 255, 0.3);
+    border: 1px solid #8b4513;
+    border-radius: 3px;
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.spell-header, .art-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.spell-name, .art-name {
+    font-weight: bold;
+    font-size: 1.1rem;
+    color: #8b4513;
+}
+
+.spell-info, .art-info {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.spell-level, .art-commitment {
+    background: rgba(139, 69, 19, 0.1);
+    color: #8b4513;
+    padding: 0.25rem 0.5rem;
+    border-radius: 3px;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+.spell-prepared {
+    background: rgba(34, 139, 34, 0.1);
+    color: #228b22;
+    padding: 0.25rem 0.5rem;
+    border-radius: 3px;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+.spell-actions, .art-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.edit-spell, .edit-art {
     background: #8b4513;
     color: #f4e4bc;
     border: none;
-    border-radius: 50%;
-    width: 24px;
-    height: 24px;
+    border-radius: 3px;
+    width: 28px;
+    height: 28px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.edit-spell:hover, .edit-art:hover {
+    background: #a0522d;
+}
+
+.remove-spell, .remove-art {
+    background: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 3px;
+    width: 28px;
+    height: 28px;
     font-size: 1.2rem;
     line-height: 1;
     cursor: pointer;
@@ -195,43 +533,41 @@
     padding: 0;
 }
 
-.spell-details, .art-details {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-}
-
-.spell-stats, .art-stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 0.5rem;
-    margin-bottom: 0.5rem;
-}
-
-.spell-stat, .art-stat {
-    padding: 0.5rem;
-    border: 1px solid #8b4513;
-    border-radius: 3px;
-    background-color: rgba(255, 255, 255, 0.7);
+.remove-spell:hover, .remove-art:hover {
+    background: #c82333;
 }
 
 .spell-description, .art-description {
-    width: 100%;
-    min-height: 80px;
-    padding: 0.5rem;
-    border: 1px solid #8b4513;
+    color: #444;
+    margin: 0.5rem 0;
+    font-style: italic;
+    line-height: 1.4;
+}
+
+.spell-stats, .art-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 0.5rem 0;
+}
+
+.spell-stats span, .art-stats span {
+    background: rgba(139, 69, 19, 0.1);
+    color: #8b4513;
+    padding: 0.25rem 0.5rem;
     border-radius: 3px;
-    background-color: rgba(255, 255, 255, 0.7);
-    font-family: inherit;
-    resize: vertical;
+    font-size: 0.9rem;
+    border: 1px solid rgba(139, 69, 19, 0.2);
 }
 
 .spell-notes, .art-notes {
-    width: 100%;
+    color: #666;
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
     padding: 0.5rem;
-    border: 1px solid #8b4513;
+    background: rgba(139, 69, 19, 0.05);
     border-radius: 3px;
-    background-color: rgba(255, 255, 255, 0.7);
+    border-left: 3px solid #8b4513;
 }
 
 .add-spell, .add-art {
@@ -239,14 +575,15 @@
     color: #f4e4bc;
     border: none;
     border-radius: 3px;
-    padding: 0.5rem 1rem;
+    padding: 0.75rem 1.5rem;
     font-family: inherit;
     font-size: 1rem;
+    font-weight: bold;
     cursor: pointer;
-    margin-top: 0.5rem;
+    margin-top: 1rem;
+    transition: background-color 0.2s;
 }
 
-.add-spell:hover, .add-art:hover,
-.remove-spell:hover, .remove-art:hover {
-    background: #5c2e0d;
+.add-spell:hover, .add-art:hover {
+    background: #a0522d;
 }

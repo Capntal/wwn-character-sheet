@@ -144,6 +144,19 @@ const CharacterSheet = () => {
     magic: {
       magicType: 'none',
       tradition: '',
+      traditionMode: 'single', // 'single' or 'dual'
+      dualTraditions: {
+        first: '',
+        second: ''
+      },
+      traditionSkills: {
+        // Maps tradition IDs to selected skills for traditions with selectable skills
+        // Example: 'vowed': 'Stab' for a Vowed tradition using Stab skill
+      },
+      dualEffortPools: {
+        // Stores separate effort pools for dual traditions
+        // Example: { 'high-mage': { max: 5, committed: { scene: 1, day: 0, indefinite: 2 } } }
+      },
       spellLevels: {
         1: { known: false, prepared: 0, max: 0 },
         2: { known: false, prepared: 0, max: 0 },
@@ -152,7 +165,14 @@ const CharacterSheet = () => {
         5: { known: false, prepared: 0, max: 0 }
       },
       spells: [],
-      arts: []
+      arts: [],
+      effort: {
+        committed: {
+          scene: 0,
+          day: 0,
+          indefinite: 0
+        }
+      }
     },
   });
 
@@ -334,6 +354,17 @@ const CharacterSheet = () => {
       magic: {
         magicType: 'none',
         tradition: '',
+        traditionMode: 'single', // 'single' or 'dual'
+        dualTraditions: {
+          first: '',
+          second: ''
+        },
+        traditionSkills: {
+          // Maps tradition IDs to selected skills for traditions with selectable skills
+        },
+        dualEffortPools: {
+          // Stores separate effort pools for dual traditions
+        },
         spellLevels: {
           1: { known: false, prepared: 0, max: 0 },
           2: { known: false, prepared: 0, max: 0 },
@@ -342,7 +373,14 @@ const CharacterSheet = () => {
           5: { known: false, prepared: 0, max: 0 }
         },
         spells: [],
-        arts: []
+        arts: [],
+        effort: {
+          committed: {
+            scene: 0,
+            day: 0,
+            indefinite: 0
+          }
+        }
       }
     });
 
@@ -936,6 +974,7 @@ const CharacterSheet = () => {
           selectedAdventurerType={selectedAdventurerType}
           level={characterLevel}
           wisdom={character.wisdom}
+          character={character}
           onMagicChange={(magic) => setCharacter(prev => ({ ...prev, magic }))}
         />
       )

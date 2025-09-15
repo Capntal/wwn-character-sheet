@@ -1,0 +1,99 @@
+/* Art Modal Styles - inherits from ItemModal pattern */
+.art-modal {
+  background: white;
+  border-radius: 8px;
+  padding: 2rem;
+  width: 90%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.art-modal h3 {
+  margin: 0 0 1.5rem 0;
+  color: #8b4513;
+  font-size: 1.5rem;
+}
+
+.art-modal .form-group {
+  margin-bottom: 1rem;
+}
+
+.art-modal label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: bold;
+  color: #333;
+}
+
+.art-modal .required {
+  color: #d32f2f;
+  margin-left: 0.25rem;
+}
+
+.art-modal input,
+.art-modal select,
+.art-modal textarea {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #8b4513;
+  border-radius: 4px;
+  font-size: 1rem;
+  background-color: rgba(255, 255, 255, 0.9);
+  box-sizing: border-box;
+}
+
+.art-modal input:focus,
+.art-modal select:focus,
+.art-modal textarea:focus {
+  outline: none;
+  border-color: #a0522d;
+  box-shadow: 0 0 0 2px rgba(139, 69, 19, 0.2);
+}
+
+.art-modal textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.art-modal select {
+  font-weight: bold;
+  background-color: rgba(139, 69, 19, 0.1);
+}
+
+.modal-buttons {
+  display: flex;
+  gap: 1rem;
+  margin-top: 2rem;
+  justify-content: flex-end;
+}
+
+.save-button {
+  background-color: #8b4513;
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.2s;
+}
+
+.save-button:hover {
+  background-color: #a0522d;
+}
+
+.cancel-button {
+  background-color: #6c757d;
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.cancel-button:hover {
+  background-color: #5a6268;
+}
