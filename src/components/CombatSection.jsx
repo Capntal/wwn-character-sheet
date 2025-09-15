@@ -371,7 +371,6 @@ const CombatSection = ({
                   onChange={(e) => handleWeaponChange(index, 'combatSkill', e.target.value)}
                   className="weapon-skill"
                 >
-                  <option value="Magic">Magic</option>
                   {COMBAT_SKILLS.map(skill => (
                     <option key={skill.name} value={skill.name}>{skill.name}</option>
                   ))}

@@ -387,7 +387,9 @@ const InventorySection = ({ inventory, onInventoryChange }) => {
                         </span>
                       )}
                       {item.armorClass && (
-                        <span className="item-detail">AC: +{item.armorClass}</span>
+                        <span className="item-detail">
+                          AC: {item.armorClass.toString().startsWith('+') ? item.armorClass : `+${item.armorClass}`}
+                        </span>
                       )}
                       {item.value && (
                         <span className="item-detail">Value: {item.value} SP</span>

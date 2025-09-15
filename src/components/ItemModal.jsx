@@ -45,7 +45,7 @@ const ITEM_TYPES = {
       combatSkill: { 
         label: 'Combat Skill', 
         type: 'select', 
-        options: ['Magic', ...COMBAT_SKILLS.map(skill => skill.name)], 
+        options: COMBAT_SKILLS.map(skill => skill.name), 
         default: 'Punch' 
       },
       range: { label: 'Range', type: 'text', placeholder: 'e.g., Melee, 100\'' },
