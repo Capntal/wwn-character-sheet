@@ -4,7 +4,7 @@ import './ArtModal.css';
 const ArtModal = ({ isOpen, onClose, onAccept, editingArt = null }) => {
   const [artData, setArtData] = useState({
     name: editingArt?.name || '',
-    commitment: editingArt?.commitment || 1,
+    commitment: editingArt?.commitment || 'scene',
     description: editingArt?.description || '',
     activation: editingArt?.activation || '',
     duration: editingArt?.duration || '',
@@ -15,7 +15,7 @@ const ArtModal = ({ isOpen, onClose, onAccept, editingArt = null }) => {
   const resetForm = () => {
     setArtData({
       name: '',
-      commitment: 1,
+      commitment: 'scene',
       description: '',
       activation: '',
       duration: '',
@@ -75,13 +75,11 @@ const ArtModal = ({ isOpen, onClose, onAccept, editingArt = null }) => {
             <select
               id="commitment"
               value={artData.commitment}
-              onChange={(e) => handleFieldChange('commitment', parseInt(e.target.value))}
+              onChange={(e) => handleFieldChange('commitment', e.target.value)}
             >
-              {[1, 2, 3, 4, 5].map(commitment => (
-                <option key={commitment} value={commitment}>
-                  {commitment} Effort
-                </option>
-              ))}
+              <option value="instant">Commit Effort</option>
+              <option value="scene">Commit Effort for the scene</option>
+              <option value="day">Commit Effort for the day</option>
             </select>
           </div>
 

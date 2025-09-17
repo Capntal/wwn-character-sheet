@@ -970,7 +970,11 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
                     <div className="art-header">
                       <span className="art-name">{art.name || 'Untitled Art'}</span>
                       <div className="art-info">
-                        <span className="art-commitment">{art.commitment} Effort</span>
+                        <span className="art-commitment">
+                          {art.commitment === 'instant' && 'Effort'}
+                          {art.commitment === 'scene' && 'Effort (Scene)'}
+                          {art.commitment === 'day' && 'Effort (Day)'}
+                        </span>
                       </div>
                       <div className="art-actions">
                         <button

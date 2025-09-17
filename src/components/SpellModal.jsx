@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import './SpellModal.css';
 
+
+
 const SpellModal = ({ isOpen, onClose, onAccept, editingSpell = null }) => {
   const [spellData, setSpellData] = useState({
     name: editingSpell?.name || '',
