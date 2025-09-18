@@ -118,3 +118,146 @@
 .cancel-button:hover {
   background-color: #5a6268;
 }
+
+/* Library Feature Styles */
+.mode-toggle {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.mode-toggle button {
+  padding: 0.5rem 1rem;
+  border: 2px solid #8b4513;
+  background: white;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: #8b4513;
+}
+
+.mode-toggle button.active {
+  background: #8b4513;
+  color: white;
+}
+
+.mode-toggle button:hover:not(.active) {
+  background: rgba(139, 69, 19, 0.1);
+}
+
+.library-section {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  border: 2px solid #8b4513;
+  border-radius: 6px;
+  background: rgba(139, 69, 19, 0.05);
+}
+
+.library-search {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #8b4513;
+  border-radius: 4px;
+  margin-bottom: 1rem;
+  box-sizing: border-box;
+}
+
+.library-spells {
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid #8b4513;
+  border-radius: 4px;
+  background: white;
+}
+
+.library-spell {
+  padding: 0.75rem;
+  border-bottom: 1px solid #eee;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.library-spell:hover {
+  background: rgba(139, 69, 19, 0.1);
+}
+
+.library-spell.selected {
+  background: rgba(139, 69, 19, 0.2);
+  border-left: 4px solid #8b4513;
+}
+
+.library-spell:last-child {
+  border-bottom: none;
+}
+
+.library-spell-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.library-spell-name {
+  font-weight: bold;
+  color: #333;
+}
+
+.library-spell-info {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.library-spell-level {
+  font-size: 0.9rem;
+  color: #666;
+  background: rgba(139, 69, 19, 0.1);
+  padding: 0.2rem 0.4rem;
+  border-radius: 3px;
+}
+
+.library-spell-tradition {
+  font-size: 0.9rem;
+  color: #8b4513;
+  background: rgba(139, 69, 19, 0.15);
+  padding: 0.2rem 0.4rem;
+  border-radius: 3px;
+  font-weight: bold;
+}
+
+.library-spell-snippet {
+  color: #555;
+  line-height: 1.4;
+  margin-bottom: 0.25rem;
+  font-style: italic;
+}
+
+.library-spell-damage {
+  font-size: 0.85rem;
+  color: #d32f2f;
+  background: rgba(211, 47, 47, 0.1);
+  padding: 0.2rem 0.4rem;
+  border-radius: 3px;
+  display: inline-block;
+  margin-bottom: 0.25rem;
+  font-weight: bold;
+}
+
+.library-spell-ref {
+  font-size: 0.8rem;
+  color: #8b4513;
+  font-style: italic;
+  font-weight: bold;
+}
+
+.no-spells-message {
+  background: rgba(139, 69, 19, 0.1);
+  border: 1px solid #8b4513;
+  border-radius: 4px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  color: #8b4513;
+}
+
+.no-spells-message p {
+  margin: 0.5rem 0;
+}

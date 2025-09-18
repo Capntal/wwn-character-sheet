@@ -23,7 +23,25 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
   const [editingSpell, setEditingSpell] = useState(null);
   const [editingArt, setEditingArt] = useState(null);
   
-  // Helper function to get the skill name used for effort calculation
+  // Helper function to get tradition IDs for spell library filtering
+  const getSelectedTraditionIds = () => {
+    const traditions = [];
+    
+    if (magic.magicType === 'full' && magic.traditionMode === 'dual') {
+      // Dual traditions
+      if (magic.dualTraditions?.first) {
+        traditions.push(magic.dualTraditions.first);
+      }
+      if (magic.dualTraditions?.second) {
+        traditions.push(magic.dualTraditions.second);
+      }
+    } else if (magic.tradition) {
+      // Single tradition
+      traditions.push(magic.tradition);
+    }
+    
+    return traditions;
+  };
   const getEffortSkillName = (tradition) => {
     if (tradition.effortSkill === 'selectable') {
       return magic.traditionSkills?.[tradition.id] || 'Magic (select skill)';
@@ -1026,6 +1044,7 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
         }}
         onAccept={handleSpellAccept}
         editingSpell={editingSpell}
+        selectedTraditions={getSelectedTraditionIds()}
       />
       
       {/* Art Modal */}
