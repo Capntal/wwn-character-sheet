@@ -1056,6 +1056,7 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
         }}
         onAccept={handleArtAccept}
         editingArt={editingArt}
+        selectedTraditions={getSelectedTraditionIds()}
       />
     </div>
   );

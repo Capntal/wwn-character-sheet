@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
 import './ArtModal.css';
+import { ART_LIBRARY } from '../data/artLibrary';
 
-const ArtModal = ({ isOpen, onClose, onAccept, editingArt = null }) => {
+const ArtModal = ({ isOpen, onClose, onAccept, editingArt = null, selectedTraditions = [] }) => {
+  const [artMode, setArtMode] = useState('custom'); // 'custom' or 'library'
+  const [selectedLibraryArt, setSelectedLibraryArt] = useState(null);
+  const [librarySearch, setLibrarySearch] = useState('');
   const [artData, setArtData] = useState({
     name: editingArt?.name || '',
     commitment: editingArt?.commitment || 'scene',
@@ -21,6 +25,86 @@ const ArtModal = ({ isOpen, onClose, onAccept, editingArt = null }) => {
       duration: '',
       range: '',
       notes: ''
+    });
+    setArtMode('custom');
+    setSelectedLibraryArt(null);
+    setLibrarySearch('');
+  };
+
+  const handleModeChange = (mode) => {
+    setArtMode(mode);
+    setSelectedLibraryArt(null);
+    setLibrarySearch('');
+    if (mode === 'custom') {
+      resetForm();
+    }
+  };
+
+  // Get available arts based on selected traditions
+  const getAvailableArts = () => {
+    const availableArts = [];
+    
+    selectedTraditions.forEach(traditionId => {
+      let traditionKey = traditionId;
+      
+      // Map tradition IDs to ART_LIBRARY keys
+      switch (traditionId) {
+        case 'high-mage':
+          traditionKey = 'highMagic';
+          break;
+        case 'elementalist':
+          traditionKey = 'elementalMagic';
+          break;
+        case 'necromancer':
+          traditionKey = 'necromancers';
+          break;
+        case 'healer':
+          traditionKey = 'healers';
+          break;
+        case 'vowed':
+          traditionKey = 'vowed';
+          break;
+        default:
+          traditionKey = traditionId;
+      }
+      
+      if (ART_LIBRARY[traditionKey]) {
+        ART_LIBRARY[traditionKey].forEach(art => {
+          availableArts.push({
+            ...art,
+            tradition: traditionId
+          });
+        });
+      }
+    });
+    
+    return availableArts;
+  };
+
+  const getFilteredLibraryArts = () => {
+    const availableArts = getAvailableArts();
+    
+    if (!librarySearch.trim()) {
+      return availableArts;
+    }
+    
+    const searchTerm = librarySearch.toLowerCase();
+    return availableArts.filter(art => 
+      art.name.toLowerCase().includes(searchTerm) ||
+      art.description.toLowerCase().includes(searchTerm)
+    );
+  };
+
+  const handleLibraryArtSelect = (art) => {
+    setSelectedLibraryArt(art);
+    setArtData({
+      name: art.name,
+      commitment: art.commitment,
+      description: art.description,
+      activation: art.activation,
+      duration: art.duration || '',
+      range: art.range || '',
+      notes: art.pageRef ? `Reference: ${art.pageRef}` : ''
     });
   };
 
@@ -52,6 +136,67 @@ const ArtModal = ({ isOpen, onClose, onAccept, editingArt = null }) => {
     <div className="modal-overlay">
       <div className="art-modal">
         <h3>{editingArt ? 'Edit Art' : 'Add Art'}</h3>
+        
+        {/* Art Mode Selection */}
+        {!editingArt && (
+          <div className="mode-selector">
+            <button 
+              type="button" 
+              className={`mode-button ${artMode === 'custom' ? 'active' : ''}`}
+              onClick={() => handleModeChange('custom')}
+            >
+              Custom Art
+            </button>
+            <button 
+              type="button" 
+              className={`mode-button ${artMode === 'library' ? 'active' : ''}`}
+              onClick={() => handleModeChange('library')}
+            >
+              Art Library
+            </button>
+          </div>
+        )}
+
+        {/* Library Search and Selection */}
+        {artMode === 'library' && !editingArt && (
+          <div className="library-section">
+            <div className="form-group">
+              <label htmlFor="librarySearch">Search Arts</label>
+              <input
+                type="text"
+                id="librarySearch"
+                value={librarySearch}
+                onChange={(e) => setLibrarySearch(e.target.value)}
+                placeholder="Search by name or description..."
+              />
+            </div>
+            
+            <div className="library-arts">
+              <h4>Available Arts ({getFilteredLibraryArts().length})</h4>
+              <div className="arts-list">
+                {getFilteredLibraryArts().map((art, index) => (
+                  <div 
+                    key={`${art.tradition}-${art.name}-${index}`}
+                    className={`art-item ${selectedLibraryArt?.name === art.name ? 'selected' : ''}`}
+                    onClick={() => handleLibraryArtSelect(art)}
+                  >
+                    <div className="art-header">
+                      <strong>{art.name}</strong>
+                      <span className="art-tradition">{art.tradition}</span>
+                    </div>
+                    <div className="art-details">
+                      <span className="commitment">Effort: {art.commitment}</span>
+                      <span className="activation">{art.activation}</span>
+                    </div>
+                    <div className="art-description">{art.description}</div>
+                    {art.pageRef && <div className="page-ref">{art.pageRef}</div>}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+        
         <form onSubmit={handleSubmit}>
           {/* Art Name */}
           <div className="form-group">
