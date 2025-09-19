@@ -1,4 +1,40 @@
-/* Spell Modal Styles - inherits from ItemModal pattern */
+/* Library browse button */
+.library-section {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background-color: #f8f9fa;
+  border-radius: 6px;
+  border: 1px solid #e9ecef;
+}
+
+.library-browse-btn {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: linear-gradient(135deg, #6f42c1, #5a2d91);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.library-browse-btn:hover {
+  background: linear-gradient(135deg, #5a2d91, #4c1f78);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(111, 66, 193, 0.3);
+}
+
+.library-browse-btn:active {
+  transform: translateY(0);
+}
+
+/* Spell Modal specific styles */
 .spell-modal {
   background: white;
   border-radius: 8px;

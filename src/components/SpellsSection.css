@@ -439,7 +439,7 @@
 }
 
 .spell-prepared, .art-commitment {
-    width: 60px;
+    width: 90px;
     padding: 0.5rem;
     text-align: center;
     border: 1px solid #8b4513;
@@ -479,6 +479,7 @@
     background: rgba(139, 69, 19, 0.1);
     color: #8b4513;
     padding: 0.25rem 0.5rem;
+    text-align: center;
     border-radius: 3px;
     font-size: 0.9rem;
     font-weight: bold;
