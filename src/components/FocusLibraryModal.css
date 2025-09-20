@@ -1,0 +1,162 @@
+/* FocusLibraryModal.css */
+.focus-library-modal {
+  background: white;
+  border-radius: 8px;
+  padding: 2rem;
+  width: 90%;
+  max-width: 800px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.focus-library-modal h3 {
+  margin: 0 0 1.5rem 0;
+  color: #8b4513;
+  font-size: 1.5rem;
+}
+
+.focus-library-modal .form-group {
+  margin-bottom: 1rem;
+}
+
+.focus-library-modal label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: bold;
+  color: #333;
+}
+
+.library-search {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #8b4513;
+  border-radius: 4px;
+  margin-bottom: 1rem;
+  box-sizing: border-box;
+}
+
+.library-foci {
+  max-height: 400px;
+  overflow-y: auto;
+  border: 1px solid #8b4513;
+  border-radius: 4px;
+  background: white;
+  margin-bottom: 1rem;
+}
+
+.library-focus {
+  padding: 1rem;
+  border-bottom: 1px solid #eee;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.library-focus:hover {
+  background: rgba(139, 69, 19, 0.1);
+}
+
+.library-focus.selected {
+  background: rgba(139, 69, 19, 0.2);
+  border-left: 4px solid #8b4513;
+}
+
+.library-focus:last-child {
+  border-bottom: none;
+}
+
+.library-focus-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.library-focus-name {
+  font-weight: bold;
+  font-size: 1.1rem;
+  color: #333;
+}
+
+.library-focus-ref {
+  font-size: 0.9rem;
+  color: #8b4513;
+  background: rgba(139, 69, 19, 0.1);
+  padding: 0.2rem 0.5rem;
+  border-radius: 3px;
+  font-weight: bold;
+}
+
+.library-focus-description {
+  color: #555;
+  line-height: 1.4;
+  margin-bottom: 0.75rem;
+  font-style: italic;
+}
+
+.library-focus-levels {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.focus-level {
+  background: rgba(139, 69, 19, 0.05);
+  padding: 0.5rem;
+  border-radius: 3px;
+  border-left: 3px solid #8b4513;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.focus-level strong {
+  color: #8b4513;
+}
+
+.no-results {
+  text-align: center;
+  padding: 2rem;
+  color: #666;
+  font-style: italic;
+}
+
+.modal-buttons {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
+  justify-content: flex-end;
+}
+
+.save-button {
+  background-color: #8b4513;
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.2s;
+}
+
+.save-button:hover:not(:disabled) {
+  background-color: #a0522d;
+}
+
+.save-button:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+.cancel-button {
+  background-color: #6c757d;
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.cancel-button:hover {
+  background-color: #5a6268;
+}

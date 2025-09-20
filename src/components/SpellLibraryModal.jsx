@@ -170,7 +170,11 @@ const SpellLibraryModal = ({ isOpen, onClose, onSelect, selectedTraditions = [] 
               <p>No spells found matching your criteria.</p>
             </div>
           ) : (
-            <div className="spell-grid">
+            <div 
+              className="spell-grid"
+              tabIndex="0"
+              onMouseEnter={(e) => e.target.focus()}
+            >
               {filteredSpells.map((spell, index) => (
                 <div
                   key={`${spell.tradition}-${spell.name}-${index}`}

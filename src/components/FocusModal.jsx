@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import './FocusModal.css';
+import FocusLibraryModal from './FocusLibraryModal';
 
 // Common WWN Foci
 const FOCUS_OPTIONS = [
@@ -41,6 +42,7 @@ const FOCUS_OPTIONS = [
 ];
 
 const FocusModal = ({ isOpen, onClose, onAccept }) => {
+  const [isLibraryModalOpen, setIsLibraryModalOpen] = useState(false);
   const [focusData, setFocusData] = useState({
     name: '',
     level: 1,
@@ -69,6 +71,19 @@ const FocusModal = ({ isOpen, onClose, onAccept }) => {
     }
   };
 
+  const handleLibrarySelect = (focusData) => {
+    // Transform library focus data to match our internal state structure
+    const transformedData = {
+      name: focusData.name,
+      level: 1,
+      description: focusData.description + '\n\nLevel 1: ' + focusData.level1 + (focusData.level2 ? '\n\nLevel 2: ' + focusData.level2 : '') + '\n\n' + focusData.pageRef,
+      bonuses: []
+    };
+    
+    setFocusData(transformedData);
+    setIsLibraryModalOpen(false);
+  };
+
   const resetForm = () => {
     setFocusData({ 
       name: '', 
@@ -95,6 +110,15 @@ const FocusModal = ({ isOpen, onClose, onAccept }) => {
       <div className="focus-modal">
         <h3>Add Focus</h3>
         <form onSubmit={handleSubmit}>
+          <div className="library-section">
+            <button
+              type="button"
+              className="library-browse-btn"
+              onClick={() => setIsLibraryModalOpen(true)}
+            >
+              Browse Focus Library
+            </button>
+          </div>
           <div className="form-group">
             <label htmlFor="focusName">Focus Name</label>
             <div className="focus-selection">
@@ -277,6 +301,14 @@ const FocusModal = ({ isOpen, onClose, onAccept }) => {
           </div>
         </form>
       </div>
+
+      {isLibraryModalOpen && (
+        <FocusLibraryModal
+          isOpen={isLibraryModalOpen}
+          onClose={() => setIsLibraryModalOpen(false)}
+          onSelect={handleLibrarySelect}
+        />
+      )}
     </div>
   );
 };
