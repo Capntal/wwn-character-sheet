@@ -236,6 +236,7 @@ export const MAGICAL_TRADITIONS = {
     name: 'High Mage',
     availableAs: ['full', 'partial'], // Can be taken as either full or partial
     effortSkill: 'Magic', // Uses Magic skill for effort calculation
+    bonusSkill: 'Magic', // Gets a bonus point in Magic skill
     description: 'Classical wizard tradition with broad spell access',
     spellAccess: 'All arcane spells',
     specialRules: 'Can prepare spells from spell books, bonus to spell research'
@@ -245,6 +246,7 @@ export const MAGICAL_TRADITIONS = {
     name: 'Elementalist',
     availableAs: ['full', 'partial'], // Can be taken as either full or partial
     effortSkill: 'Magic', // Uses Magic skill for effort calculation
+    bonusSkill: 'Magic', // Gets a bonus point in Magic skill
     description: 'Masters of elemental forces',
     spellAccess: 'Elemental spells (fire, water, earth, air)',
     specialRules: 'Enhanced elemental damage, elemental resistance'
@@ -254,6 +256,7 @@ export const MAGICAL_TRADITIONS = {
     name: 'Necromancer',
     availableAs: ['full', 'partial'], // Can be taken as either full or partial
     effortSkill: 'Magic', // Uses Magic skill for effort calculation
+    bonusSkill: 'Magic', // Gets a bonus point in Magic skill
     description: 'Death magic practitioners',
     spellAccess: 'Death, undead, and life-draining spells',
     specialRules: 'Can animate undead, speak with dead, resist negative energy'
@@ -263,6 +266,7 @@ export const MAGICAL_TRADITIONS = {
     name: 'Healer',
     availableAs: ['partial'], // Only available as partial
     effortSkill: 'Heal', // Uses Heal skill for effort calculation
+    bonusSkill: 'Heal', // Gets a bonus point in Heal skill
     description: 'Divine healing and protection magic',
     spellAccess: 'Healing, protection, and blessing spells',
     specialRules: 'Enhanced healing effects, disease immunity, turn undead'
@@ -272,6 +276,7 @@ export const MAGICAL_TRADITIONS = {
     name: 'Vowed',
     availableAs: ['partial'], // Only available as partial
     effortSkill: 'selectable', // Can choose which skill to use
+    bonusSkill: 'selectable', // Can choose any non-combat skill for bonus
     description: 'Oath-bound warriors with divine power',
     spellAccess: 'Combat blessings, divine favor, oath magic',
     specialRules: 'Oath abilities, divine intervention, sacred weapons'
@@ -859,4 +864,145 @@ export const validateTraditionSelection = (magicType, currentSelections, newTrad
   }
   
   return { isValid: true, message: '' };
+};
+
+/**
+ * Apply tradition bonus skills to character's skill array
+ * @param {Array} currentSkills - Current character skills array
+ * @param {Array} selectedTraditionIds - Array of selected tradition IDs
+ * @param {Object} traditionBonusSkills - Object mapping tradition IDs to selected bonus skills (for Vowed)
+ * @returns {Array} Updated skills array with tradition bonuses applied
+ */
+export const applyTraditionBonusSkills = (currentSkills, selectedTraditionIds, traditionBonusSkills = {}) => {
+  if (!selectedTraditionIds || selectedTraditionIds.length === 0) {
+    return currentSkills;
+  }
+
+  // Create a copy of the skills array
+  let updatedSkills = [...currentSkills];
+
+  selectedTraditionIds.forEach(traditionId => {
+    const tradition = Object.values(MAGICAL_TRADITIONS).find(t => t.id === traditionId);
+    
+    if (!tradition || !tradition.bonusSkill) {
+      return;
+    }
+
+    let skillToBonus = tradition.bonusSkill;
+    
+    // Handle selectable bonus skill for Vowed
+    if (tradition.bonusSkill === 'selectable') {
+      skillToBonus = traditionBonusSkills[traditionId];
+      if (!skillToBonus) {
+        return; // Skip if no skill selected
+      }
+    }
+
+    // Find the skill in the array
+    const skillIndex = updatedSkills.findIndex(skill => skill.name === skillToBonus);
+    
+    if (skillIndex >= 0) {
+      // Skill exists, add 1 to its level
+      updatedSkills[skillIndex] = {
+        ...updatedSkills[skillIndex],
+        level: Math.max(0, updatedSkills[skillIndex].level + 1),
+        traditionBonus: (updatedSkills[skillIndex].traditionBonus || 0) + 1
+      };
+    } else {
+      // Skill doesn't exist, create it with level 1
+      updatedSkills.push({
+        name: skillToBonus,
+        level: 1,
+        attribute: getSkillDefaultAttribute(skillToBonus),
+        traditionBonus: 1
+      });
+    }
+  });
+
+  return updatedSkills;
+};
+
+/**
+ * Remove tradition bonus skills from character's skill array
+ * @param {Array} currentSkills - Current character skills array
+ * @param {Array} removedTraditionIds - Array of tradition IDs being removed
+ * @param {Object} traditionBonusSkills - Object mapping tradition IDs to selected bonus skills (for Vowed)
+ * @returns {Array} Updated skills array with tradition bonuses removed
+ */
+export const removeTraditionBonusSkills = (currentSkills, removedTraditionIds, traditionBonusSkills = {}) => {
+  if (!removedTraditionIds || removedTraditionIds.length === 0) {
+    return currentSkills;
+  }
+
+  // Create a copy of the skills array
+  let updatedSkills = [...currentSkills];
+
+  removedTraditionIds.forEach(traditionId => {
+    const tradition = Object.values(MAGICAL_TRADITIONS).find(t => t.id === traditionId);
+    if (!tradition || !tradition.bonusSkill) return;
+
+    let skillToRemove = tradition.bonusSkill;
+    
+    // Handle selectable bonus skill for Vowed
+    if (tradition.bonusSkill === 'selectable') {
+      skillToRemove = traditionBonusSkills[traditionId];
+      if (!skillToRemove) return; // Skip if no skill was selected
+    }
+
+    // Find the skill in the array
+    const skillIndex = updatedSkills.findIndex(skill => skill.name === skillToRemove);
+    
+    if (skillIndex >= 0) {
+      const skill = updatedSkills[skillIndex];
+      const traditionBonus = skill.traditionBonus || 0;
+      
+      if (traditionBonus > 0) {
+        const newLevel = skill.level - 1;
+        const newTraditionBonus = traditionBonus - 1;
+        
+        if (newLevel <= -1 && newTraditionBonus === 0 && skill.level === 1) {
+          // Remove the skill entirely if it was only from tradition bonus
+          updatedSkills.splice(skillIndex, 1);
+        } else {
+          // Update the skill level and tradition bonus
+          updatedSkills[skillIndex] = {
+            ...skill,
+            level: Math.max(-1, newLevel),
+            traditionBonus: newTraditionBonus
+          };
+          
+          // Remove traditionBonus property if it's 0
+          if (newTraditionBonus === 0) {
+            delete updatedSkills[skillIndex].traditionBonus;
+          }
+        }
+      }
+    }
+  });
+
+  return updatedSkills;
+};
+
+/**
+ * Get currently selected tradition IDs from magic state
+ * @param {Object} magic - Magic state object
+ * @returns {Array} Array of selected tradition IDs
+ */
+export const getSelectedTraditionIds = (magic) => {
+  const traditions = [];
+  
+  if (magic.magicType === 'full' && magic.traditionMode === 'dual') {
+    // Dual traditions
+    if (magic.dualTraditions?.first) {
+      traditions.push(magic.dualTraditions.first);
+    }
+    if (magic.dualTraditions?.second) {
+      traditions.push(magic.dualTraditions.second);
+    }
+  } else if (magic.tradition) {
+    // Single tradition
+    traditions.push(magic.tradition);
+  }
+  
+  return traditions;
 };

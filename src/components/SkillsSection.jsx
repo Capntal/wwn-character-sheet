@@ -141,6 +141,27 @@ const SkillsSection = ({
     }
   }, [characterLevel, selectedClass, selectedAdventurerType]);
 
+  // Sync internal state when parent skills change (e.g., from tradition bonuses)
+  useEffect(() => {
+    setSkillsState(prevSkills => {
+      const newSkillsObj = { ...prevSkills };
+      
+      // Update with any changes from parent
+      parentSkills.forEach(skill => {
+        if (newSkillsObj[skill.name]) {
+          newSkillsObj[skill.name] = {
+            level: skill.level ?? -1,
+            notes: skill.notes || '',
+            selectedAttr: skill.selectedAttr || getSkillDefaultAttribute(skill.name),
+            usedQuickLearner: skill.usedQuickLearner || false
+          };
+        }
+      });
+      
+      return newSkillsObj;
+    });
+  }, [parentSkills]);
+
   // Calculate proper skill points based on character level
   const calculateProperSkillPoints = (level) => {
     // Level 1: 4 points, then +3 points per additional level

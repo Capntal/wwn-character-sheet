@@ -1,66 +1,56 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import './ItemLibraryModal.css';
 import { itemLibrary } from '../data/itemLibrary';
 
-const ItemLibraryModal = ({ isOpen, onClose, onSelect }) => {
-  const [searchTerm, setSearchTerm] = useState('');
+const ItemLibraryModal = ({ isOpen, onClose, onSelectItem }) => {
+  const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedItem, setSelectedItem] = useState(null);
 
   // Get all available items
-  const getAllItems = () => {
-    const allItems = [];
+  const getAvailableItems = () => {
+    const availableItems = [];
     
     Object.entries(itemLibrary).forEach(([category, items]) => {
       items.forEach(item => {
-        allItems.push({
+        availableItems.push({
           ...item,
-          category: category
+          category: category,
+          categoryDisplay: formatCategoryName(category)
         });
       });
     });
     
-    return allItems;
+    return availableItems;
   };
 
+  // Get unique categories for filtering
+  const getAvailableCategories = () => {
+    const items = getAvailableItems();
+    const categories = [...new Set(items.map(item => ({ id: item.category, name: item.categoryDisplay })))];
+    return categories;
+  };
+
+  // Filter items based on search and category
   const getFilteredItems = () => {
-    let items = getAllItems();
+    let items = getAvailableItems();
     
     // Filter by category
     if (selectedCategory !== 'all') {
       items = items.filter(item => item.category === selectedCategory);
     }
     
-    // Filter by search term
-    if (searchTerm.trim()) {
-      const term = searchTerm.toLowerCase();
-      items = items.filter(item =>
-        item.name.toLowerCase().includes(term) ||
-        item.category.toLowerCase().includes(term) ||
-        (item.properties?.description && item.properties.description.toLowerCase().includes(term))
+    // Filter by search
+    if (search.trim()) {
+      const searchTerm = search.toLowerCase();
+      items = items.filter(item => 
+        item.name.toLowerCase().includes(searchTerm) ||
+        item.category.toLowerCase().includes(searchTerm) ||
+        (item.properties?.description && item.properties.description.toLowerCase().includes(searchTerm))
       );
     }
     
     return items;
-  };
-
-  const handleItemSelect = (item) => {
-    // Convert library item to our item format
-    const itemData = {
-      name: item.name,
-      encumbrance: item.encumbrance || 0,
-      quantity: 1,
-      properties: item.properties || {},
-      notes: item.pageRef ? `Reference: ${item.pageRef}` : '',
-      category: item.category,
-      description: item.properties?.description || ''
-    };
-    
-    onSelect(itemData);
-  };
-
-  // Get available categories for filtering
-  const getAvailableCategories = () => {
-    return Object.keys(itemLibrary);
   };
 
   const formatCategoryName = (category) => {
@@ -77,71 +67,103 @@ const ItemLibraryModal = ({ isOpen, onClose, onSelect }) => {
     return value;
   };
 
+  const handleItemSelect = (item) => {
+    setSelectedItem(item);
+  };
+
+  const handleConfirmSelection = () => {
+    if (selectedItem) {
+      const itemData = {
+        name: selectedItem.name,
+        encumbrance: selectedItem.encumbrance || 0,
+        quantity: 1,
+        properties: selectedItem.properties || {},
+        notes: selectedItem.pageRef ? `Reference: ${selectedItem.pageRef}` : '',
+        category: selectedItem.category,
+        description: selectedItem.properties?.description || ''
+      };
+      onSelectItem(itemData);
+      onClose();
+    }
+  };
+
+  const resetAndClose = () => {
+    setSearch('');
+    setSelectedCategory('all');
+    setSelectedItem(null);
+    onClose();
+  };
+
   if (!isOpen) return null;
 
   const filteredItems = getFilteredItems();
   const availableCategories = getAvailableCategories();
 
   return (
-    <div className="modal-overlay item-library-overlay">
-      <div className="modal-content item-library-modal">
-        <div className="modal-header">
-          <h3>Item Library</h3>
-          <button type="button" className="modal-close" onClick={onClose}>&times;</button>
+    <div className="library-modal-overlay">
+      <div className="item-library-modal">
+        <div className="library-header">
+          <h2>Item Library</h2>
+          <button className="close-button" onClick={resetAndClose}></button>
         </div>
         
         <div className="library-controls">
-          <div className="search-group">
+          <div className="search-section">
+            <label htmlFor="itemSearch">Search Items</label>
             <input
               type="text"
-              placeholder="Search items..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="search-input"
+              id="itemSearch"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by name, category, or description..."
             />
           </div>
           
-          <div className="filter-group">
+          <div className="filter-section">
+            <label htmlFor="categoryFilter">Filter by Category</label>
             <select
+              id="categoryFilter"
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="filter-select"
             >
-              <option value="all">All Categories</option>
+              <option value="all">All Categories ({getAvailableItems().length})</option>
               {availableCategories.map(category => (
-                <option key={category} value={category}>
-                  {formatCategoryName(category)}
+                <option key={category.id} value={category.id}>
+                  {category.name} ({getAvailableItems().filter(item => item.category === category.id).length})
                 </option>
               ))}
             </select>
           </div>
         </div>
-        
+
         <div className="library-content">
-          {filteredItems.length === 0 ? (
-            <div className="no-results">
-              <p>No items found matching your criteria.</p>
+          <div className="items-grid">
+            <div className="items-count">
+              {filteredItems.length} item{filteredItems.length !== 1 ? 's' : ''} found
             </div>
-          ) : (
-            <div className="item-grid">
+            
+            <div className="items-list">
               {filteredItems.map((item, index) => (
-                <div
+                <div 
                   key={`${item.category}-${item.name}-${index}`}
-                  className="item-card"
+                  className={`library-item-card ${selectedItem?.name === item.name ? 'selected' : ''}`}
                   onClick={() => handleItemSelect(item)}
                 >
-                  <div className="item-header">
+                  <div className="item-card-header">
                     <h4 className="item-name">{item.name}</h4>
-                    <div className="item-meta">
-                      <span className="item-category">{formatCategoryName(item.category)}</span>
-                      {item.encumbrance !== undefined && (
-                        <span className="item-encumbrance">Enc: {item.encumbrance}</span>
-                      )}
-                    </div>
+                    <span className="item-category-badge">{item.categoryDisplay}</span>
+                  </div>
+                  
+                  <div className="item-card-meta">
+                    {item.encumbrance !== undefined && (
+                      <span className="item-encumbrance">
+                        <strong>Encumbrance:</strong> {item.encumbrance}
+                      </span>
+                    )}
                   </div>
                   
                   {item.properties && Object.keys(item.properties).length > 0 && (
-                    <div className="item-properties">
+                    <div className="item-card-properties">
                       {Object.entries(item.properties).map(([key, value]) => (
                         <div key={key} className="property">
                           <strong>{key}:</strong> {formatPropertyValue(key, value)}
@@ -151,20 +173,43 @@ const ItemLibraryModal = ({ isOpen, onClose, onSelect }) => {
                   )}
                   
                   {item.pageRef && (
-                    <div className="item-reference">
-                      <small>Reference: {item.pageRef}</small>
+                    <div className="item-card-reference">
+                      {item.pageRef}
                     </div>
                   )}
                 </div>
               ))}
+              
+              {filteredItems.length === 0 && (
+                <div className="no-items-message">
+                  No items found matching your search criteria.
+                </div>
+              )}
             </div>
-          )}
+          </div>
         </div>
-        
-        <div className="modal-footer">
-          <button type="button" className="btn-secondary" onClick={onClose}>
-            Close
-          </button>
+
+        <div className="library-footer">
+          <div className="selection-info">
+            {selectedItem ? (
+              <span>Selected: <strong>{selectedItem.name}</strong></span>
+            ) : (
+              <span>Select an item to add to your character</span>
+            )}
+          </div>
+          
+          <div className="library-buttons">
+            <button 
+              className="confirm-button" 
+              onClick={handleConfirmSelection}
+              disabled={!selectedItem}
+            >
+              Add Selected Item
+            </button>
+            <button className="cancel-button" onClick={resetAndClose}>
+              Cancel
+            </button>
+          </div>
         </div>
       </div>
     </div>

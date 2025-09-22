@@ -153,6 +153,10 @@ const CharacterSheet = () => {
         // Maps tradition IDs to selected skills for traditions with selectable skills
         // Example: 'vowed': 'Stab' for a Vowed tradition using Stab skill
       },
+      traditionBonusSkills: {
+        // Maps tradition IDs to selected bonus skills (for Vowed tradition)
+        // Example: 'vowed': 'Heal' for a Vowed tradition choosing Heal as bonus skill
+      },
       dualEffortPools: {
         // Stores separate effort pools for dual traditions
         // Example: { 'high-mage': { max: 5, committed: { scene: 1, day: 0, indefinite: 2 } } }
@@ -976,6 +980,7 @@ const CharacterSheet = () => {
           wisdom={character.wisdom}
           character={character}
           onMagicChange={(magic) => setCharacter(prev => ({ ...prev, magic }))}
+          onSkillsChange={(skills) => setCharacter(prev => ({ ...prev, skills }))}
         />
       )
     },

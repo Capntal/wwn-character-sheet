@@ -12,10 +12,14 @@ import {
   calculateTraditionEffort,
   calculateDualTraditionEffort,
   EFFORT_COMMITMENT_TYPES,
-  TRADITION_TYPES
+  TRADITION_TYPES,
+  applyTraditionBonusSkills,
+  removeTraditionBonusSkills,
+  getSelectedTraditionIds,
+  NON_COMBAT_SKILLS
 } from '../data/constants';
 
-const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wisdom, character, onMagicChange }) => {
+const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wisdom, character, onMagicChange, onSkillsChange }) => {
   
   // Modal state management
   const [isSpellModalOpen, setIsSpellModalOpen] = useState(false);
@@ -23,8 +27,11 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
   const [editingSpell, setEditingSpell] = useState(null);
   const [editingArt, setEditingArt] = useState(null);
   
+  // State for tradition bonus skills (for Vowed tradition)
+  const [traditionBonusSkills, setTraditionBonusSkills] = useState(magic.traditionBonusSkills || {});
+  
   // Helper function to get tradition IDs for spell library filtering
-  const getSelectedTraditionIds = () => {
+  const getCurrentTraditionIds = () => {
     const traditions = [];
     
     if (magic.magicType === 'full' && magic.traditionMode === 'dual') {
@@ -174,6 +181,13 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
       }
     }
   }, [magic.dualTraditions, magic.magicType, magic.traditionMode, character, magic.traditionSkills]);
+
+  // Sync tradition bonus skills state with magic state
+  useEffect(() => {
+    if (magic.traditionBonusSkills && Object.keys(magic.traditionBonusSkills).length > 0) {
+      setTraditionBonusSkills(magic.traditionBonusSkills);
+    }
+  }, [magic.traditionBonusSkills]);
   
   const handleMagicTypeChange = (type) => {
     let newMagic = {
@@ -193,11 +207,149 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
   };
 
   const updateTradition = (value) => {
+    // Get previous and new tradition selections
+    const previousTraditions = getSelectedTraditionIds(magic);
+    
     const newMagic = {
       ...magic,
       tradition: value
     };
+    
+    const newTraditions = getSelectedTraditionIds(newMagic);
+    
+    // Handle tradition bonus skills
+    if (onSkillsChange && character.skills) {
+      // Remove bonus skills from traditions no longer selected
+      const removedTraditions = previousTraditions.filter(id => !newTraditions.includes(id));
+      let updatedSkills = character.skills;
+      
+      if (removedTraditions.length > 0) {
+        updatedSkills = removeTraditionBonusSkills(updatedSkills, removedTraditions, traditionBonusSkills);
+      }
+      
+      // Add bonus skills for newly selected traditions
+      const addedTraditions = newTraditions.filter(id => !previousTraditions.includes(id));
+      if (addedTraditions.length > 0) {
+        updatedSkills = applyTraditionBonusSkills(updatedSkills, addedTraditions, traditionBonusSkills);
+      }
+      
+      // Update skills if they changed
+      if (updatedSkills !== character.skills) {
+        onSkillsChange(updatedSkills);
+      }
+    }
+    
     onMagicChange(newMagic);
+  };
+
+  const updateDualTraditionFirst = (value) => {
+    // Get previous and new tradition selections
+    const previousTraditions = getSelectedTraditionIds(magic);
+    
+    const newMagic = {
+      ...magic,
+      dualTraditions: {
+        ...magic.dualTraditions,
+        first: value
+      }
+    };
+    
+    const newTraditions = getSelectedTraditionIds(newMagic);
+    
+    // Handle tradition bonus skills
+    if (onSkillsChange && character.skills) {
+      // Remove bonus skills from traditions no longer selected
+      const removedTraditions = previousTraditions.filter(id => !newTraditions.includes(id));
+      let updatedSkills = character.skills;
+      
+      if (removedTraditions.length > 0) {
+        updatedSkills = removeTraditionBonusSkills(updatedSkills, removedTraditions, traditionBonusSkills);
+      }
+      
+      // Add bonus skills for newly selected traditions
+      const addedTraditions = newTraditions.filter(id => !previousTraditions.includes(id));
+      if (addedTraditions.length > 0) {
+        updatedSkills = applyTraditionBonusSkills(updatedSkills, addedTraditions, traditionBonusSkills);
+      }
+      
+      // Update skills if they changed
+      if (updatedSkills !== character.skills) {
+        onSkillsChange(updatedSkills);
+      }
+    }
+    
+    onMagicChange(newMagic);
+  };
+
+  const updateDualTraditionSecond = (value) => {
+    // Get previous and new tradition selections
+    const previousTraditions = getSelectedTraditionIds(magic);
+    
+    const newMagic = {
+      ...magic,
+      dualTraditions: {
+        ...magic.dualTraditions,
+        second: value
+      }
+    };
+    
+    const newTraditions = getSelectedTraditionIds(newMagic);
+    
+    // Handle tradition bonus skills
+    if (onSkillsChange && character.skills) {
+      // Remove bonus skills from traditions no longer selected
+      const removedTraditions = previousTraditions.filter(id => !newTraditions.includes(id));
+      let updatedSkills = character.skills;
+      
+      if (removedTraditions.length > 0) {
+        updatedSkills = removeTraditionBonusSkills(updatedSkills, removedTraditions, traditionBonusSkills);
+      }
+      
+      // Add bonus skills for newly selected traditions
+      const addedTraditions = newTraditions.filter(id => !previousTraditions.includes(id));
+      if (addedTraditions.length > 0) {
+        updatedSkills = applyTraditionBonusSkills(updatedSkills, addedTraditions, traditionBonusSkills);
+      }
+      
+      // Update skills if they changed
+      if (updatedSkills !== character.skills) {
+        onSkillsChange(updatedSkills);
+      }
+    }
+    
+    onMagicChange(newMagic);
+  };
+
+  const updateTraditionBonusSkill = (traditionId, skillName) => {
+    const newTraditionBonusSkills = {
+      ...traditionBonusSkills,
+      [traditionId]: skillName
+    };
+    
+    setTraditionBonusSkills(newTraditionBonusSkills);
+    
+    // Update the magic state to persist this choice
+    onMagicChange({
+      ...magic,
+      traditionBonusSkills: newTraditionBonusSkills
+    });
+    
+    // Apply the bonus skill change immediately
+    if (onSkillsChange && character.skills) {
+      // Remove the old bonus skill if there was one
+      let updatedSkills = character.skills;
+      const oldSkill = traditionBonusSkills[traditionId];
+      if (oldSkill) {
+        updatedSkills = removeTraditionBonusSkills(updatedSkills, [traditionId], { [traditionId]: oldSkill });
+      }
+      
+      // Add the new bonus skill
+      if (skillName) {
+        updatedSkills = applyTraditionBonusSkills(updatedSkills, [traditionId], { [traditionId]: skillName });
+      }
+      
+      onSkillsChange(updatedSkills);
+    }
   };
 
   const updateSpellLevel = (level, field, value) => {
@@ -355,13 +507,7 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
                     <label>First Tradition:</label>
                     <select
                       value={magic.dualTraditions?.first || ''}
-                      onChange={(e) => onMagicChange({
-                        ...magic,
-                        dualTraditions: {
-                          ...magic.dualTraditions,
-                          first: e.target.value
-                        }
-                      })}
+                      onChange={(e) => updateDualTraditionFirst(e.target.value)}
                       className="tradition-dropdown"
                     >
                       <option value="">Select first tradition...</option>
@@ -377,13 +523,7 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
                     <label>Second Tradition:</label>
                     <select
                       value={magic.dualTraditions?.second || ''}
-                      onChange={(e) => onMagicChange({
-                        ...magic,
-                        dualTraditions: {
-                          ...magic.dualTraditions,
-                          second: e.target.value
-                        }
-                      })}
+                      onChange={(e) => updateDualTraditionSecond(e.target.value)}
                       className="tradition-dropdown"
                       disabled={!magic.dualTraditions?.first}
                     >
@@ -487,6 +627,32 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
                             {firstTradition.effortSkill !== 'selectable' && (
                               <div className="skill-display">
                                 <strong>Effort Skill:</strong> {firstTradition.effortSkill}
+                              </div>
+                            )}
+                            
+                            {/* First Tradition Bonus Skill Section */}
+                            {firstTradition.bonusSkill === 'selectable' && (
+                              <div className="skill-selection">
+                                <label>
+                                  <strong>Tradition Bonus Skill:</strong>
+                                  <select
+                                    value={traditionBonusSkills[firstTradition.id] || ''}
+                                    onChange={(e) => updateTraditionBonusSkill(firstTradition.id, e.target.value)}
+                                    className="skill-dropdown"
+                                  >
+                                    <option value="">Choose non-combat skill...</option>
+                                    {NON_COMBAT_SKILLS.map(skill => (
+                                      <option key={skill.name} value={skill.name}>
+                                        {skill.name}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </label>
+                              </div>
+                            )}
+                            {firstTradition.bonusSkill !== 'selectable' && firstTradition.bonusSkill && (
+                              <div className="skill-display">
+                                <strong>Tradition Bonus Skill:</strong> {firstTradition.bonusSkill} (+1)
                               </div>
                             )}
                           </div>
@@ -631,6 +797,32 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
                             {secondTradition.effortSkill !== 'selectable' && (
                               <div className="skill-display">
                                 <strong>Effort Skill:</strong> {secondTradition.effortSkill}
+                              </div>
+                            )}
+                            
+                            {/* Second Tradition Bonus Skill Section */}
+                            {secondTradition.bonusSkill === 'selectable' && (
+                              <div className="skill-selection">
+                                <label>
+                                  <strong>Tradition Bonus Skill:</strong>
+                                  <select
+                                    value={traditionBonusSkills[secondTradition.id] || ''}
+                                    onChange={(e) => updateTraditionBonusSkill(secondTradition.id, e.target.value)}
+                                    className="skill-dropdown"
+                                  >
+                                    <option value="">Choose non-combat skill...</option>
+                                    {NON_COMBAT_SKILLS.map(skill => (
+                                      <option key={skill.name} value={skill.name}>
+                                        {skill.name}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </label>
+                              </div>
+                            )}
+                            {secondTradition.bonusSkill !== 'selectable' && secondTradition.bonusSkill && (
+                              <div className="skill-display">
+                                <strong>Tradition Bonus Skill:</strong> {secondTradition.bonusSkill} (+1)
                               </div>
                             )}
                           </div>
@@ -785,6 +977,32 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
                         {selectedTradition.effortSkill !== 'selectable' && (
                           <div className="skill-display">
                             <strong>Effort Skill:</strong> {selectedTradition.effortSkill}
+                          </div>
+                        )}
+                        
+                        {/* Bonus Skill Section */}
+                        {selectedTradition.bonusSkill === 'selectable' && (
+                          <div className="skill-selection">
+                            <label>
+                              <strong>Tradition Bonus Skill:</strong>
+                              <select
+                                value={traditionBonusSkills[selectedTradition.id] || ''}
+                                onChange={(e) => updateTraditionBonusSkill(selectedTradition.id, e.target.value)}
+                                className="skill-dropdown"
+                              >
+                                <option value="">Choose non-combat skill...</option>
+                                {NON_COMBAT_SKILLS.map(skill => (
+                                  <option key={skill.name} value={skill.name}>
+                                    {skill.name}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                          </div>
+                        )}
+                        {selectedTradition.bonusSkill !== 'selectable' && selectedTradition.bonusSkill && (
+                          <div className="skill-display">
+                            <strong>Tradition Bonus Skill:</strong> {selectedTradition.bonusSkill} (+1)
                           </div>
                         )}
                       </div>
@@ -1044,7 +1262,7 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
         }}
         onAccept={handleSpellAccept}
         editingSpell={editingSpell}
-        selectedTraditions={getSelectedTraditionIds()}
+        selectedTraditions={getCurrentTraditionIds()}
       />
       
       {/* Art Modal */}
@@ -1056,7 +1274,7 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
         }}
         onAccept={handleArtAccept}
         editingArt={editingArt}
-        selectedTraditions={getSelectedTraditionIds()}
+        selectedTraditions={getCurrentTraditionIds()}
       />
     </div>
   );
