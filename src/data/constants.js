@@ -902,18 +902,20 @@ export const applyTraditionBonusSkills = (currentSkills, selectedTraditionIds, t
     const skillIndex = updatedSkills.findIndex(skill => skill.name === skillToBonus);
     
     if (skillIndex >= 0) {
-      // Skill exists, add 1 to its level
+      // Skill exists, increase its level by 1 step
       updatedSkills[skillIndex] = {
         ...updatedSkills[skillIndex],
-        level: Math.max(0, updatedSkills[skillIndex].level + 1),
+        level: updatedSkills[skillIndex].level + 1,
         traditionBonus: (updatedSkills[skillIndex].traditionBonus || 0) + 1
       };
     } else {
-      // Skill doesn't exist, create it with level 1
+      // Skill doesn't exist (untrained = -1), create it at level 0
       updatedSkills.push({
         name: skillToBonus,
-        level: 1,
-        attribute: getSkillDefaultAttribute(skillToBonus),
+        level: 0,
+        notes: '',
+        selectedAttr: getSkillDefaultAttribute(skillToBonus),
+        usedQuickLearner: false,
         traditionBonus: 1
       });
     }
@@ -960,14 +962,14 @@ export const removeTraditionBonusSkills = (currentSkills, removedTraditionIds, t
         const newLevel = skill.level - 1;
         const newTraditionBonus = traditionBonus - 1;
         
-        if (newLevel <= -1 && newTraditionBonus === 0 && skill.level === 1) {
-          // Remove the skill entirely if it was only from tradition bonus
+        if (newLevel <= -1 && newTraditionBonus === 0) {
+          // Remove the skill entirely if it would go to untrained and has no other bonuses
           updatedSkills.splice(skillIndex, 1);
         } else {
           // Update the skill level and tradition bonus
           updatedSkills[skillIndex] = {
             ...skill,
-            level: Math.max(-1, newLevel),
+            level: newLevel,
             traditionBonus: newTraditionBonus
           };
           

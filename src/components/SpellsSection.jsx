@@ -1199,7 +1199,7 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
                 </div>
               </div>
 
-              <div className="arts-list">
+              <div className="spells-section-arts-list">
                 <h4>Arts</h4>
                 {magic.arts.map(art => (
                   <div key={art.id} className="art-entry">

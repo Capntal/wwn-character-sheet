@@ -356,3 +356,8 @@
     color: #666;
     flex: 1 1 100%;
 }
+
+/* Fix inventory items list layout to use block instead of inherited grid */
+.inventory-items-list {
+    display: block;
+}

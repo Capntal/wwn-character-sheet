@@ -328,7 +328,7 @@ const InventorySection = ({ inventory, onInventoryChange }) => {
               />
             )}
 
-            <div className="items-list">
+            <div className="inventory-items-list">
               {container.items.map((item) => (
                 <div key={item.id} className="item-entry">
                   <div className="item-header">

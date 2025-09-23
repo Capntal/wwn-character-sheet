@@ -133,7 +133,7 @@ const ItemModal = ({ isOpen, onClose, onAccept, inventoryType, defaultContainer 
         <ItemLibraryModal
           isOpen={isLibraryModalOpen}
           onClose={() => setIsLibraryModalOpen(false)}
-          onSelect={handleLibrarySelect}
+          onSelectItem={handleLibrarySelect}
         />
       )}
     </div>

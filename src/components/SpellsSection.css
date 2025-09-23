@@ -588,3 +588,14 @@
 .add-spell:hover, .add-art:hover {
     background: #a0522d;
 }
+
+/* Fix arts list layout to match spells list */
+.spells-section-arts-list, .spells-list {
+    display: block;
+}
+
+.spells-section-arts-list h4, .spells-list h4 {
+    color: #8b4513;
+    margin: 1rem 0 1rem 0;
+    font-size: 1.2rem;
+}
