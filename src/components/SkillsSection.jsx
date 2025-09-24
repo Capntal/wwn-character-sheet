@@ -11,6 +11,7 @@ import {
   getSkillDefaultAttribute,
   isCombatSkill
 } from '../data/constants';
+import { FOCI_LIBRARY } from '../data/fociLibrary';
 
 // Calculate total bonus from foci for a skill or attribute
 const calculateFocusBonus = (foci, skillName, attributeName) => {
@@ -285,6 +286,17 @@ const SkillsSection = ({
     setFoci(prev => prev.filter((_, i) => i !== index));
   };
 
+  const updateFocusLevel = (index, newLevel) => {
+    setFoci(prev => prev.map((focus, i) => 
+      i === index ? { ...focus, level: newLevel } : focus
+    ));
+  };
+
+  const focusHasLevel2 = (focusName) => {
+    const libraryFocus = FOCI_LIBRARY.find(f => f.name === focusName);
+    return libraryFocus && libraryFocus.level2;
+  };
+
   const renderSkillGroup = (skills, groupName) => {
     const isNonCombat = groupName === 'Non-Combat Skills';
     
@@ -435,7 +447,21 @@ const SkillsSection = ({
           <div key={`${focus.name}-${index}`} className="focus-item">
             <div className="focus-header">
               <div className="focus-name">{focus.name}</div>
-              <div className="focus-level">Level {focus.level}</div>
+              <div className="focus-level-controls">
+                {focusHasLevel2(focus.name) ? (
+                  <select
+                    value={focus.level}
+                    onChange={(e) => updateFocusLevel(index, parseInt(e.target.value))}
+                    className="focus-level-select"
+                    title="Change Focus Level"
+                  >
+                    <option value={1}>Level 1</option>
+                    <option value={2}>Level 2</option>
+                  </select>
+                ) : (
+                  <div className="focus-level">Level {focus.level}</div>
+                )}
+              </div>
               <button 
                 onClick={() => removeFocus(index)}
                 className="remove-focus"
