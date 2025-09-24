@@ -366,6 +366,146 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
     onMagicChange(newMagic);
   };
 
+  // Calculate spell preparation values based on tradition, magic type, and level
+  const getSpellPreparationData = () => {
+    const characterLevel = level || 1;
+    
+    // Get current traditions
+    let traditions = [];
+    if (magic.magicType === 'full' && magic.traditionMode === 'dual') {
+      if (magic.dualTraditions?.first) traditions.push(magic.dualTraditions.first);
+      if (magic.dualTraditions?.second) traditions.push(magic.dualTraditions.second);
+    } else if (magic.tradition) {
+      traditions.push(magic.tradition);
+    }
+    
+    if (traditions.length === 0) return null;
+    
+    // Determine if this is a dual partial mage situation
+    const isDualPartialMage = magic.magicType === 'full' && magic.traditionMode === 'dual' && traditions.length === 2;
+    
+    // Get the appropriate progression data
+    let spellData = null;
+    
+    if (isDualPartialMage) {
+      // Use dual partial mage progression
+      const progressions = {
+        1: { maxLevel: 1, castsPerDay: 1, prepared: 3 },
+        2: { maxLevel: 1, castsPerDay: 1, prepared: 4 },
+        3: { maxLevel: 1, castsPerDay: 2, prepared: 5 },
+        4: { maxLevel: 2, castsPerDay: 2, prepared: 6 },
+        5: { maxLevel: 2, castsPerDay: 2, prepared: 8 },
+        6: { maxLevel: 2, castsPerDay: 3, prepared: 9 },
+        7: { maxLevel: 3, castsPerDay: 3, prepared: 10 },
+        8: { maxLevel: 3, castsPerDay: 4, prepared: 12 },
+        9: { maxLevel: 3, castsPerDay: 4, prepared: 13 },
+        10: { maxLevel: 4, castsPerDay: 5, prepared: 15 }
+      };
+      spellData = progressions[characterLevel] || progressions[1];
+    } else {
+      // Single tradition - get the specific progression
+      const traditionId = traditions[0];
+      
+      // Define all progressions
+      const progressions = {
+        // Full High Mage
+        'high-mage-full': {
+          1: { maxLevel: 1, castsPerDay: 1, prepared: 3, arts: 2 },
+          2: { maxLevel: 1, castsPerDay: 1, prepared: 3, arts: 3 },
+          3: { maxLevel: 2, castsPerDay: 2, prepared: 4, arts: 3 },
+          4: { maxLevel: 2, castsPerDay: 2, prepared: 5, arts: 4 },
+          5: { maxLevel: 3, castsPerDay: 3, prepared: 6, arts: 4 },
+          6: { maxLevel: 3, castsPerDay: 3, prepared: 7, arts: 5 },
+          7: { maxLevel: 4, castsPerDay: 4, prepared: 8, arts: 5 },
+          8: { maxLevel: 4, castsPerDay: 4, prepared: 9, arts: 6 },
+          9: { maxLevel: 5, castsPerDay: 5, prepared: 10, arts: 6 },
+          10: { maxLevel: 5, castsPerDay: 6, prepared: 12, arts: 7 }
+        },
+        // Partial High Mage
+        'high-mage-partial': {
+          1: { maxLevel: 1, castsPerDay: 1, prepared: 2, arts: 1 },
+          2: { maxLevel: 1, castsPerDay: 1, prepared: 3, arts: 2 },
+          3: { maxLevel: 1, castsPerDay: 1, prepared: 3, arts: 3 },
+          4: { maxLevel: 1, castsPerDay: 2, prepared: 4, arts: 3 },
+          5: { maxLevel: 2, castsPerDay: 2, prepared: 5, arts: 3 },
+          6: { maxLevel: 2, castsPerDay: 3, prepared: 6, arts: 4 },
+          7: { maxLevel: 2, castsPerDay: 3, prepared: 7, arts: 4 },
+          8: { maxLevel: 2, castsPerDay: 3, prepared: 7, arts: 4 },
+          9: { maxLevel: 3, castsPerDay: 4, prepared: 8, arts: 5 },
+          10: { maxLevel: 3, castsPerDay: 4, prepared: 9, arts: 5 }
+        },
+        // Full Elementalist
+        'elementalist-full': {
+          1: { maxLevel: 1, castsPerDay: 1, prepared: 3, arts: 'Elemental Sparks and Elemental Resilience plus 1 more' },
+          2: { maxLevel: 1, castsPerDay: 1, prepared: 3, arts: 'Elemental Sparks and Elemental Resilience plus 2 more' },
+          3: { maxLevel: 2, castsPerDay: 2, prepared: 4, arts: 'Elemental Sparks and Elemental Resilience plus 2 more' },
+          4: { maxLevel: 2, castsPerDay: 2, prepared: 5, arts: 'Elemental Sparks and Elemental Resilience plus 3 more' },
+          5: { maxLevel: 3, castsPerDay: 3, prepared: 6, arts: 'Elemental Sparks and Elemental Resilience plus 3 more' },
+          6: { maxLevel: 3, castsPerDay: 3, prepared: 7, arts: 'Elemental Sparks and Elemental Resilience plus 4 more' },
+          7: { maxLevel: 4, castsPerDay: 4, prepared: 8, arts: 'Elemental Sparks and Elemental Resilience plus 4 more' },
+          8: { maxLevel: 4, castsPerDay: 4, prepared: 9, arts: 'Elemental Sparks and Elemental Resilience plus 5 more' },
+          9: { maxLevel: 5, castsPerDay: 5, prepared: 10, arts: 'Elemental Sparks and Elemental Resilience plus 5 more' },
+          10: { maxLevel: 5, castsPerDay: 6, prepared: 12, arts: 'Elemental Sparks and Elemental Resilience plus 6 more' }
+        },
+        // Partial Elementalist
+        'elementalist-partial': {
+          1: { maxLevel: 1, castsPerDay: 1, prepared: 2, arts: 'Elemental Sparks and Elemental Resilience plus 1 more' },
+          2: { maxLevel: 1, castsPerDay: 1, prepared: 3, arts: 'Elemental Sparks and Elemental Resilience plus 1 more' },
+          3: { maxLevel: 1, castsPerDay: 1, prepared: 3, arts: 'Elemental Sparks and Elemental Resilience plus 2 more' },
+          4: { maxLevel: 1, castsPerDay: 2, prepared: 4, arts: 'Elemental Sparks and Elemental Resilience plus 2 more' },
+          5: { maxLevel: 2, castsPerDay: 2, prepared: 5, arts: 'Elemental Sparks and Elemental Resilience plus 2 more' },
+          6: { maxLevel: 2, castsPerDay: 3, prepared: 6, arts: 'Elemental Sparks and Elemental Resilience plus 3 more' },
+          7: { maxLevel: 2, castsPerDay: 3, prepared: 7, arts: 'Elemental Sparks and Elemental Resilience plus 3 more' },
+          8: { maxLevel: 2, castsPerDay: 3, prepared: 7, arts: 'Elemental Sparks and Elemental Resilience plus 3 more' },
+          9: { maxLevel: 3, castsPerDay: 4, prepared: 8, arts: 'Elemental Sparks and Elemental Resilience plus 4 more' },
+          10: { maxLevel: 3, castsPerDay: 4, prepared: 9, arts: 'Elemental Sparks and Elemental Resilience plus 4 more' }
+        },
+        // Full Necromancer (same as High Mage)
+        'necromancer-full': {
+          1: { maxLevel: 1, castsPerDay: 1, prepared: 3, arts: 1 },
+          2: { maxLevel: 1, castsPerDay: 1, prepared: 3, arts: 2 },
+          3: { maxLevel: 2, castsPerDay: 2, prepared: 4, arts: 2 },
+          4: { maxLevel: 2, castsPerDay: 2, prepared: 5, arts: 3 },
+          5: { maxLevel: 3, castsPerDay: 3, prepared: 6, arts: 3 },
+          6: { maxLevel: 3, castsPerDay: 3, prepared: 7, arts: 4 },
+          7: { maxLevel: 4, castsPerDay: 4, prepared: 8, arts: 4 },
+          8: { maxLevel: 4, castsPerDay: 4, prepared: 9, arts: 5 },
+          9: { maxLevel: 5, castsPerDay: 5, prepared: 10, arts: 5 },
+          10: { maxLevel: 5, castsPerDay: 6, prepared: 12, arts: 6 }
+        },
+        // Partial Necromancer
+        'necromancer-partial': {
+          1: { maxLevel: 1, castsPerDay: 1, prepared: 2, arts: 1 },
+          2: { maxLevel: 1, castsPerDay: 1, prepared: 3, arts: 1 },
+          3: { maxLevel: 1, castsPerDay: 1, prepared: 3, arts: 2 },
+          4: { maxLevel: 1, castsPerDay: 2, prepared: 4, arts: 2 },
+          5: { maxLevel: 2, castsPerDay: 2, prepared: 5, arts: 2 },
+          6: { maxLevel: 2, castsPerDay: 3, prepared: 6, arts: 3 },
+          7: { maxLevel: 2, castsPerDay: 3, prepared: 7, arts: 3 },
+          8: { maxLevel: 2, castsPerDay: 3, prepared: 7, arts: 3 },
+          9: { maxLevel: 3, castsPerDay: 4, prepared: 8, arts: 4 },
+          10: { maxLevel: 3, castsPerDay: 4, prepared: 9, arts: 4 }
+        }
+      };
+      
+      // Determine the progression key
+      let progressionKey = '';
+      if (traditionId === 'high-mage') {
+        progressionKey = magic.magicType === 'full' ? 'high-mage-full' : 'high-mage-partial';
+      } else if (traditionId === 'elementalist') {
+        progressionKey = magic.magicType === 'full' ? 'elementalist-full' : 'elementalist-partial';
+      } else if (traditionId === 'necromancer') {
+        progressionKey = magic.magicType === 'full' ? 'necromancer-full' : 'necromancer-partial';
+      }
+      
+      if (progressionKey && progressions[progressionKey]) {
+        spellData = progressions[progressionKey][characterLevel] || progressions[progressionKey][1];
+      }
+    }
+    
+    return spellData;
+  };
+
   const addSpell = () => {
     setEditingSpell(null);
     setIsSpellModalOpen(true);
@@ -1105,50 +1245,60 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
 
           {(magic.magicType === 'full' || magic.magicType === 'partial') && (
             <>
-              <div className="spell-slots">
-                <h4>Spell Levels</h4>
-                <div className="spell-levels-grid">
-                  {Object.entries(magic.spellLevels).map(([level, data]) => (
-                    <div key={level} className="spell-level">
-                      <div className="spell-level-header">
-                        <label>Level {level}</label>
-                        <label className="known-checkbox">
-                          <input
-                            type="checkbox"
-                            checked={data.known}
-                            onChange={(e) => updateSpellLevel(level, 'known', e.target.checked)}
-                          />
-                          Known
-                        </label>
+              {(() => {
+                const spellData = getSpellPreparationData();
+                
+                if (!spellData) {
+                  return (
+                    <div className="spell-preparation">
+                      <h4>Spell Preparation</h4>
+                      <div className="no-tradition-message">
+                        Select a magical tradition to see spell preparation details.
                       </div>
-                      {data.known && (
-                        <div className="spell-slots-tracker">
-                          <div className="spell-slot-input">
-                            <label>Prepared:</label>
-                            <input
-                              type="number"
-                              value={data.prepared}
-                              onChange={(e) => updateSpellLevel(level, 'prepared', e.target.value)}
-                              min="0"
-                            />
-                          </div>
-                          <span>/</span>
-                          <div className="spell-slot-input">
-                            <label>Max:</label>
-                            <input
-                              type="number"
-                              value={data.max}
-                              onChange={(e) => updateSpellLevel(level, 'max', e.target.value)}
-                              min="0"
-                            />
-                          </div>
+                    </div>
+                  );
+                }
+                
+                return (
+                  <div className="spell-preparation">
+                    <h4>Spell Preparation (Level {level || 1})</h4>
+                    <div className="spell-preparation-info">
+                      <div className="spell-prep-stat">
+                        <label>Maximum Spell Level:</label>
+                        <span className="stat-value">{spellData.maxLevel}</span>
+                      </div>
+                      <div className="spell-prep-stat">
+                        <label>Spells Cast Per Day:</label>
+                        <span className="stat-value">{spellData.castsPerDay}</span>
+                      </div>
+                      <div className="spell-prep-stat">
+                        <label>Spells Prepared at a Time:</label>
+                        <span className="stat-value">{spellData.prepared}</span>
+                      </div>
+                      {spellData.arts && (
+                        <div className="spell-prep-stat arts-info">
+                          <label>Arts Available:</label>
+                          <span className="stat-value">{spellData.arts}</span>
                         </div>
                       )}
                     </div>
-                  ))}
-                </div>
+                    
+                    <div className="spell-preparation-notes">
+                      <h5>Spell Preparation Rules:</h5>
+                      <ul>
+                        <li>There is no limit to how many spells a caster can know</li>
+                        <li>A full night's rest recovers the spells cast per day</li>
+                        <li>Spells can be prepared after a full night's rest</li>
+                        <li>You can prepare up to {spellData.prepared} spells from your known spells</li>
+                        <li>You can cast up to {spellData.castsPerDay} spell{spellData.castsPerDay !== 1 ? 's' : ''} per day</li>
+                        <li>Maximum spell level you can learn and cast: {spellData.maxLevel}</li>
+                      </ul>
+                    </div>
+                  </div>
+                );
+              })()}
 
-                <div className="spells-list">
+              <div className="spells-list">
                   <h4>Spells</h4>
                   {magic.spells.map(spell => (
                     <div key={spell.id} className="spell-entry">
@@ -1197,7 +1347,6 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
                     Add Spell
                   </button>
                 </div>
-              </div>
 
               <div className="spells-section-arts-list">
                 <h4>Arts</h4>

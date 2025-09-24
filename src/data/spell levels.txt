@@ -1,0 +1,557 @@
+There is no limit to how many spells a caster can know.
+A full night's rest recovers the spells cast per day, and spells can be prepared after that.
+Adventurers who take two different Partial Mage
+spellcaster classes use the Dual Partial Mage progression to determine how many spells they can prepare and cast each
+day. A dual Partial Mage can prepare and cast spells from
+either of their traditions. PCs who pick one spellcaster partial and one non-spellcaster, like a Necromancer/
+Healer, do not use this table, but instead use the usual
+partial spellcaster table for their class.
+
+Full High Mage
+Level 1 spell details
+Max spell level: 1
+Spells cast per day: 1
+Spells Prepared at a time: 3
+Arts: 2
+
+Level 2 spell details
+Max spell level: 1
+Spells cast per day: 1
+Spells Prepared at a time: 3
+Arts: 3
+
+Level 3 spell details
+Max spell level: 2
+Spells cast per day: 2
+Spells Prepared at a time: 4
+Arts: 3
+
+Level 4 spell details
+Max spell level: 2
+Spells cast per day: 2
+Spells Prepared at a time: 5
+Arts: 4
+
+Level 5 spell details
+Max spell level: 3
+Spells cast per day: 3
+Spells Prepared at a time: 6
+Arts: 4
+
+Level 6 spell details
+Max spell level: 3
+Spells cast per day: 3
+Spells Prepared at a time: 7
+Arts: 5
+
+Level 7 spell details
+Max spell level: 4
+Spells cast per day: 4
+Spells Prepared at a time: 8
+Arts: 5
+
+Level 8 spell details
+Max spell level: 4
+Spells cast per day: 4
+Spells Prepared at a time: 9
+Arts: 6
+
+Level 9 spell details
+Max spell level: 5
+Spells cast per day: 5
+Spells Prepared at a time: 10
+Arts: 6
+
+Level 10 spell details
+Max spell level: 5
+Spells cast per day: 6
+Spells Prepared at a time: 12
+Arts: 7
+
+
+Partial High Mage
+Level 1 spell details
+Max spell level: 1
+Spells cast per day: 1
+Spells Prepared at a time: 2
+Arts: 1
+
+Level 2 spell details
+Max spell level: 1
+Spells cast per day: 1
+Spells Prepared at a time: 3
+Arts: 2
+
+Level 3 spell details
+Max spell level: 1
+Spells cast per day: 1
+Spells Prepared at a time: 3
+Arts: 3
+
+Level 4 spell details
+Max spell level: 1
+Spells cast per day: 2
+Spells Prepared at a time: 4
+Arts: 3
+
+Level 5 spell details
+Max spell level: 2
+Spells cast per day: 2
+Spells Prepared at a time: 5
+Arts: 3
+
+Level 6 spell details
+Max spell level: 2
+Spells cast per day: 3
+Spells Prepared at a time:6
+Arts: 4
+
+Level 7 spell details
+Max spell level: 2
+Spells cast per day: 3
+Spells Prepared at a time: 7
+Arts: 4
+
+Level 8 spell details
+Max spell level: 2
+Spells cast per day: 3
+Spells Prepared at a time: 7
+Arts: 4
+
+Level 9 spell details
+Max spell level: 3
+Spells cast per day: 4
+Spells Prepared at a time: 8
+Arts: 5
+
+Level 10 spell details
+Max spell level: 3
+Spells cast per day: 4
+Spells Prepared at a time: 9
+Arts: 5
+
+
+
+Full Elementalist
+Level 1 spell details
+Max spell level: 1
+Spells cast per day: 1
+Spells Prepared at a time: 3
+Arts: Elemental Sparks and Elemental Resilience plus 1 more
+
+Level 2 spell details
+Max spell level: 1
+Spells cast per day: 1
+Spells Prepared at a time: 3
+Arts: Elemental Sparks and Elemental Resilience plus 2 more
+
+Level 3 spell details
+Max spell level: 2
+Spells cast per day: 2
+Spells Prepared at a time: 4
+Arts: Elemental Sparks and Elemental Resilience plus 2 more
+
+Level 4 spell details
+Max spell level: 2
+Spells cast per day: 2
+Spells Prepared at a time: 5
+Arts: Elemental Sparks and Elemental Resilience plus 3 more
+
+Level 5 spell details
+Max spell level: 3
+Spells cast per day: 3
+Spells Prepared at a time: 6
+Arts: Elemental Sparks and Elemental Resilience plus 3 more
+
+Level 6 spell details
+Max spell level: 3
+Spells cast per day: 3
+Spells Prepared at a time: 7
+Arts: Elemental Sparks and Elemental Resilience plus 4 more
+
+Level 7 spell details
+Max spell level: 4
+Spells cast per day: 4
+Spells Prepared at a time: 8
+Arts: Elemental Sparks and Elemental Resilience plus 4 more
+
+Level 8 spell details
+Max spell level: 4
+Spells cast per day: 4
+Spells Prepared at a time: 9
+Arts: Elemental Sparks and Elemental Resilience plus 5 more
+
+Level 9 spell details
+Max spell level: 5
+Spells cast per day: 5
+Spells Prepared at a time: 10
+Arts: Elemental Sparks and Elemental Resilience plus 5 more
+
+Level 10 spell details
+Max spell level: 5
+Spells cast per day: 6
+Spells Prepared at a time: 12
+Arts: Elemental Sparks and Elemental Resilience plus 6 more
+
+
+Partial Elementalist
+Level 1 spell details
+Max spell level: 1
+Spells cast per day: 1
+Spells Prepared at a time: 2
+Arts: Elemental Sparks and Elemental Resilience plus 1 more
+
+Level 2 spell details
+Max spell level: 1
+Spells cast per day: 1
+Spells Prepared at a time: 3
+Arts: Elemental Sparks and Elemental Resilience plus 1 more
+
+Level 3 spell details
+Max spell level: 1
+Spells cast per day: 1
+Spells Prepared at a time: 3
+Arts: Elemental Sparks and Elemental Resilience plus 2 more
+
+Level 4 spell details
+Max spell level: 1
+Spells cast per day: 2
+Spells Prepared at a time: 4
+Arts: Elemental Sparks and Elemental Resilience plus 2 more
+
+Level 5 spell details
+Max spell level: 2
+Spells cast per day: 2
+Spells Prepared at a time: 5
+Arts: Elemental Sparks and Elemental Resilience plus 2 more
+
+Level 6 spell details
+Max spell level: 2
+Spells cast per day: 3
+Spells Prepared at a time:6
+Arts: Elemental Sparks and Elemental Resilience plus 3 more
+
+Level 7 spell details
+Max spell level: 2
+Spells cast per day: 3
+Spells Prepared at a time: 7
+Arts: Elemental Sparks and Elemental Resilience plus 3 more
+
+Level 8 spell details
+Max spell level: 2
+Spells cast per day: 3
+Spells Prepared at a time: 7
+Arts: Elemental Sparks and Elemental Resilience plus 3 more
+
+Level 9 spell details
+Max spell level: 3
+Spells cast per day: 4
+Spells Prepared at a time: 8
+Arts: Elemental Sparks and Elemental Resilience plus 4 more
+
+Level 10 spell details
+Max spell level: 3
+Spells cast per day: 4
+Spells Prepared at a time: 9
+Arts: Elemental Sparks and Elemental Resilience plus 4 more
+
+
+Full Necromancer
+Level 1 spell details
+Max spell level: 1
+Spells cast per day: 1
+Spells Prepared at a time: 3
+Arts: 1
+
+Level 2 spell details
+Max spell level: 1
+Spells cast per day: 1
+Spells Prepared at a time: 3
+Arts: 2
+
+Level 3 spell details
+Max spell level: 2
+Spells cast per day: 2
+Spells Prepared at a time: 4
+Arts: 2
+
+Level 4 spell details
+Max spell level: 2
+Spells cast per day: 2
+Spells Prepared at a time: 5
+Arts: 3
+
+Level 5 spell details
+Max spell level: 3
+Spells cast per day: 3
+Spells Prepared at a time: 6
+Arts: 3
+
+Level 6 spell details
+Max spell level: 3
+Spells cast per day: 3
+Spells Prepared at a time: 7
+Arts: 4
+
+Level 7 spell details
+Max spell level: 4
+Spells cast per day: 4
+Spells Prepared at a time: 8
+Arts: 4
+
+Level 8 spell details
+Max spell level: 4
+Spells cast per day: 4
+Spells Prepared at a time: 9
+Arts: 5
+
+Level 9 spell details
+Max spell level: 5
+Spells cast per day: 5
+Spells Prepared at a time: 10
+Arts: 5
+
+Level 10 spell details
+Max spell level: 5
+Spells cast per day: 6
+Spells Prepared at a time: 12
+Arts: 6
+
+
+Partial Necromancer
+Level 1 spell details
+Max spell level: 1
+Spells cast per day: 1
+Spells Prepared at a time: 2
+Arts: 1
+
+Level 2 spell details
+Max spell level: 1
+Spells cast per day: 1
+Spells Prepared at a time: 3
+Arts: 1
+
+Level 3 spell details
+Max spell level: 1
+Spells cast per day: 1
+Spells Prepared at a time: 3
+Arts: 2
+
+Level 4 spell details
+Max spell level: 1
+Spells cast per day: 2
+Spells Prepared at a time: 4
+Arts: 2
+
+Level 5 spell details
+Max spell level: 2
+Spells cast per day: 2
+Spells Prepared at a time: 5
+Arts: 2
+
+Level 6 spell details
+Max spell level: 2
+Spells cast per day: 3
+Spells Prepared at a time:6
+Arts: 3
+
+Level 7 spell details
+Max spell level: 2
+Spells cast per day: 3
+Spells Prepared at a time: 7
+Arts: 3
+
+Level 8 spell details
+Max spell level: 2
+Spells cast per day: 3
+Spells Prepared at a time: 7
+Arts: 3
+
+Level 9 spell details
+Max spell level: 3
+Spells cast per day: 4
+Spells Prepared at a time: 8
+Arts: 4
+
+Level 10 spell details
+Max spell level: 3
+Spells cast per day: 4
+Spells Prepared at a time: 9
+Arts: 4
+
+
+
+Partial Healer
+Level 1 spell details
+No spells
+Arts: Healing Touch, plus 1
+
+Level 2 spell details
+No spells
+Arts: Healing Touch, plus 2
+
+Level 3 spell details
+No spells
+Arts: Healing Touch, plus 2
+
+Level 4 spell details
+No spells
+Arts: Healing Touch, plus 3
+
+Level 5 spell details
+No spells
+Arts: Healing Touch, plus 4
+
+Level 6 spell details
+No spells
+Arts: Healing Touch, plus 5
+
+Level 7 spell details
+No spells
+Arts: Healing Touch, plus 5
+
+Level 8 spell details
+No spells
+Arts: Healing Touch, plus 6
+
+Level 9 spell details
+No spells
+Arts: Healing Touch, plus 6
+
+Level 10 spell details
+No spells
+Arts: Healing Touch, plus 7
+
+
+Partial Vowed
+Level 1 spell details
+No spells
+Punch Hit Bonus: 0
+Punch Damage: 1d6
+Punch Shock: 1/15
+Arts: Martial Style, Unarmed Might, Unarmed Defense, plus 1
+
+Level 2 spell details
+No spells
+Punch Hit Bonus: 1
+Punch Damage: 1d6
+Punch Shock: 2/15
+Arts: Martial Style, Unarmed Might, Unarmed Defense, plus 2
+
+Level 3 spell details
+No spells
+Punch Hit Bonus: 1
+Punch Damage: 1d8
+Punch Shock: 2/15
+Arts: Martial Style, Unarmed Might, Unarmed Defense, plus 2
+
+Level 4 spell details
+No spells
+Punch Hit Bonus: 2
+Punch Damage: 1d8
+Punch Shock: 2/15
+Arts: Martial Style, Unarmed Might, Unarmed Defense, plus 3
+
+Level 5 spell details
+No spells
+Punch Hit Bonus: 2
+Punch Damage: 1d10
+Punch Shock: 2/15
+Arts: Martial Style, Unarmed Might, Unarmed Defense, plus 4
+
+Level 6 spell details
+No spells
+Punch Hit Bonus: 3
+Punch Damage: 1d10
+Punch Shock: 3/15
+Arts: Martial Style, Unarmed Might, Unarmed Defense, plus 5
+
+Level 7 spell details
+No spells
+Punch Hit Bonus: 3
+Punch Damage: 1d10+1
+Punch Shock: 3/15
+Arts: Martial Style, Unarmed Might, Unarmed Defense, plus 5
+
+Level 8 spell details
+No spells
+Punch Hit Bonus: 4
+Punch Damage: 1d10+1
+Punch Shock: 3/15
+Arts: Martial Style, Unarmed Might, Unarmed Defense, plus 6
+
+Level 9 spell details
+No spells
+Punch Hit Bonus: 4
+Punch Damage: 1d10+2
+Punch Shock: 4/15
+Arts: Martial Style, Unarmed Might, Unarmed Defense, plus 6
+
+Level 10 spell details
+No spells
+Punch Hit Bonus: 5
+Punch Damage: 1d10+3
+Punch Shock: 4/15
+Arts: Martial Style, Unarmed Might, Unarmed Defense, plus 7
+
+
+Dual Partial Mage
+Level 1 spell details
+Max spell level: 1
+Spells cast per day: 1
+Spells Prepared at a time: 3
+Arts: As per both partial classes, gaining each level’s art picks as usual
+
+Level 2 spell details
+Max spell level: 1
+Spells cast per day: 1
+Spells Prepared at a time: 4
+Arts: As per both partial classes, gaining each level’s art picks as usual
+
+Level 3 spell details
+Max spell level: 1
+Spells cast per day: 2
+Spells Prepared at a time: 5
+Arts: As per both partial classes, gaining each level’s art picks as usual
+
+Level 4 spell details
+Max spell level: 2
+Spells cast per day: 2
+Spells Prepared at a time: 6
+Arts: As per both partial classes, gaining each level’s art picks as usual
+
+Level 5 spell details
+Max spell level: 2
+Spells cast per day: 2
+Spells Prepared at a time: 8
+Arts: As per both partial classes, gaining each level’s art picks as usual
+
+Level 6 spell details
+Max spell level: 2
+Spells cast per day: 3
+Spells Prepared at a time: 9
+Arts: As per both partial classes, gaining each level’s art picks as usual
+
+Level 7 spell details
+Max spell level: 3
+Spells cast per day: 3
+Spells Prepared at a time: 10
+Arts: As per both partial classes, gaining each level’s art picks as usual
+
+Level 8 spell details
+Max spell level: 3
+Spells cast per day: 4
+Spells Prepared at a time: 12
+Arts: As per both partial classes, gaining each level’s art picks as usual
+
+Level 9 spell details
+Max spell level: 3
+Spells cast per day: 4
+Spells Prepared at a time: 13
+Arts: As per both partial classes, gaining each level’s art picks as usual
+
+Level 10 spell details
+Max spell level: 4
+Spells cast per day: 5
+Spells Prepared at a time: 15
+Arts: As per both partial classes, gaining each level’s art picks as usual
