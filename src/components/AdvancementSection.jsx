@@ -1,9 +1,150 @@
 import { useState } from 'react';
 import './AdvancementSection.css';
+import { ALL_SKILLS } from '../data/constants';
+
+// WWN Class Progression Tables
+const CLASS_PROGRESSIONS = {
+  warrior: {
+    name: 'Warrior',
+    hitDie: 'd6+2',
+    attackBonus: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    saves: {
+      physical: [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5],
+      evasion: [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5],
+      mental: [16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6],
+      luck: [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5]
+    },
+    skillPoints: [2, 1, 1, 1, 1, 1, 1, 1, 1, 1], // Level 0 is starting points, then per level
+    specialAbilities: {
+      1: ['Veteran\'s Luck - reroll one failed saving throw per day'],
+      2: ['Killing Blow - instantly kill enemies with 1 HD or less on successful attack'],
+      5: ['Die Hard - survive at 0 HP until end of scene'],
+      7: ['Alert - cannot be surprised, act first in combat'],
+      10: ['Immortal Warrior - come back from death once per campaign']
+    }
+  },
+  expert: {
+    name: 'Expert',
+    hitDie: 'd6',
+    attackBonus: [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5],
+    saves: {
+      physical: [16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6],
+      evasion: [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5],
+      mental: [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5],
+      luck: [16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6]
+    },
+    skillPoints: [4, 2, 2, 2, 2, 2, 2, 2, 2, 2],
+    specialAbilities: {
+      1: ['Masterful Expertise - gain expertise dice for skill checks'],
+      2: ['Choose Focus'],
+      4: ['Choose Focus'],
+      7: ['Choose Focus'],
+      10: ['Choose Focus']
+    }
+  },
+  mage: {
+    name: 'Mage',
+    hitDie: 'd6-1',
+    attackBonus: [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3],
+    saves: {
+      physical: [16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6],
+      evasion: [16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6],
+      mental: [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5],
+      luck: [16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6]
+    },
+    skillPoints: [2, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    specialAbilities: {
+      1: ['Spell casting (see magic section)'],
+      2: ['Choose Focus'],
+      5: ['Choose Focus'],
+      8: ['Choose Focus']
+    }
+  },
+  adventurer: {
+    'warrior-expert': {
+      name: 'Warrior/Expert',
+      hitDie: 'd6+2',
+      attackBonus: [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5],
+      saves: {
+        physical: [15, 14, 14, 13, 12, 12, 11, 10, 10, 9, 8],
+        evasion: [15, 14, 14, 13, 12, 12, 11, 10, 10, 9, 8],
+        mental: [16, 15, 15, 14, 13, 13, 12, 11, 11, 10, 9],
+        luck: [15, 14, 14, 13, 12, 12, 11, 10, 10, 9, 8]
+      },
+      skillPoints: [3, 1, 2, 1, 2, 1, 2, 1, 2, 1],
+      specialAbilities: {
+        1: ['Veteran\'s Luck (reroll save) OR Choose Focus'],
+        3: ['Choose Focus'],
+        6: ['Choose Focus'],
+        9: ['Choose Focus']
+      }
+    },
+    'expert-mage': {
+      name: 'Expert/Mage',
+      hitDie: 'd6',
+      attackBonus: [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3],
+      saves: {
+        physical: [16, 15, 15, 14, 13, 13, 12, 11, 11, 10, 9],
+        evasion: [15, 14, 14, 13, 12, 12, 11, 10, 10, 9, 8],
+        mental: [15, 14, 14, 13, 12, 12, 11, 10, 10, 9, 8],
+        luck: [16, 15, 15, 14, 13, 13, 12, 11, 11, 10, 9]
+      },
+      skillPoints: [3, 1, 2, 1, 2, 1, 2, 1, 2, 1],
+      specialAbilities: {
+        1: ['Partial Magic OR Choose Focus'],
+        3: ['Choose Focus'],
+        6: ['Choose Focus'],
+        9: ['Choose Focus']
+      }
+    },
+    'mage-warrior': {
+      name: 'Mage/Warrior',
+      hitDie: 'd6+2',
+      attackBonus: [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5],
+      saves: {
+        physical: [15, 14, 14, 13, 12, 12, 11, 10, 10, 9, 8],
+        evasion: [15, 14, 14, 13, 12, 12, 11, 10, 10, 9, 8],
+        mental: [15, 14, 14, 13, 12, 12, 11, 10, 10, 9, 8],
+        luck: [15, 14, 14, 13, 12, 12, 11, 10, 10, 9, 8]
+      },
+      skillPoints: [2, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+      specialAbilities: {
+        1: ['Partial Magic OR Veteran\'s Luck'],
+        4: ['Choose Focus'],
+        8: ['Choose Focus']
+      }
+    },
+    'dual-mage': {
+      name: 'Dual Mage',
+      hitDie: 'd6-1',
+      attackBonus: [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3],
+      saves: {
+        physical: [16, 15, 15, 14, 13, 13, 12, 11, 11, 10, 9],
+        evasion: [16, 15, 15, 14, 13, 13, 12, 11, 11, 10, 9],
+        mental: [15, 14, 14, 13, 12, 12, 11, 10, 10, 9, 8],
+        luck: [16, 15, 15, 14, 13, 13, 12, 11, 11, 10, 9]
+      },
+      skillPoints: [2, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+      specialAbilities: {
+        1: ['Dual Tradition Magic'],
+        3: ['Choose Focus'],
+        6: ['Choose Focus'],
+        9: ['Choose Focus']
+      }
+    }
+  }
+};
 
 const AdvancementSection = ({ level, onLevelChange, selectedClass, selectedAdventurerType, hitPoints, onHitPointsChange, constitution }) => {
   const [experiencePoints, setExperiencePoints] = useState(0);
   const [advancementStyle, setAdvancementStyle] = useState('fast');
+  
+  // Level 1 Character Creation State
+  const [characterCreation, setCharacterCreation] = useState({
+    backgroundSkill: '',
+    learningSkill1: '',
+    learningSkill2: ''
+  });
 
   const getConstitutionModifier = (conScore) => {
     if (conScore <= 3) return -2;
@@ -75,7 +216,7 @@ const AdvancementSection = ({ level, onLevelChange, selectedClass, selectedAdven
     onHitPointsChange(total);
   };
 
-  const [growthChoices, setGrowthChoices] = useState([]);
+
 
   // WWN XP tables
   const xpTables = {
@@ -124,25 +265,73 @@ const AdvancementSection = ({ level, onLevelChange, selectedClass, selectedAdven
     setAdvancementStyle(style);
   };
 
-  const addGrowthChoice = () => {
-    const newChoice = {
-      id: Date.now().toString(),
-      level: level,
-      choice: '',
-      notes: ''
+  const getClassProgression = () => {
+    if (!selectedClass) return null;
+    
+    if (selectedClass === 'adventurer') {
+      return selectedAdventurerType ? CLASS_PROGRESSIONS.adventurer[selectedAdventurerType] : null;
+    }
+    
+    return CLASS_PROGRESSIONS[selectedClass];
+  };
+
+  const getLevelProgression = (targetLevel) => {
+    const progression = getClassProgression();
+    if (!progression) return null;
+
+    const levelIndex = targetLevel - 1; // Convert to 0-based index
+    
+    return {
+      level: targetLevel,
+      attackBonus: progression.attackBonus[targetLevel] || 0,
+      saves: {
+        physical: progression.saves.physical[targetLevel] || 16,
+        evasion: progression.saves.evasion[targetLevel] || 16,
+        mental: progression.saves.mental[targetLevel] || 16,
+        luck: progression.saves.luck[targetLevel] || 16
+      },
+      skillPoints: progression.skillPoints[levelIndex] || 0,
+      specialAbilities: progression.specialAbilities[targetLevel] || [],
+      hitDie: progression.hitDie
     };
-    setGrowthChoices(prev => [...prev, newChoice]);
   };
 
-  const updateGrowthChoice = (id, field, value) => {
-    setGrowthChoices(prev => prev.map(choice =>
-      choice.id === id ? { ...choice, [field]: value } : choice
-    ));
+  // Character Creation Handlers
+  const handleCharacterCreationChange = (field, value) => {
+    setCharacterCreation(prev => ({
+      ...prev,
+      [field]: value
+    }));
   };
 
-  const removeGrowthChoice = (id) => {
-    setGrowthChoices(prev => prev.filter(choice => choice.id !== id));
+  const getAvailableSkills = (excludeSkills = []) => {
+    const selectedSkills = [
+      characterCreation.backgroundSkill,
+      characterCreation.learningSkill1,
+      characterCreation.learningSkill2
+    ].filter(Boolean);
+    
+    const allExclusions = [...excludeSkills, ...selectedSkills];
+    return ALL_SKILLS.filter(skill => !allExclusions.includes(skill.name));
   };
+
+  const getSkillsForLearningSelect = (currentField) => {
+    const otherLearningSkill = currentField === 'learningSkill1' ? 
+      characterCreation.learningSkill2 : 
+      characterCreation.learningSkill1;
+    
+    return ALL_SKILLS.filter(skill => 
+      skill.name !== characterCreation.backgroundSkill && 
+      skill.name !== otherLearningSkill
+    );
+  };
+
+  const handleGrowthLearningModal = () => {
+    // Placeholder for future modal implementation
+    alert('Growth & Learning Tables modal will be implemented in a future update.');
+  };
+
+
 
   return (
     <div className="advancement-section">
@@ -258,40 +447,214 @@ const AdvancementSection = ({ level, onLevelChange, selectedClass, selectedAdven
         </div>
       </div>
 
-      <div className="growth-choices">
-        <h4>Level Growth Choices</h4>
-        <div className="growth-list">
-          {growthChoices.map(choice => (
-            <div key={choice.id} className="growth-entry">
-              <div className="growth-header">
-                <span className="growth-level">Level {choice.level}</span>
-                <input
-                  type="text"
-                  value={choice.choice}
-                  onChange={(e) => updateGrowthChoice(choice.id, 'choice', e.target.value)}
-                  placeholder="Growth choice..."
-                  className="growth-choice-input"
-                />
-                <button
-                  type="button"
-                  onClick={() => removeGrowthChoice(choice.id)}
-                  className="remove-growth"
+      <div className="level-progression">
+        <h4>Character Progression</h4>
+        {!selectedClass ? (
+          <div className="no-class-message">
+            Please select a class to view level progression.
+          </div>
+        ) : (
+          <div className="levels-container">
+            {Array.from({ length: 10 }, (_, i) => i + 1).map(levelNum => {
+              const levelData = getLevelProgression(levelNum);
+              const isCurrentLevel = levelNum === level;
+              const isUnlocked = levelNum <= level;
+              const isFirstLevel = levelNum === 1;
+              
+              return (
+                <div 
+                  key={levelNum} 
+                  className={`level-card ${isCurrentLevel ? 'current-level' : ''} ${!isUnlocked ? 'locked-level' : ''}`}
                 >
-                  ×
-                </button>
-              </div>
-              <textarea
-                value={choice.notes}
-                onChange={(e) => updateGrowthChoice(choice.id, 'notes', e.target.value)}
-                placeholder="Notes about this growth choice..."
-                className="growth-notes"
-              />
-            </div>
-          ))}
-          <button type="button" onClick={addGrowthChoice} className="add-growth">
-            Add Growth Choice
-          </button>
-        </div>
+                  <div className="level-header">
+                    <h5>Level {levelNum}</h5>
+                    {isCurrentLevel && <span className="current-badge">Current</span>}
+                    {!isUnlocked && <span className="locked-badge">🔒</span>}
+                  </div>
+                  
+                  <div className="level-content">
+                    {/* Core Stats */}
+                    <div className="level-stats">
+                      <div className="stat-group">
+                        <span className="stat-label">Attack Bonus:</span>
+                        <span className="stat-value">+{levelData?.attackBonus || 0}</span>
+                      </div>
+                      
+                      <div className="saves-group">
+                        <span className="stat-label">Saves:</span>
+                        <div className="saves-values">
+                          <span title="Physical">Phys {levelData?.saves.physical || 16}+</span>
+                          <span title="Evasion">Eva {levelData?.saves.evasion || 16}+</span>
+                          <span title="Mental">Men {levelData?.saves.mental || 16}+</span>
+                          <span title="Luck">Luck {levelData?.saves.luck || 16}+</span>
+                        </div>
+                      </div>
+                      
+                      {(levelData?.skillPoints || 0) > 0 && (
+                        <div className="stat-group skill-points-group">
+                          <span className="stat-label">Skill Points:</span>
+                          <span className="stat-value skill-points">
+                            {levelData.skillPoints} {isFirstLevel ? '(starting)' : ''}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                    
+                    {/* Special Abilities */}
+                    {levelData?.specialAbilities.length > 0 && (
+                      <div className="level-abilities">
+                        <h6>Gained This Level:</h6>
+                        <ul className="abilities-list">
+                          {levelData.specialAbilities.map((ability, index) => (
+                            <li key={index} className="ability-item">
+                              {ability}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    
+                    {/* Level 1 Character Creation */}
+                    {isFirstLevel && isUnlocked && (
+                      <div className="level-choices">
+                        <h6>Character Creation Choices:</h6>
+                        
+                        {/* Free Background Skill */}
+                        <div className="creation-choice-group">
+                          <label className="choice-label">
+                            Free Background Skill:
+                            <span className="choice-description">Choose one skill at level 0 from your background</span>
+                          </label>
+                          <select
+                            value={characterCreation.backgroundSkill}
+                            onChange={(e) => handleCharacterCreationChange('backgroundSkill', e.target.value)}
+                            className="skill-select"
+                          >
+                            <option value="">Select background skill...</option>
+                            {ALL_SKILLS.map(skill => (
+                              <option key={skill.name} value={skill.name}>
+                                {skill.name} ({skill.defaultAttr.substring(0, 3).toUpperCase()})
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        {/* Learning Table Skills */}
+                        <div className="creation-choice-group">
+                          <label className="choice-label">
+                            Learning Table Skills:
+                            <span className="choice-description">Choose two skills from the learning table</span>
+                          </label>
+                          <div className="learning-skills-container">
+                            <select
+                              value={characterCreation.learningSkill1}
+                              onChange={(e) => handleCharacterCreationChange('learningSkill1', e.target.value)}
+                              className="skill-select"
+                            >
+                              <option value="">Select first learning skill...</option>
+                              {getSkillsForLearningSelect('learningSkill1').map(skill => (
+                                <option key={skill.name} value={skill.name}>
+                                  {skill.name} ({skill.defaultAttr.substring(0, 3).toUpperCase()})
+                                </option>
+                              ))}
+                            </select>
+                            <select
+                              value={characterCreation.learningSkill2}
+                              onChange={(e) => handleCharacterCreationChange('learningSkill2', e.target.value)}
+                              className="skill-select"
+                            >
+                              <option value="">Select second learning skill...</option>
+                              {getSkillsForLearningSelect('learningSkill2').map(skill => (
+                                <option key={skill.name} value={skill.name}>
+                                  {skill.name} ({skill.defaultAttr.substring(0, 3).toUpperCase()})
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        </div>
+
+                        {/* Growth & Learning Tables */}
+                        <div className="creation-choice-group">
+                          <label className="choice-label">
+                            Growth & Learning Tables:
+                            <span className="choice-description">Roll three times on growth/learning tables (optional)</span>
+                          </label>
+                          <button 
+                            type="button" 
+                            className="choice-btn growth-learning-btn"
+                            onClick={handleGrowthLearningModal}
+                          >
+                            📊 Open Growth & Learning Tables
+                          </button>
+                        </div>
+
+                        {/* Selected Skills Summary */}
+                        {(characterCreation.backgroundSkill || characterCreation.learningSkill1 || characterCreation.learningSkill2) && (
+                          <div className="selected-skills-summary">
+                            <h6>Selected Skills Summary:</h6>
+                            <ul className="selected-skills-list">
+                              {characterCreation.backgroundSkill && (
+                                <li className="selected-skill">
+                                  <strong>{characterCreation.backgroundSkill}</strong> 
+                                  <span className="skill-source">(Background - Level 0)</span>
+                                </li>
+                              )}
+                              {characterCreation.learningSkill1 && (
+                                <li className="selected-skill">
+                                  <strong>{characterCreation.learningSkill1}</strong> 
+                                  <span className="skill-source">(Learning Table)</span>
+                                </li>
+                              )}
+                              {characterCreation.learningSkill2 && (
+                                <li className="selected-skill">
+                                  <strong>{characterCreation.learningSkill2}</strong> 
+                                  <span className="skill-source">(Learning Table)</span>
+                                </li>
+                              )}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    
+                    {/* Level-up choices for higher levels */}
+                    {!isFirstLevel && isUnlocked && levelData?.specialAbilities.some(ability => ability.includes('Choose')) && (
+                      <div className="level-choices">
+                        <h6>Level-up Choices:</h6>
+                        <div className="choice-buttons">
+                          {levelData.specialAbilities
+                            .filter(ability => ability.includes('Choose'))
+                            .map((choice, index) => (
+                              <button key={index} className="choice-btn" type="button">
+                                {choice}
+                              </button>
+                            ))}
+                          {(levelData?.skillPoints || 0) > 0 && (
+                            <button className="choice-btn" type="button">
+                              Spend {levelData.skillPoints} Skill Points
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+        
+        {selectedClass && (
+          <div className="progression-notes">
+            <h5>Class Information:</h5>
+            <ul>
+              <li><strong>Hit Die:</strong> {getClassProgression()?.hitDie} per level</li>
+              <li><strong>Skill Points:</strong> Used for increasing skills, learning new skills, or gaining foci</li>
+              <li><strong>Saves:</strong> Roll d20, meet or exceed the target number</li>
+              <li><strong>Special Abilities:</strong> Gained automatically at the specified levels</li>
+            </ul>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -684,3 +684,186 @@
     background: rgba(255, 255, 255, 0.2);
     border-radius: 3px;
 }
+
+/* Interactive Spell Preparation Styles */
+.spell-preparation-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.rest-button {
+    background: linear-gradient(145deg, #6b8dd6, #4a69bd);
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: bold;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.rest-button:hover {
+    background: linear-gradient(145deg, #4a69bd, #3c5aa6);
+    transform: translateY(-1px);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
+}
+
+.rest-button:active {
+    transform: translateY(0);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.spell-preparation-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.prepared-spells-section {
+    margin-bottom: 1.5rem;
+}
+
+.prepared-spells-section h5 {
+    margin: 0 0 0.75rem 0;
+    color: #8b4513;
+    font-size: 1.1rem;
+}
+
+.no-prepared-spells {
+    color: #666;
+    font-style: italic;
+    padding: 1rem;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 3px;
+    border: 1px dashed #ccc;
+}
+
+.prepared-spells-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.prepared-spell-entry {
+    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid rgba(139, 69, 19, 0.4);
+    border-radius: 5px;
+    padding: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.2s ease;
+}
+
+.prepared-spell-entry:hover {
+    background: rgba(255, 255, 255, 0.7);
+    border-color: rgba(139, 69, 19, 0.6);
+}
+
+.prepared-spell-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.prepared-spell-name {
+    font-weight: bold;
+    color: #333;
+}
+
+.prepared-spell-level {
+    color: #666;
+    font-size: 0.9rem;
+    background: rgba(139, 69, 19, 0.1);
+    padding: 0.2rem 0.5rem;
+    border-radius: 3px;
+}
+
+.cast-spell-button {
+    background: linear-gradient(145deg, #e74c3c, #c0392b);
+    color: white;
+    border: none;
+    padding: 0.4rem 0.8rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: bold;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.cast-spell-button:hover:not(:disabled) {
+    background: linear-gradient(145deg, #c0392b, #a93226);
+    transform: translateY(-1px);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
+}
+
+.cast-spell-button:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.cast-spell-button:disabled {
+    background: #bdc3c7;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* Prepare/Unprepare buttons in spell list */
+.prepare-spell, .unprepare-spell {
+    background: linear-gradient(145deg, #27ae60, #229954);
+    color: white;
+    border: none;
+    padding: 0.3rem 0.6rem;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: all 0.2s ease;
+    margin-right: 0.5rem;
+}
+
+.prepare-spell:hover {
+    background: linear-gradient(145deg, #229954, #1e8449);
+    transform: translateY(-1px);
+}
+
+.unprepare-spell {
+    background: linear-gradient(145deg, #f39c12, #e67e22);
+}
+
+.unprepare-spell:hover {
+    background: linear-gradient(145deg, #e67e22, #d35400);
+    transform: translateY(-1px);
+}
+
+.prepare-spell-disabled {
+    background: #95a5a6;
+    color: #fff;
+    border: none;
+    padding: 0.3rem 0.6rem;
+    border-radius: 3px;
+    cursor: not-allowed;
+    font-size: 0.8rem;
+    margin-right: 0.5rem;
+    opacity: 0.6;
+}
+
+/* High level spell indicators */
+.spell-entry.spell-too-high-level {
+    opacity: 0.7;
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(149, 165, 166, 0.5);
+}
+
+.spell-level.level-too-high {
+    color: #e74c3c;
+    font-weight: bold;
+    background: rgba(231, 76, 60, 0.1);
+    border: 1px solid rgba(231, 76, 60, 0.3);
+}

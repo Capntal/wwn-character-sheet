@@ -169,6 +169,8 @@ const CharacterSheet = () => {
         5: { known: false, prepared: 0, max: 0 }
       },
       spells: [],
+      preparedSpells: [], // Array of spell IDs that are currently prepared
+      dailyCasts: 0, // Number of spells cast today
       arts: [],
       effort: {
         committed: {

@@ -582,6 +582,85 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
     onMagicChange(newMagic);
   };
 
+  // Spell preparation management functions
+  const prepareSpell = (spellId) => {
+    const spellData = getSpellPreparationData();
+    if (!spellData) return;
+
+    // Find the spell to check its level
+    const spell = magic.spells.find(s => s.id === spellId);
+    if (!spell) return;
+
+    // Check if spell level is too high for character
+    if (spell.level > spellData.maxLevel) {
+      alert(`Cannot prepare level ${spell.level} spells. Your maximum spell level is ${spellData.maxLevel}.`);
+      return;
+    }
+
+    const currentPrepared = magic.preparedSpells || [];
+    if (currentPrepared.length >= spellData.prepared) {
+      alert(`Cannot prepare more than ${spellData.prepared} spells at a time.`);
+      return;
+    }
+
+    if (currentPrepared.includes(spellId)) {
+      return; // Already prepared
+    }
+
+    const newMagic = {
+      ...magic,
+      preparedSpells: [...currentPrepared, spellId]
+    };
+    onMagicChange(newMagic);
+  };
+
+  const unprepareSpell = (spellId) => {
+    const currentPrepared = magic.preparedSpells || [];
+    const newMagic = {
+      ...magic,
+      preparedSpells: currentPrepared.filter(id => id !== spellId)
+    };
+    onMagicChange(newMagic);
+  };
+
+  const castSpell = (spellId) => {
+    const spellData = getSpellPreparationData();
+    if (!spellData) return;
+
+    const currentDailyCasts = magic.dailyCasts || 0;
+    if (currentDailyCasts >= spellData.castsPerDay) {
+      alert(`Cannot cast more than ${spellData.castsPerDay} spells per day.`);
+      return;
+    }
+
+    // Only increment daily casts, keep spell in prepared list
+    const newMagic = {
+      ...magic,
+      dailyCasts: currentDailyCasts + 1
+    };
+    onMagicChange(newMagic);
+  };
+
+  const takeRest = () => {
+    const newMagic = {
+      ...magic,
+      preparedSpells: [],
+      dailyCasts: 0
+    };
+    onMagicChange(newMagic);
+  };
+
+  const isSpellPrepared = (spellId) => {
+    const currentPrepared = magic.preparedSpells || [];
+    return currentPrepared.includes(spellId);
+  };
+
+  const canPrepareSpell = (spell) => {
+    const spellData = getSpellPreparationData();
+    if (!spellData) return false;
+    return spell.level <= spellData.maxLevel;
+  };
+
   return (
     <div className="spells-section">
       <section className="magic-type">
@@ -1259,39 +1338,77 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
                   );
                 }
                 
+                const currentPrepared = magic.preparedSpells || [];
+                const currentCasts = magic.dailyCasts || 0;
+                const preparedSpellObjects = magic.spells.filter(spell => 
+                  currentPrepared.includes(spell.id)
+                );
+
                 return (
                   <div className="spell-preparation">
-                    <h4>Spell Preparation (Level {level || 1})</h4>
-                    <div className="spell-preparation-info">
+                    <div className="spell-preparation-header">
+                      <h4>Spell Preparation (Level {level || 1})</h4>
+                      <button 
+                        type="button" 
+                        onClick={takeRest}
+                        className="rest-button"
+                        title="Take a full rest to restore all spell slots and clear prepared spells"
+                      >
+                        🛌 Rest
+                      </button>
+                    </div>
+                    
+                    <div className="spell-preparation-stats">
                       <div className="spell-prep-stat">
-                        <label>Maximum Spell Level:</label>
+                        <label>Prepared Spells:</label>
+                        <span className="stat-value">{currentPrepared.length} / {spellData.prepared}</span>
+                      </div>
+                      <div className="spell-prep-stat">
+                        <label>Daily Casts Used:</label>
+                        <span className="stat-value">{currentCasts} / {spellData.castsPerDay}</span>
+                      </div>
+                      <div className="spell-prep-stat">
+                        <label>Max Spell Level:</label>
                         <span className="stat-value">{spellData.maxLevel}</span>
                       </div>
-                      <div className="spell-prep-stat">
-                        <label>Spells Cast Per Day:</label>
-                        <span className="stat-value">{spellData.castsPerDay}</span>
-                      </div>
-                      <div className="spell-prep-stat">
-                        <label>Spells Prepared at a Time:</label>
-                        <span className="stat-value">{spellData.prepared}</span>
-                      </div>
-                      {spellData.arts && (
-                        <div className="spell-prep-stat arts-info">
-                          <label>Arts Available:</label>
-                          <span className="stat-value">{spellData.arts}</span>
+                    </div>
+
+                    <div className="prepared-spells-section">
+                      <h5>Prepared Spells</h5>
+                      {preparedSpellObjects.length === 0 ? (
+                        <div className="no-prepared-spells">
+                          No spells prepared. Use the prepare buttons (📕→📖) next to spells in your spell list to prepare them.
+                        </div>
+                      ) : (
+                        <div className="prepared-spells-list">
+                          {preparedSpellObjects.map(spell => (
+                            <div key={spell.id} className="prepared-spell-entry">
+                              <div className="prepared-spell-info">
+                                <span className="prepared-spell-name">{spell.name}</span>
+                                <span className="prepared-spell-level">Level {spell.level}</span>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => castSpell(spell.id)}
+                                className="cast-spell-button"
+                                disabled={currentCasts >= spellData.castsPerDay}
+                                title="Cast this spell (uses daily cast, spell remains prepared)"
+                              >
+                                ✨ Cast
+                              </button>
+                            </div>
+                          ))}
                         </div>
                       )}
                     </div>
                     
                     <div className="spell-preparation-notes">
-                      <h5>Spell Preparation Rules:</h5>
+                      <h5>Rules:</h5>
                       <ul>
-                        <li>There is no limit to how many spells a caster can know</li>
-                        <li>A full night's rest recovers the spells cast per day</li>
-                        <li>Spells can be prepared after a full night's rest</li>
-                        <li>You can prepare up to {spellData.prepared} spells from your known spells</li>
-                        <li>You can cast up to {spellData.castsPerDay} spell{spellData.castsPerDay !== 1 ? 's' : ''} per day</li>
-                        <li>Maximum spell level you can learn and cast: {spellData.maxLevel}</li>
+                        <li>Prepare up to {spellData.prepared} spells from your known spells</li>
+                        <li>Cast up to {spellData.castsPerDay} spell{spellData.castsPerDay !== 1 ? 's' : ''} per day</li>
+                        <li>Spells remain prepared after casting</li>
+                        <li>Rest to restore daily casts and optionally clear prepared spells</li>
                       </ul>
                     </div>
                   </div>
@@ -1301,16 +1418,47 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
               <div className="spells-list">
                   <h4>Spells</h4>
                   {magic.spells.map(spell => (
-                    <div key={spell.id} className="spell-entry">
+                    <div key={spell.id} className={`spell-entry ${!canPrepareSpell(spell) ? 'spell-too-high-level' : ''}`}>
                       <div className="spell-header">
                         <span className="spell-name">{spell.name || 'Untitled Spell'}</span>
                         <div className="spell-info">
-                          <span className="spell-level">Level {spell.level}</span>
+                          <span className={`spell-level ${!canPrepareSpell(spell) ? 'level-too-high' : ''}`}>
+                            Level {spell.level}
+                            {!canPrepareSpell(spell) && ' (Too High)'}
+                          </span>
                           {spell.prepared && (
                             <span className="spell-prepared">Prepared</span>
                           )}
                         </div>
                         <div className="spell-actions">
+                          {isSpellPrepared(spell.id) ? (
+                            <button
+                              type="button"
+                              onClick={() => unprepareSpell(spell.id)}
+                              className="unprepare-spell"
+                              title="Unprepare Spell"
+                            >
+                              📖→📕
+                            </button>
+                          ) : canPrepareSpell(spell) ? (
+                            <button
+                              type="button"
+                              onClick={() => prepareSpell(spell.id)}
+                              className="prepare-spell"
+                              title="Prepare Spell"
+                            >
+                              📕→📖
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              className="prepare-spell-disabled"
+                              title={`Cannot prepare level ${spell.level} spells. Maximum spell level: ${getSpellPreparationData()?.maxLevel || 'N/A'}`}
+                              disabled
+                            >
+                              🚫
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => editSpell(spell)}
