@@ -12,6 +12,7 @@ import ClassSection from './ClassSection';
 import DetailsSection from './DetailsSection';
 import CharacterSelector from './CharacterSelector';
 import { useCharacterCalculations } from '../hooks/useWWNCalculations';
+import { getSkillDefaultAttribute } from '../data/constants';
 import SaveLoadManager from '../utils/SaveLoadManager';
 
 const CharacterSheet = () => {
@@ -64,6 +65,13 @@ const CharacterSheet = () => {
       used: 0,
       quickLearnerTotal: 0,
       quickLearnerUsed: 0
+    },
+    
+    // Level progression tracking
+    advancement: {
+      appliedLevels: [], // Track which level choices have been applied
+      pendingChoices: {}, // Track pending focus/skill choices by level
+      levelOneComplete: false // Track if Level 1 creation is complete
     },
     
     // Equipment and Resources
@@ -185,6 +193,63 @@ const CharacterSheet = () => {
   // Use custom calculations hook
   const calculations = useCharacterCalculations(character, selectedClass, selectedAdventurerType, characterLevel);
 
+  // Skill Purchase System Functions
+  const getSkillPurchaseCost = (currentLevel) => {
+    // Level 0 costs 1 point, Level 1 costs 2 points, etc.
+    return currentLevel + 1;
+  };
+
+  const getMaxSkillLevel = (characterLevel) => {
+    if (characterLevel >= 9) return 4;
+    if (characterLevel >= 6) return 3;
+    if (characterLevel >= 3) return 2;
+    return 1;
+  };
+
+  const canPurchaseSkillLevel = (skillName, targetLevel, currentSkills, availablePoints) => {
+    const currentSkill = currentSkills.find(s => s.name === skillName);
+    const currentLevel = currentSkill ? currentSkill.level : -1;
+    
+    // Check if trying to purchase next level
+    if (targetLevel !== currentLevel + 1) return false;
+    
+    // Check character level restrictions
+    const maxLevel = getMaxSkillLevel(characterLevel);
+    if (targetLevel > maxLevel) return false;
+    
+    // Check if have enough skill points
+    const cost = getSkillPurchaseCost(targetLevel);
+    if (cost > availablePoints) return false;
+    
+    return true;
+  };
+
+  const purchaseSkillLevel = (skillName, targetLevel, isQuickLearner = false) => {
+    const cost = getSkillPurchaseCost(targetLevel);
+    const currentSkills = [...character.skills];
+    const currentSkill = currentSkills.find(s => s.name === skillName);
+    
+    if (currentSkill) {
+      // Update existing skill
+      currentSkill.level = targetLevel;
+      if (isQuickLearner !== undefined) {
+        currentSkill.usedQuickLearner = isQuickLearner;
+      }
+    } else {
+      // Add new skill
+      currentSkills.push({
+        name: skillName,
+        level: targetLevel,
+        notes: '',
+        selectedAttr: getSkillDefaultAttribute(skillName),
+        usedQuickLearner: isQuickLearner || false
+      });
+    }
+    
+    setCharacter(prev => ({ ...prev, skills: currentSkills }));
+    setHasUnsavedChanges(true);
+  };
+
   // Save/Load Functions
   const saveCharacter = (showConfirmation = true) => {
     const characterName = character.name || 'Unnamed Character';
@@ -281,6 +346,13 @@ const CharacterSheet = () => {
         used: 0,
         quickLearnerTotal: 0,
         quickLearnerUsed: 0
+      },
+      
+      // Level progression tracking
+      advancement: {
+        appliedLevels: [],
+        pendingChoices: {},
+        levelOneComplete: false
       },
       
       // Equipment and Resources
@@ -933,6 +1005,10 @@ const CharacterSheet = () => {
           onSkillsChange={(skills) => setCharacter(prev => ({ ...prev, skills }))}
           onFociChange={(foci) => setCharacter(prev => ({ ...prev, foci }))}
           onSkillPointsChange={(skillPoints) => setCharacter(prev => ({ ...prev, skillPoints }))}
+          onPurchaseSkillLevel={purchaseSkillLevel}
+          onGetSkillPurchaseCost={getSkillPurchaseCost}
+          onCanPurchaseSkillLevel={canPurchaseSkillLevel}
+          onGetMaxSkillLevel={getMaxSkillLevel}
         />
       )
     },
@@ -1010,6 +1086,42 @@ const CharacterSheet = () => {
           onHitPointsChange={(hp) => setCharacter(prev => ({ ...prev, hitPoints: hp }))}
           onExperienceChange={(exp) => setCharacter(prev => ({ ...prev, experience: exp }))}
           constitution={character.constitution}
+          // Character data integration
+          onSkillsChange={(skills) => {
+            setCharacter(prev => ({ ...prev, skills }));
+            setHasUnsavedChanges(true);
+          }}
+          onFociChange={(foci) => {
+            setCharacter(prev => ({ ...prev, foci }));
+            setHasUnsavedChanges(true);
+          }}
+          onAttributesChange={(attributes) => {
+            setCharacter(prev => ({
+              ...prev,
+              strength: attributes.strength || prev.strength,
+              dexterity: attributes.dexterity || prev.dexterity,
+              constitution: attributes.constitution || prev.constitution,
+              intelligence: attributes.intelligence || prev.intelligence,
+              wisdom: attributes.wisdom || prev.wisdom,
+              charisma: attributes.charisma || prev.charisma
+            }));
+            setHasUnsavedChanges(true);
+          }}
+          currentSkills={character.skills}
+          currentFoci={character.foci}
+          currentAttributes={{
+            strength: character.strength,
+            dexterity: character.dexterity,
+            constitution: character.constitution,
+            intelligence: character.intelligence,
+            wisdom: character.wisdom,
+            charisma: character.charisma
+          }}
+          advancement={character.advancement}
+          onAdvancementChange={(advancement) => {
+            setCharacter(prev => ({ ...prev, advancement }));
+            setHasUnsavedChanges(true);
+          }}
         />
       )
     },

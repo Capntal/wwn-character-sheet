@@ -44,13 +44,49 @@ const SkillsSection = ({
   selectedAdventurerType = '',
   onSkillsChange,
   onFociChange,
-  onSkillPointsChange
+  onSkillPointsChange,
+  // Skill purchase system props
+  onPurchaseSkillLevel,
+  onGetSkillPurchaseCost,
+  onCanPurchaseSkillLevel,
+  onGetMaxSkillLevel
 }) => {
   // Check if character has Quick Learner ability
   const hasQuickLearner = () => {
     if (selectedClass === 'expert') return true;
     if (selectedClass === 'adventurer' && (selectedAdventurerType === 'warrior-expert' || selectedAdventurerType === 'expert-mage')) return true;
     return false;
+  };
+
+  // Skill Purchase System Functions
+  const getSkillPurchaseCost = (currentLevel) => {
+    return onGetSkillPurchaseCost ? onGetSkillPurchaseCost(currentLevel) : currentLevel + 1;
+  };
+
+  const getMaxSkillLevel = () => {
+    return onGetMaxSkillLevel ? onGetMaxSkillLevel(characterLevel) : 1;
+  };
+
+  const canPurchaseSkillLevel = (skillName, targetLevel) => {
+    if (onCanPurchaseSkillLevel) {
+      const availableRegular = skillPoints.total - skillPoints.used;
+      const availableQuickLearner = skillPoints.quickLearnerTotal - skillPoints.quickLearnerUsed;
+      return onCanPurchaseSkillLevel(skillName, targetLevel, parentSkills, availableRegular);
+    }
+    return false;
+  };
+
+  const canPurchaseWithQuickLearner = (skillName, targetLevel) => {
+    if (!hasQuickLearner() || !onCanPurchaseSkillLevel) return false;
+    const availableQuickLearner = skillPoints.quickLearnerTotal - skillPoints.quickLearnerUsed;
+    const isNonCombat = NON_COMBAT_SKILLS.some(skill => skill.name === skillName);
+    return isNonCombat && onCanPurchaseSkillLevel(skillName, targetLevel, parentSkills, availableQuickLearner);
+  };
+
+  const purchaseSkillLevel = (skillName, targetLevel, useQuickLearner = false) => {
+    if (onPurchaseSkillLevel) {
+      onPurchaseSkillLevel(skillName, targetLevel, useQuickLearner);
+    }
   };
 
   const calculateSkillPointsFromArray = (skillsArray) => {
@@ -321,17 +357,9 @@ const SkillsSection = ({
               <div key={skill.name} className="skill-item">
                 <div className="skill-header">
                   <label>{skill.name}</label>
-                  <select
-                    value={currentSkill.level}
-                    onChange={(e) => handleSkillChange(skill.name, 'level', e.target.value)}
-                    className={isExceeded ? 'points-exceeded' : ''}
-                  >
-                    {[-1, 0, 1, 2, 3, 4].map(level => (
-                      <option key={level} value={level}>
-                        {skillLevelToText(level)}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="skill-level-display">
+                    Level: {skillLevelToText(currentSkill.level)}
+                  </div>
                 </div>
                 <div className="skill-details">
                   <select
@@ -356,25 +384,41 @@ const SkillsSection = ({
                     )}
                   </div>
                 </div>
-                {canUseQuickLearner && (
-                  <div className="quick-learner-toggle">
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={currentSkill.usedQuickLearner}
-                        onChange={() => toggleQuickLearnerUse(skill.name)}
-                      />
-                      Use Quick Learner Point
-                    </label>
-                  </div>
-                )}
-                <input
-                  type="text"
-                  placeholder="Notes..."
-                  value={currentSkill.notes || ''}
-                  onChange={(e) => handleSkillChange(skill.name, 'notes', e.target.value)}
-                  className="skill-notes"
-                />
+                <div className="skill-purchase-section">
+                  {currentSkill.level < getMaxSkillLevel() && (
+                    <div className="purchase-options">
+                      <div className="purchase-cost">
+                        Next Level Cost: {getSkillPurchaseCost(currentSkill.level + 1)} pts
+                      </div>
+                      <div className="purchase-buttons">
+                        <button
+                          className="purchase-btn regular-purchase"
+                          onClick={() => purchaseSkillLevel(skill.name, currentSkill.level + 1, false)}
+                          disabled={!canPurchaseSkillLevel(skill.name, currentSkill.level + 1)}
+                          title={!canPurchaseSkillLevel(skill.name, currentSkill.level + 1) ? 
+                            `Cannot purchase: ${currentSkill.level + 1 > getMaxSkillLevel() ? 'Character level too low' : 'Not enough skill points'}` : 
+                            `Purchase level ${currentSkill.level + 1} for ${getSkillPurchaseCost(currentSkill.level + 1)} skill points`}
+                        >
+                          Buy Level {currentSkill.level + 1}
+                        </button>
+                        {canUseQuickLearner && canPurchaseWithQuickLearner(skill.name, currentSkill.level + 1) && (
+                          <button
+                            className="purchase-btn quick-learner-purchase"
+                            onClick={() => purchaseSkillLevel(skill.name, currentSkill.level + 1, true)}
+                            title={`Purchase level ${currentSkill.level + 1} using Quick Learner point`}
+                          >
+                            Buy w/ Quick Learner
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                  {currentSkill.level >= getMaxSkillLevel() && (
+                    <div className="max-level-indicator">
+                      Maximum level for character level {characterLevel}
+                    </div>
+                  )}
+                </div>
               </div>
             );
           })}

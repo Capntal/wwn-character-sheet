@@ -30,19 +30,19 @@ export const ATTRIBUTE_DISPLAY_NAMES = {
 // ===== SKILLS =====
 
 export const COMBAT_SKILLS = [
-  { name: 'Magic', defaultAttr: 'wisdom' },
+  { name: 'Magic', defaultAttr: 'intelligence' },
   { name: 'Punch', defaultAttr: 'strength' },
   { name: 'Shoot', defaultAttr: 'dexterity' },
   { name: 'Stab', defaultAttr: 'dexterity' }
 ];
 
 export const NON_COMBAT_SKILLS = [
-  { name: 'Administer', defaultAttr: 'wisdom' },
+  { name: 'Administer', defaultAttr: 'intelligence' },
   { name: 'Connect', defaultAttr: 'charisma' },
   { name: 'Convince', defaultAttr: 'charisma' },
   { name: 'Craft', defaultAttr: 'intelligence' },
   { name: 'Exert', defaultAttr: 'constitution' },
-  { name: 'Heal', defaultAttr: 'intelligence' },
+  { name: 'Heal', defaultAttr: 'wisdom' },
   { name: 'Know', defaultAttr: 'intelligence' },
   { name: 'Lead', defaultAttr: 'charisma' },
   { name: 'Notice', defaultAttr: 'wisdom' },
