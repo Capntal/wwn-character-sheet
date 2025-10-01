@@ -889,6 +889,95 @@
   font-size: 0.9rem;
 }
 
+/* Skill Management Section Styles */
+.skill-management-section {
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+
+.skill-management-section h3 {
+  margin: 0 0 1rem 0;
+  color: #333;
+}
+
+.skill-points-display {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background: rgba(76, 175, 80, 0.1);
+  border: 1px solid rgba(76, 175, 80, 0.3);
+  border-radius: 4px;
+}
+
+.points-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 100px;
+}
+
+.points-info.quick-learner {
+  background: rgba(255, 152, 0, 0.1);
+  border-radius: 4px;
+  padding: 0.5rem;
+}
+
+.points-label {
+  font-size: 0.85rem;
+  color: #666;
+  font-weight: 500;
+  margin-bottom: 0.25rem;
+}
+
+.points-value {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #333;
+}
+
+.skill-management-actions {
+  text-align: center;
+}
+
+.reset-skills-btn {
+  padding: 0.75rem 1.5rem;
+  background: linear-gradient(145deg, #ff9800, #f57c00);
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.reset-skills-btn:hover:not(:disabled) {
+  background: linear-gradient(145deg, #f57c00, #ef6c00);
+  transform: translateY(-1px);
+}
+
+.reset-skills-btn:disabled {
+  background: #ccc;
+  color: #666;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.reset-explanation {
+  margin-top: 0.75rem;
+  color: #666;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
 /* Level completion states */
 .level-complete-banner {
   background: linear-gradient(145deg, #4caf50, #388e3c);

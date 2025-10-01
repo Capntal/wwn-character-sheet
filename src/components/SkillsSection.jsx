@@ -89,46 +89,10 @@ const SkillsSection = ({
     }
   };
 
-  const calculateSkillPointsFromArray = (skillsArray) => {
-    const regular = skillsArray
-      .filter(skill => COMBAT_SKILLS.some(cs => cs.name === skill.name) && skill.level >= 0)
-      .reduce((total, skill) => total + (skill.level + 1), 0) +
-      skillsArray
-      .filter(skill => NON_COMBAT_SKILLS.some(ncs => ncs.name === skill.name) && skill.level >= 0 && !skill.usedQuickLearner)
-      .reduce((total, skill) => total + (skill.level + 1), 0);
-    
-    const quickLearner = skillsArray
-      .filter(skill => NON_COMBAT_SKILLS.some(ncs => ncs.name === skill.name) && skill.level >= 0 && skill.usedQuickLearner)
-      .reduce((total, skill) => total + (skill.level + 1), 0);
-    
-    return { regular, quickLearner };
-  };
 
-  // Initialize skill points from parent or calculate if needed
-  const [skillPoints, setSkillPoints] = useState(() => {
-    const calculateProperTotal = (level) => 4 + ((level - 1) * 3);
-    const properTotal = calculateProperTotal(characterLevel);
-    const quickLearnerTotal = hasQuickLearner() ? characterLevel : 0;
-    
-    if (parentSkillPoints.total === 0 && parentSkillPoints.used === 0 && parentSkills.length > 0) {
-      // Calculate initial values if parent state is empty but skills exist
-      const { regular, quickLearner } = calculateSkillPointsFromArray(parentSkills);
-      return {
-        total: properTotal,
-        used: regular,
-        quickLearnerTotal: quickLearnerTotal,
-        quickLearnerUsed: quickLearner
-      };
-    }
-    
-    // Make sure we have the correct totals even if parent has wrong values
-    return {
-      ...parentSkillPoints,
-      total: properTotal,
-      quickLearnerTotal: quickLearnerTotal,
-      quickLearnerUsed: parentSkillPoints.quickLearnerUsed || 0
-    };
-  });
+
+  // Use skill points directly from parent (advancement system)
+  const skillPoints = parentSkillPoints;
 
   // Convert array format to object format for internal use
   const [skillsState, setSkillsState] = useState(() => {
@@ -150,7 +114,8 @@ const SkillsSection = ({
           level: skill.level ?? -1,
           notes: skill.notes || '',
           selectedAttr: skill.selectedAttr || getSkillDefaultAttribute(skill.name),
-          usedQuickLearner: skill.usedQuickLearner || false
+          usedQuickLearner: skill.usedQuickLearner || false,
+          source: skill.source || 'manual' // Preserve source information
         };
       }
     });
@@ -162,21 +127,7 @@ const SkillsSection = ({
   const [fociState, setFociState] = useState(parentFoci);
   const [isFocusModalOpen, setIsFocusModalOpen] = useState(false);
 
-  // Update skill points when character level changes
-  useEffect(() => {
-    const properTotal = calculateProperSkillPoints(characterLevel);
-    const quickLearnerTotal = hasQuickLearner() ? characterLevel : 0;
-    
-    if (skillPoints.total !== properTotal || skillPoints.quickLearnerTotal !== quickLearnerTotal) {
-      const newSkillPoints = {
-        ...skillPoints,
-        total: properTotal,
-        quickLearnerTotal: quickLearnerTotal
-      };
-      setSkillPoints(newSkillPoints);
-      onSkillPointsChange?.(newSkillPoints);
-    }
-  }, [characterLevel, selectedClass, selectedAdventurerType]);
+  // Skill points are now used directly from parent (advancement system)
 
   // Sync internal state when parent skills change (e.g., from tradition bonuses)
   useEffect(() => {
@@ -190,7 +141,8 @@ const SkillsSection = ({
             level: skill.level ?? -1,
             notes: skill.notes || '',
             selectedAttr: skill.selectedAttr || getSkillDefaultAttribute(skill.name),
-            usedQuickLearner: skill.usedQuickLearner || false
+            usedQuickLearner: skill.usedQuickLearner || false,
+            source: skill.source || 'manual' // Preserve source information
           };
         }
       });
@@ -199,35 +151,10 @@ const SkillsSection = ({
     });
   }, [parentSkills]);
 
-  // Calculate proper skill points based on character level
-  const calculateProperSkillPoints = (level) => {
-    // Level 1: 4 points, then +3 points per additional level
-    return 4 + ((level - 1) * 3);
-  };
-
   // Update parent state when skills change
   const setSkills = (updater) => {
     setSkillsState(prevSkills => {
       const newSkills = typeof updater === 'function' ? updater(prevSkills) : updater;
-      
-      // Calculate new skill points
-      const { regular, quickLearner } = calculateSkillPoints(newSkills);
-      const properTotal = calculateProperSkillPoints(characterLevel);
-      const quickLearnerTotal = hasQuickLearner() ? characterLevel : 0;
-      
-      const newSkillPoints = {
-        ...skillPoints,
-        used: regular,
-        total: properTotal,
-        quickLearnerUsed: quickLearner,
-        quickLearnerTotal: quickLearnerTotal
-      };
-      
-      // Update local skill points
-      setSkillPoints(newSkillPoints);
-      
-      // Update parent skill points
-      onSkillPointsChange?.(newSkillPoints);
       
       // Convert to array format and notify parent
       const skillsArray = Object.entries(newSkills)
@@ -237,7 +164,8 @@ const SkillsSection = ({
           level: data.level,
           notes: data.notes,
           selectedAttr: data.selectedAttr,
-          usedQuickLearner: data.usedQuickLearner
+          usedQuickLearner: data.usedQuickLearner,
+          source: data.source || 'manual' // Preserve source tracking
         }));
       onSkillsChange?.(skillsArray);
       return newSkills;
@@ -267,20 +195,7 @@ const SkillsSection = ({
     }
   };
 
-  const calculateSkillPoints = (skills) => {
-    const regular = Object.entries(skills)
-      .filter(([name, skill]) => skill.level >= 0 && (
-        COMBAT_SKILLS.some(cs => cs.name === name) || 
-        (NON_COMBAT_SKILLS.some(ncs => ncs.name === name) && !skill.usedQuickLearner)
-      ))
-      .reduce((total, [_, skill]) => total + (skill.level + 1), 0);
-    
-    const quickLearner = Object.entries(skills)
-      .filter(([name, skill]) => skill.level >= 0 && NON_COMBAT_SKILLS.some(ncs => ncs.name === name) && skill.usedQuickLearner)
-      .reduce((total, [_, skill]) => total + (skill.level + 1), 0);
-    
-    return { regular, quickLearner };
-  };
+
 
   const handleSkillChange = (skillName, field, value) => {
     setSkills(prev => {
@@ -437,7 +352,7 @@ const SkillsSection = ({
             <div className="skill-points-calculation">
               <span className="skill-points-total">{skillPoints.total}</span>
               <span className="skill-points-formula">
-                (Level {characterLevel}: {characterLevel === 1 ? '4 base' : `4 base + ${(characterLevel - 1) * 3} for levels 2-${characterLevel}`})
+                (From advancement tab - includes level progression and character creation)
               </span>
             </div>
           </div>

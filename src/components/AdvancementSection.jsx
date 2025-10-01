@@ -44,7 +44,8 @@ const AdvancementSection = ({
   currentAttributes = {},
   // Advancement state
   advancement = { appliedLevels: [], pendingChoices: {}, levelOneComplete: false },
-  onAdvancementChange
+  onAdvancementChange,
+  onSkillReset
 }) => {
   const [experiencePoints, setExperiencePoints] = useState(0);
   const [advancementStyle, setAdvancementStyle] = useState('fast');
@@ -372,7 +373,8 @@ const AdvancementSection = ({
             level: level,
             notes: '',
             selectedAttr: skillData.defaultAttr,
-            usedQuickLearner: false
+            usedQuickLearner: false,
+            source: 'character-creation' // Mark as from character creation
           });
         }
       }
@@ -549,7 +551,53 @@ const AdvancementSection = ({
           </p>
         )}
       </div>
+      <div className="skill-management-section">
+        <h3>Skill Point Management</h3>
+        <div className="skill-points-display">
+          <div className="points-info">
+            <span className="points-label">Available:</span>
+            <span className="points-value">{advancement.skillPointsAvailable || 0}</span>
+          </div>
+          <div className="points-info">
+            <span className="points-label">Spent:</span>
+            <span className="points-value">{advancement.skillPointsSpent || 0}</span>
+          </div>
+          <div className="points-info">
+            <span className="points-label">Remaining:</span>
+            <span className="points-value">{(advancement.skillPointsAvailable || 0) - (advancement.skillPointsSpent || 0)}</span>
+          </div>
+          {advancement.quickLearnerAvailable > 0 && (
+            <>
+              <div className="points-info quick-learner">
+                <span className="points-label">Quick Learner Available:</span>
+                <span className="points-value">{advancement.quickLearnerAvailable}</span>
+              </div>
+              <div className="points-info quick-learner">
+                <span className="points-label">Quick Learner Spent:</span>
+                <span className="points-value">{advancement.quickLearnerSpent || 0}</span>
+              </div>
+            </>
+          )}
+        </div>
+        <div className="skill-management-actions">
+          <button
+            onClick={onSkillReset}
+            className="reset-skills-btn"
+            disabled={!advancement.skillPointsSpent && !advancement.quickLearnerSpent}
+            title={!advancement.skillPointsSpent && !advancement.quickLearnerSpent ? 
+              'No purchased skills to reset' : 
+              'Reset all purchased skills and refund skill points'}
+          >
+            🔄 Reset Purchased Skills
+          </button>
+          <p className="reset-explanation">
+            This will reset all purchased skills to refund your skill points. Skills from character creation, 
+            class abilities, and magical traditions will be preserved.
+          </p>
+        </div>
+      </div>
 
+      <div className="level-xp-section">
       <div className="level-xp-section">
         <div className="advancement-style-selector">
           <label>Advancement Style:</label>
@@ -912,26 +960,26 @@ const AdvancementSection = ({
                         <div className="choice-buttons">
                           {levelData.fociPicks && (
                             <button 
-                              className={`choice-btn ${isLevelApplied(targetLevel) ? 'completed' : 'available'}`}
+                              className={`choice-btn ${isLevelApplied(levelNum) ? 'completed' : 'available'}`}
                               type="button"
-                              onClick={() => handleFocusChoice(targetLevel, levelData.fociPicks)}
-                              disabled={isLevelApplied(targetLevel)}
+                              onClick={() => handleFocusChoice(levelNum, levelData.fociPicks)}
+                              disabled={isLevelApplied(levelNum)}
                             >
-                              {isLevelApplied(targetLevel) ? '✓ Focus Chosen' : `Choose Focus: ${levelData.fociPicks}`}
+                              {isLevelApplied(levelNum) ? '✓ Focus Chosen' : `Choose Focus: ${levelData.fociPicks}`}
                             </button>
                           )}
                           {(levelData?.skillPoints || 0) > 0 && (
                             <button 
-                              className={`choice-btn ${isLevelApplied(targetLevel) ? 'completed' : 'available'}`}
+                              className={`choice-btn ${isLevelApplied(levelNum) ? 'completed' : 'available'}`}
                               type="button"
-                              onClick={() => handleSkillPointSpending(targetLevel, levelData.skillPoints)}
-                              disabled={isLevelApplied(targetLevel)}
+                              onClick={() => handleSkillPointSpending(levelNum, levelData.skillPoints)}
+                              disabled={isLevelApplied(levelNum)}
                             >
-                              {isLevelApplied(targetLevel) ? '✓ Skill Points Used' : `Spend ${levelData.skillPoints} Skill Points`}
+                              {isLevelApplied(levelNum) ? '✓ Skill Points Used' : `Spend ${levelData.skillPoints} Skill Points`}
                             </button>
                           )}
                         </div>
-                        {isLevelApplied(targetLevel) && (
+                        {isLevelApplied(levelNum) && (
                           <p className="level-complete-notice">
                             All choices for this level have been applied.
                           </p>
@@ -958,8 +1006,9 @@ const AdvancementSection = ({
             </ul>
           </div>
         )}
+      </div>
 
-        {/* Growth & Learning Tables Modal */}
+      {/* Growth & Learning Tables Modal */}
         {isGrowthLearningModalOpen && (
           <div className="modal-overlay">
             <div className="growth-learning-modal">

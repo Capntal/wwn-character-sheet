@@ -71,7 +71,12 @@ const CharacterSheet = () => {
     advancement: {
       appliedLevels: [], // Track which level choices have been applied
       pendingChoices: {}, // Track pending focus/skill choices by level
-      levelOneComplete: false // Track if Level 1 creation is complete
+      levelOneComplete: false, // Track if Level 1 creation is complete
+      // Skill point management
+      skillPointsAvailable: 0, // Total skill points available from levels
+      skillPointsSpent: 0, // Points spent through purchases
+      quickLearnerAvailable: 0, // Quick learner points available
+      quickLearnerSpent: 0 // Quick learner points spent
     },
     
     // Equipment and Resources
@@ -206,7 +211,7 @@ const CharacterSheet = () => {
     return 1;
   };
 
-  const canPurchaseSkillLevel = (skillName, targetLevel, currentSkills, availablePoints) => {
+  const canPurchaseSkillLevel = (skillName, targetLevel, currentSkills, availablePoints, isQuickLearner = false) => {
     const currentSkill = currentSkills.find(s => s.name === skillName);
     const currentLevel = currentSkill ? currentSkill.level : -1;
     
@@ -217,9 +222,13 @@ const CharacterSheet = () => {
     const maxLevel = getMaxSkillLevel(characterLevel);
     if (targetLevel > maxLevel) return false;
     
-    // Check if have enough skill points
+    // Check if have enough skill points from advancement system
     const cost = getSkillPurchaseCost(targetLevel);
-    if (cost > availablePoints) return false;
+    const actualAvailablePoints = isQuickLearner ? 
+      character.advancement.quickLearnerAvailable - character.advancement.quickLearnerSpent :
+      character.advancement.skillPointsAvailable - character.advancement.skillPointsSpent;
+      
+    if (cost > actualAvailablePoints) return false;
     
     return true;
   };
@@ -229,12 +238,21 @@ const CharacterSheet = () => {
     const currentSkills = [...character.skills];
     const currentSkill = currentSkills.find(s => s.name === skillName);
     
+    // Check if we have enough points
+    const availablePoints = isQuickLearner ? 
+      character.advancement.quickLearnerAvailable - character.advancement.quickLearnerSpent :
+      character.advancement.skillPointsAvailable - character.advancement.skillPointsSpent;
+      
+    if (cost > availablePoints) {
+      alert(`Not enough ${isQuickLearner ? 'Quick Learner' : 'skill'} points! Need ${cost}, have ${availablePoints}.`);
+      return;
+    }
+    
     if (currentSkill) {
       // Update existing skill
       currentSkill.level = targetLevel;
-      if (isQuickLearner !== undefined) {
-        currentSkill.usedQuickLearner = isQuickLearner;
-      }
+      currentSkill.usedQuickLearner = isQuickLearner;
+      currentSkill.source = 'purchased'; // Mark as purchased
     } else {
       // Add new skill
       currentSkills.push({
@@ -242,12 +260,54 @@ const CharacterSheet = () => {
         level: targetLevel,
         notes: '',
         selectedAttr: getSkillDefaultAttribute(skillName),
-        usedQuickLearner: isQuickLearner || false
+        usedQuickLearner: isQuickLearner || false,
+        source: 'purchased' // Mark as purchased
       });
     }
     
-    setCharacter(prev => ({ ...prev, skills: currentSkills }));
+    // Update spent points
+    const newAdvancement = {
+      ...character.advancement,
+      [isQuickLearner ? 'quickLearnerSpent' : 'skillPointsSpent']: 
+        character.advancement[isQuickLearner ? 'quickLearnerSpent' : 'skillPointsSpent'] + cost
+    };
+    
+    setCharacter(prev => ({ 
+      ...prev, 
+      skills: currentSkills,
+      advancement: newAdvancement
+    }));
     setHasUnsavedChanges(true);
+  };
+
+  // Skill Reset Function
+  const resetSkillsToLevel1 = () => {
+    const confirmed = window.confirm(
+      'This will reset all purchased skills back to Level 1 and refund your skill points. ' +
+      'Skills from character creation, class abilities, and magical traditions will be preserved. ' +
+      'Are you sure you want to continue?'
+    );
+    
+    if (!confirmed) return;
+    
+    // Filter skills to keep only non-purchased ones
+    const preservedSkills = character.skills.filter(skill => skill.source !== 'purchased');
+    
+    // Reset advancement skill point spending
+    const resetAdvancement = {
+      ...character.advancement,
+      skillPointsSpent: 0,
+      quickLearnerSpent: 0
+    };
+    
+    setCharacter(prev => ({
+      ...prev,
+      skills: preservedSkills,
+      advancement: resetAdvancement
+    }));
+    
+    setHasUnsavedChanges(true);
+    alert('Skills reset successfully! Your skill points have been refunded.');
   };
 
   // Save/Load Functions
@@ -348,14 +408,16 @@ const CharacterSheet = () => {
         quickLearnerUsed: 0
       },
       
-      // Level progression tracking
-      advancement: {
-        appliedLevels: [],
-        pendingChoices: {},
-        levelOneComplete: false
-      },
-      
-      // Equipment and Resources
+        // Level progression tracking
+        advancement: {
+          appliedLevels: [],
+          pendingChoices: {},
+          levelOneComplete: false,
+          skillPointsAvailable: 0,
+          skillPointsSpent: 0,
+          quickLearnerAvailable: 0,
+          quickLearnerSpent: 0
+        },      // Equipment and Resources
       inventory: {
         currency: {
           silver: 0,
@@ -607,23 +669,7 @@ const CharacterSheet = () => {
     });
   }, [selectedClass, selectedAdventurerType]);
 
-  // Automatically calculate skill points based on level
-  useEffect(() => {
-    const newTotal = calculations.skillPointsTotal;
-    
-    setCharacter(prev => {
-      if (prev.skillPoints.total !== newTotal) {
-        return {
-          ...prev,
-          skillPoints: {
-            ...prev.skillPoints,
-            total: newTotal
-          }
-        };
-      }
-      return prev;
-    });
-  }, [calculations.skillPointsTotal]);
+  // Note: Skill points are now managed by the advancement system
 
   // Add useEffect to automatically update base attack bonus when class or level changes
   useEffect(() => {
@@ -640,6 +686,25 @@ const CharacterSheet = () => {
       }));
     }
   }, [calculations.baseAttackBonus, character.combatStats.baseAttackBonus]);
+
+  // Update advancement skill points when level changes
+  useEffect(() => {
+    // Calculate skill points based on WWN rules
+    // Level 1: 0 skill points (uses character creation choices instead)
+    // Level 2+: 3 skill points per level after 1
+    const calculatedSkillPoints = characterLevel === 1 ? 0 : (characterLevel - 1) * 3;
+    
+    // Only update if the calculated value differs from current
+    if (character.advancement.skillPointsAvailable !== calculatedSkillPoints) {
+      setCharacter(prevChar => ({
+        ...prevChar,
+        advancement: {
+          ...prevChar.advancement,
+          skillPointsAvailable: calculatedSkillPoints
+        }
+      }));
+    }
+  }, [characterLevel, character.advancement.skillPointsAvailable]);
 
   // Add useEffect to automatically update initiative based on dexterity modifier
   useEffect(() => {
@@ -998,13 +1063,17 @@ const CharacterSheet = () => {
           }}
           skills={character.skills}
           foci={character.foci}
-          skillPoints={character.skillPoints}
+          skillPoints={{
+            total: character.advancement.skillPointsAvailable || 0,
+            used: character.advancement.skillPointsSpent || 0,
+            quickLearnerTotal: character.advancement.quickLearnerAvailable || 0,
+            quickLearnerUsed: character.advancement.quickLearnerSpent || 0
+          }}
           characterLevel={characterLevel}
           selectedClass={selectedClass}
           selectedAdventurerType={selectedAdventurerType}
           onSkillsChange={(skills) => setCharacter(prev => ({ ...prev, skills }))}
           onFociChange={(foci) => setCharacter(prev => ({ ...prev, foci }))}
-          onSkillPointsChange={(skillPoints) => setCharacter(prev => ({ ...prev, skillPoints }))}
           onPurchaseSkillLevel={purchaseSkillLevel}
           onGetSkillPurchaseCost={getSkillPurchaseCost}
           onCanPurchaseSkillLevel={canPurchaseSkillLevel}
@@ -1122,6 +1191,7 @@ const CharacterSheet = () => {
             setCharacter(prev => ({ ...prev, advancement }));
             setHasUnsavedChanges(true);
           }}
+          onSkillReset={resetSkillsToLevel1}
         />
       )
     },
