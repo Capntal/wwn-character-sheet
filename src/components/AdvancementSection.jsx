@@ -45,7 +45,8 @@ const AdvancementSection = ({
   // Advancement state
   advancement = { appliedLevels: [], pendingChoices: {}, levelOneComplete: false },
   onAdvancementChange,
-  onSkillReset
+  onSkillReset,
+  onNavigateToFoci
 }) => {
   const [experiencePoints, setExperiencePoints] = useState(0);
   const [advancementStyle, setAdvancementStyle] = useState('fast');
@@ -457,28 +458,15 @@ const AdvancementSection = ({
 
   // Higher Level Advancement Handlers
   const handleFocusChoice = (targetLevel, focusType) => {
-    // Open focus selection modal - this would integrate with existing FocusModal
-    // For now, show alert
-    alert(`Choose a ${focusType} focus for level ${targetLevel}. This will integrate with the existing focus selection system.`);
-  };
-
-  const handleSkillPointSpending = (targetLevel, points) => {
-    // This integrates with the skill purchase system we implemented earlier
-    alert(`You have ${points} skill points to spend for level ${targetLevel}. Use the Skills tab to purchase skill levels.`);
-    
-    // Mark level as having available skill points
-    const newAdvancement = {
-      ...advancement,
-      pendingChoices: {
-        ...advancement.pendingChoices,
-        [targetLevel]: {
-          ...advancement.pendingChoices[targetLevel],
-          skillPoints: points,
-          skillPointsUsed: false
-        }
-      }
-    };
-    onAdvancementChange?.(newAdvancement);
+    // Navigate to Skills & Foci tab with informative message
+    if (onNavigateToFoci) {
+      onNavigateToFoci();
+      
+      // Show a brief alert to explain what to do
+      setTimeout(() => {
+        alert(`Level ${targetLevel} Focus Selection\n\nYou need to choose a ${focusType} focus for reaching level ${targetLevel}.\n\nUse the foci section below to either:\n• Add a new focus at level 1\n• Increase an existing focus to the next level\n\nRemember: You can only have one instance of each focus.`);
+      }, 100); // Small delay to ensure tab switch completes first
+    }
   };
 
   // Check if a level has been applied
@@ -954,7 +942,7 @@ const AdvancementSection = ({
                     )}
                     
                     {/* Level-up choices for higher levels */}
-                    {!isFirstLevel && isUnlocked && (levelData?.fociPicks || (levelData?.skillPoints > 0)) && (
+                    {!isFirstLevel && isUnlocked && levelData?.fociPicks && (
                       <div className="level-choices">
                         <h6>Level-up Choices:</h6>
                         <div className="choice-buttons">
@@ -964,18 +952,11 @@ const AdvancementSection = ({
                               type="button"
                               onClick={() => handleFocusChoice(levelNum, levelData.fociPicks)}
                               disabled={isLevelApplied(levelNum)}
+                              title={isLevelApplied(levelNum) ? 
+                                'Focus has been chosen for this level' : 
+                                `Go to Skills & Foci tab to choose a ${levelData.fociPicks} focus for level ${levelNum}`}
                             >
-                              {isLevelApplied(levelNum) ? '✓ Focus Chosen' : `Choose Focus: ${levelData.fociPicks}`}
-                            </button>
-                          )}
-                          {(levelData?.skillPoints || 0) > 0 && (
-                            <button 
-                              className={`choice-btn ${isLevelApplied(levelNum) ? 'completed' : 'available'}`}
-                              type="button"
-                              onClick={() => handleSkillPointSpending(levelNum, levelData.skillPoints)}
-                              disabled={isLevelApplied(levelNum)}
-                            >
-                              {isLevelApplied(levelNum) ? '✓ Skill Points Used' : `Spend ${levelData.skillPoints} Skill Points`}
+                              {isLevelApplied(levelNum) ? '✓ Focus Chosen' : `Go Choose ${levelData.fociPicks} Focus →`}
                             </button>
                           )}
                         </div>

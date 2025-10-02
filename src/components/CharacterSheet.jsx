@@ -1192,6 +1192,7 @@ const CharacterSheet = () => {
             setHasUnsavedChanges(true);
           }}
           onSkillReset={resetSkillsToLevel1}
+          onNavigateToFoci={() => setActiveTab('skills')}
         />
       )
     },
