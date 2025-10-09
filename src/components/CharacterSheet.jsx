@@ -199,9 +199,19 @@ const CharacterSheet = () => {
   const calculations = useCharacterCalculations(character, selectedClass, selectedAdventurerType, characterLevel);
 
   // Skill Purchase System Functions
-  const getSkillPurchaseCost = (currentLevel) => {
-    // Level 0 costs 1 point, Level 1 costs 2 points, etc.
-    return currentLevel + 1;
+  const getSkillPurchaseCost = (currentLevel, skillName = null) => {
+    // Base cost: Level 0 costs 1 point, Level 1 costs 2 points, etc.
+    let baseCost = currentLevel + 1;
+    
+    // Apply focus discount for level-2+ skills
+    if (skillName && currentLevel >= 2) {
+      const skill = character.skills.find(s => s.name === skillName);
+      if (skill && skill.focusDiscount) {
+        baseCost = Math.max(1, baseCost - skill.focusDiscount);
+      }
+    }
+    
+    return baseCost;
   };
 
   const getMaxSkillLevel = (characterLevel) => {
@@ -223,7 +233,7 @@ const CharacterSheet = () => {
     if (targetLevel > maxLevel) return false;
     
     // Check if have enough skill points from advancement system
-    const cost = getSkillPurchaseCost(targetLevel);
+    const cost = getSkillPurchaseCost(targetLevel, skillName);
     const actualAvailablePoints = isQuickLearner ? 
       character.advancement.quickLearnerAvailable - character.advancement.quickLearnerSpent :
       character.advancement.skillPointsAvailable - character.advancement.skillPointsSpent;
@@ -234,7 +244,7 @@ const CharacterSheet = () => {
   };
 
   const purchaseSkillLevel = (skillName, targetLevel, isQuickLearner = false) => {
-    const cost = getSkillPurchaseCost(targetLevel);
+    const cost = getSkillPurchaseCost(targetLevel, skillName);
     const currentSkills = [...character.skills];
     const currentSkill = currentSkills.find(s => s.name === skillName);
     
@@ -253,6 +263,13 @@ const CharacterSheet = () => {
       currentSkill.level = targetLevel;
       currentSkill.usedQuickLearner = isQuickLearner;
       currentSkill.source = 'purchased'; // Mark as purchased
+      
+      // If focus discount was applied, reduce remaining discount
+      if (currentSkill.focusDiscount && targetLevel >= 2) {
+        const baseCost = targetLevel; // Cost without discount
+        const discountUsed = baseCost - cost;
+        currentSkill.focusDiscount = Math.max(0, currentSkill.focusDiscount - discountUsed);
+      }
     } else {
       // Add new skill
       currentSkills.push({
@@ -308,6 +325,89 @@ const CharacterSheet = () => {
     
     setHasUnsavedChanges(true);
     alert('Skills reset successfully! Your skill points have been refunded.');
+  };
+
+  // Focus Bonus Application Function
+  const applyFocusBonusesToSkills = (foci, currentSkills = character.skills) => {
+    // Start with non-focus-bonus skills to avoid duplicates, but preserve focus_purchased skills
+    const baseSkills = currentSkills.filter(skill => skill.source !== 'focus_bonus');
+    const updatedSkills = [...baseSkills];
+    
+    // Collect all skill bonuses from foci
+    const skillBonuses = {};
+    foci.forEach(focus => {
+      if (focus.bonuses && Array.isArray(focus.bonuses)) {
+        focus.bonuses.forEach(bonus => {
+          if (bonus.type === 'skill' && bonus.target && bonus.value) {
+            const skillName = bonus.target;
+            if (!skillBonuses[skillName]) {
+              skillBonuses[skillName] = 0;
+            }
+            skillBonuses[skillName] += bonus.value;
+          }
+        });
+      }
+    });
+    
+    // Apply bonuses to each skill
+    Object.entries(skillBonuses).forEach(([skillName, totalBonusPoints]) => {
+      let existingSkill = updatedSkills.find(s => s.name === skillName);
+      let currentLevel = existingSkill ? existingSkill.level : -1;
+      let remainingBonusPoints = totalBonusPoints;
+      
+      // Cannot apply focus bonuses to level-4 skills
+      if (currentLevel >= 4) {
+        return;
+      }
+      
+      // Create skill if it doesn't exist
+      if (!existingSkill) {
+        existingSkill = {
+          name: skillName,
+          level: -1,
+          selectedAttr: getSkillDefaultAttribute(skillName),
+          source: 'focus_bonus',
+          notes: 'Gained from focus'
+        };
+        updatedSkills.push(existingSkill);
+        currentLevel = -1;
+      }
+      
+      // Simulate "purchasing" skill levels with focus bonus points
+      // Each focus bonus point acts like spending up to 3 skill points
+      let newLevel = currentLevel;
+      let totalPointsSpent = 0;
+      
+      while (remainingBonusPoints > 0 && newLevel < 4) {
+        const nextLevel = newLevel + 1;
+        const costForNextLevel = nextLevel; // Level 0 costs 1, Level 1 costs 2, etc.
+        const pointsNeededFromBonus = Math.min(costForNextLevel, 3); // Focus can cover up to 3 points
+        
+        if (costForNextLevel <= 3) {
+          // Focus bonus can fully purchase this level
+          newLevel = nextLevel;
+          totalPointsSpent += costForNextLevel;
+          remainingBonusPoints -= 1; // Use 1 bonus point
+        } else {
+          // Skill cost > 3, provide discount instead
+          break;
+        }
+      }
+      
+      // Update skill level and source
+      existingSkill.level = newLevel;
+      if (newLevel > currentLevel) {
+        existingSkill.source = 'focus_bonus';
+      }
+      
+      // If there are remaining bonus points and we can't purchase more levels,
+      // convert remaining points to discount (3 points per bonus point)
+      if (remainingBonusPoints > 0 && newLevel < 4) {
+        existingSkill.focusDiscount = remainingBonusPoints * 3;
+      }
+    });
+    
+    return updatedSkills;
   };
 
   // Save/Load Functions
@@ -1161,7 +1261,10 @@ const CharacterSheet = () => {
             setHasUnsavedChanges(true);
           }}
           onFociChange={(foci) => {
-            setCharacter(prev => ({ ...prev, foci }));
+            setCharacter(prev => {
+              const updatedSkills = applyFocusBonusesToSkills(foci, prev.skills);
+              return { ...prev, foci, skills: updatedSkills };
+            });
             setHasUnsavedChanges(true);
           }}
           onAttributesChange={(attributes) => {

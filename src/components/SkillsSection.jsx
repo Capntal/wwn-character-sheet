@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import './SkillsSection.css';
 import FocusModal from './FocusModal';
 import { calculateAttributeModifier } from '../hooks/useWWNCalculations';
@@ -59,8 +59,8 @@ const SkillsSection = ({
   };
 
   // Skill Purchase System Functions
-  const getSkillPurchaseCost = (currentLevel) => {
-    return onGetSkillPurchaseCost ? onGetSkillPurchaseCost(currentLevel) : currentLevel + 1;
+  const getSkillPurchaseCost = (currentLevel, skillName = null) => {
+    return onGetSkillPurchaseCost ? onGetSkillPurchaseCost(currentLevel, skillName) : currentLevel + 1;
   };
 
   const getMaxSkillLevel = () => {
@@ -176,12 +176,24 @@ const SkillsSection = ({
   const setFoci = (updater) => {
     setFociState(prevFoci => {
       const newFoci = typeof updater === 'function' ? updater(prevFoci) : updater;
-      // Only include named foci when updating parent
-      const validFoci = newFoci.filter(focus => focus.name.trim());
-      onFociChange?.(validFoci);
       return newFoci;
     });
   };
+
+  // Notify parent when foci change (in useEffect to avoid setState during render)
+  const prevFociRef = useRef();
+  useEffect(() => {
+    const validFoci = fociState.filter(focus => focus.name.trim());
+    
+    // Only call onFociChange if foci actually changed (comparing serialized data)
+    const currentFociString = JSON.stringify(validFoci);
+    const prevFociString = JSON.stringify(prevFociRef.current || []);
+    
+    if (currentFociString !== prevFociString) {
+      prevFociRef.current = validFoci;
+      onFociChange?.(validFoci);
+    }
+  }, [fociState]); // Removed onFociChange from dependencies to prevent infinite loop
 
   const skillLevelToText = (level) => {
     switch (level) {
@@ -261,7 +273,10 @@ const SkillsSection = ({
             const attrFocusBonus = calculateFocusBonus(fociState, null, currentSkill.selectedAttr);
             const effectiveAttrScore = baseAttrScore + attrFocusBonus;
             const attrMod = calculateAttributeModifier(effectiveAttrScore);
-            const skillFocusBonus = calculateFocusBonus(fociState, skill.name, null);
+            
+            // Don't double-apply skill bonuses - new system already incorporates them into skill level
+            // Only use old system for display bonuses that don't affect actual skill level
+            const skillFocusBonus = currentSkill.source === 'focus_bonus' ? 0 : calculateFocusBonus(fociState, skill.name, null);
             const skillBonus = currentSkill.level >= 0 ? currentSkill.level + attrMod + skillFocusBonus : attrMod + skillFocusBonus - 1;
             const canUseQuickLearner = hasQuickLearner() && isNonCombat && currentSkill.level >= 0;
             const regularExceeded = skillPoints.used > skillPoints.total;
@@ -271,7 +286,15 @@ const SkillsSection = ({
             return (
               <div key={skill.name} className="skill-item">
                 <div className="skill-header">
-                  <label>{skill.name}</label>
+                  <label>
+                    {skill.name}
+                    {currentSkill.source === 'focus_bonus' && (
+                      <span className="focus-enhanced" title="Level gained from focus (acts as free skill points)">🎯</span>
+                    )}
+                    {currentSkill.focusDiscount && currentSkill.focusDiscount > 0 && (
+                      <span className="focus-discount" title={`${currentSkill.focusDiscount} point discount available for future purchases`}>💰</span>
+                    )}
+                  </label>
                   <div className="skill-level-display">
                     Level: {skillLevelToText(currentSkill.level)}
                   </div>
@@ -303,7 +326,12 @@ const SkillsSection = ({
                   {currentSkill.level < getMaxSkillLevel() && (
                     <div className="purchase-options">
                       <div className="purchase-cost">
-                        Next Level Cost: {getSkillPurchaseCost(currentSkill.level + 1)} pts
+                        Next Level Cost: {getSkillPurchaseCost(currentSkill.level + 1, skill.name)} pts
+                        {currentSkill.focusDiscount && currentSkill.focusDiscount > 0 && (
+                          <span className="focus-discount-info" title="Focus discount applied">
+                            {' '}(base: {(currentSkill.level + 1) + 1}, -{Math.min(currentSkill.focusDiscount, (currentSkill.level + 1) + 1 - 1)} focus discount)
+                          </span>
+                        )}
                       </div>
                       <div className="purchase-buttons">
                         <button
@@ -312,7 +340,7 @@ const SkillsSection = ({
                           disabled={!canPurchaseSkillLevel(skill.name, currentSkill.level + 1)}
                           title={!canPurchaseSkillLevel(skill.name, currentSkill.level + 1) ? 
                             `Cannot purchase: ${currentSkill.level + 1 > getMaxSkillLevel() ? 'Character level too low' : 'Not enough skill points'}` : 
-                            `Purchase level ${currentSkill.level + 1} for ${getSkillPurchaseCost(currentSkill.level + 1)} skill points`}
+                            `Purchase level ${currentSkill.level + 1} for ${getSkillPurchaseCost(currentSkill.level + 1, skill.name)} skill points`}
                         >
                           Buy Level {currentSkill.level + 1}
                         </button>
