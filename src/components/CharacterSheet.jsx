@@ -60,6 +60,10 @@ const CharacterSheet = () => {
     // Skills and Foci
     skills: [],
     foci: [],
+    focusSkillSelections: {
+      // Maps focus name to selected skill for multi-skill foci
+      // Example: 'Close Combatant': 'Stab'
+    },
     skillPoints: {
       total: 0,
       used: 0,
@@ -297,6 +301,26 @@ const CharacterSheet = () => {
     setHasUnsavedChanges(true);
   };
 
+  // Focus Skill Selection Function
+  const handleFocusSkillSelection = (focusName, selectedSkill) => {
+    setCharacter(prev => {
+      const newSelections = {
+        ...prev.focusSkillSelections,
+        [focusName]: selectedSkill
+      };
+      
+      // Recalculate skills with new selections
+      const updatedSkills = applyFocusBonusesToSkills(prev.foci, prev.skills, newSelections);
+      
+      return {
+        ...prev,
+        focusSkillSelections: newSelections,
+        skills: updatedSkills
+      };
+    });
+    setHasUnsavedChanges(true);
+  };
+
   // Skill Reset Function
   const resetSkillsToLevel1 = () => {
     const confirmed = window.confirm(
@@ -328,82 +352,115 @@ const CharacterSheet = () => {
   };
 
   // Focus Bonus Application Function
-  const applyFocusBonusesToSkills = (foci, currentSkills = character.skills) => {
+  const applyFocusBonusesToSkills = (foci, currentSkills = character.skills, focusSkillSelections = character.focusSkillSelections) => {
     // Start with non-focus-bonus skills to avoid duplicates, but preserve focus_purchased skills
-    const baseSkills = currentSkills.filter(skill => skill.source !== 'focus_bonus');
+    const baseSkills = currentSkills.filter(skill => 
+      skill.source !== 'focus_bonus' && skill.source !== 'focus_skill'
+    );
     const updatedSkills = [...baseSkills];
     
-    // Collect all skill bonuses from foci
-    const skillBonuses = {};
+    // Process each focus
     foci.forEach(focus => {
+      // Handle focus skills (direct skill grants like magical traditions)
+      if (focus.skill && Array.isArray(focus.skill)) {
+        let skillsToGrant = [];
+        
+        if (focus.name === 'Polymath') {
+          // Polymath grants all its skills
+          skillsToGrant = focus.skill;
+        } else if (focus.skill.length === 1) {
+          // Single skill focus - grant the skill
+          skillsToGrant = focus.skill;
+        } else if (focus.skill.length > 1) {
+          // Multi-skill focus - check if player has made a selection
+          const selectedSkill = focusSkillSelections?.[focus.name];
+          if (selectedSkill && focus.skill.includes(selectedSkill)) {
+            skillsToGrant = [selectedSkill];
+          }
+          // If no selection made, don't grant any skills yet
+        }
+        
+        skillsToGrant.forEach(skillName => {
+          // Check if this skill is already in the list
+          let existingSkill = updatedSkills.find(s => s.name === skillName);
+          
+          if (!existingSkill) {
+            // Add the skill at level 0 if it doesn't exist
+            updatedSkills.push({
+              name: skillName,
+              level: 0,
+              selectedAttr: getSkillDefaultAttribute(skillName),
+              source: 'focus_skill',
+              notes: `Gained from ${focus.name} focus`
+            });
+          } else if (existingSkill.level < 0) {
+            // Upgrade untrained skill to level 0
+            existingSkill.level = 0;
+            existingSkill.source = 'focus_skill';
+            existingSkill.notes = `Gained from ${focus.name} focus`;
+          }
+          // If skill already exists at level 0+, focus doesn't grant additional levels
+        });
+      }
+      
+      // Handle traditional focus bonuses (if any exist)
       if (focus.bonuses && Array.isArray(focus.bonuses)) {
         focus.bonuses.forEach(bonus => {
           if (bonus.type === 'skill' && bonus.target && bonus.value) {
             const skillName = bonus.target;
-            if (!skillBonuses[skillName]) {
-              skillBonuses[skillName] = 0;
+            let existingSkill = updatedSkills.find(s => s.name === skillName);
+            let currentLevel = existingSkill ? existingSkill.level : -1;
+            let remainingBonusPoints = bonus.value;
+            
+            // Cannot apply focus bonuses to level-4 skills
+            if (currentLevel >= 4) {
+              return;
             }
-            skillBonuses[skillName] += bonus.value;
+            
+            // Create skill if it doesn't exist
+            if (!existingSkill) {
+              existingSkill = {
+                name: skillName,
+                level: -1,
+                selectedAttr: getSkillDefaultAttribute(skillName),
+                source: 'focus_bonus',
+                notes: `Gained from ${focus.name} focus`
+              };
+              updatedSkills.push(existingSkill);
+              currentLevel = -1;
+            }
+            
+            // Simulate "purchasing" skill levels with focus bonus points
+            // Each focus bonus point acts like spending up to 3 skill points
+            let newLevel = currentLevel;
+            
+            while (remainingBonusPoints > 0 && newLevel < 4) {
+              const nextLevel = newLevel + 1;
+              const costForNextLevel = nextLevel; // Level 0 costs 1, Level 1 costs 2, etc.
+              
+              if (costForNextLevel <= 3) {
+                // Focus bonus can fully purchase this level
+                newLevel = nextLevel;
+                remainingBonusPoints -= 1; // Use 1 bonus point
+              } else {
+                // Skill cost > 3, provide discount instead
+                break;
+              }
+            }
+            
+            // Update skill level and source
+            existingSkill.level = newLevel;
+            if (newLevel > currentLevel) {
+              existingSkill.source = 'focus_bonus';
+            }
+            
+            // If there are remaining bonus points and we can't purchase more levels,
+            // convert remaining points to discount (3 points per bonus point)
+            if (remainingBonusPoints > 0 && newLevel < 4) {
+              existingSkill.focusDiscount = (existingSkill.focusDiscount || 0) + remainingBonusPoints * 3;
+            }
           }
         });
-      }
-    });
-    
-    // Apply bonuses to each skill
-    Object.entries(skillBonuses).forEach(([skillName, totalBonusPoints]) => {
-      let existingSkill = updatedSkills.find(s => s.name === skillName);
-      let currentLevel = existingSkill ? existingSkill.level : -1;
-      let remainingBonusPoints = totalBonusPoints;
-      
-      // Cannot apply focus bonuses to level-4 skills
-      if (currentLevel >= 4) {
-        return;
-      }
-      
-      // Create skill if it doesn't exist
-      if (!existingSkill) {
-        existingSkill = {
-          name: skillName,
-          level: -1,
-          selectedAttr: getSkillDefaultAttribute(skillName),
-          source: 'focus_bonus',
-          notes: 'Gained from focus'
-        };
-        updatedSkills.push(existingSkill);
-        currentLevel = -1;
-      }
-      
-      // Simulate "purchasing" skill levels with focus bonus points
-      // Each focus bonus point acts like spending up to 3 skill points
-      let newLevel = currentLevel;
-      let totalPointsSpent = 0;
-      
-      while (remainingBonusPoints > 0 && newLevel < 4) {
-        const nextLevel = newLevel + 1;
-        const costForNextLevel = nextLevel; // Level 0 costs 1, Level 1 costs 2, etc.
-        const pointsNeededFromBonus = Math.min(costForNextLevel, 3); // Focus can cover up to 3 points
-        
-        if (costForNextLevel <= 3) {
-          // Focus bonus can fully purchase this level
-          newLevel = nextLevel;
-          totalPointsSpent += costForNextLevel;
-          remainingBonusPoints -= 1; // Use 1 bonus point
-        } else {
-          // Skill cost > 3, provide discount instead
-          break;
-        }
-      }
-      
-      // Update skill level and source
-      existingSkill.level = newLevel;
-      if (newLevel > currentLevel) {
-        existingSkill.source = 'focus_bonus';
-      }
-      
-      // If there are remaining bonus points and we can't purchase more levels,
-      // convert remaining points to discount (3 points per bonus point)
-      if (remainingBonusPoints > 0 && newLevel < 4) {
-        existingSkill.focusDiscount = remainingBonusPoints * 3;
       }
     });
     
@@ -501,6 +558,7 @@ const CharacterSheet = () => {
       // Skills and Foci
       skills: [],
       foci: [],
+      focusSkillSelections: {},
       skillPoints: {
         total: 0,
         used: 0,
@@ -1163,6 +1221,7 @@ const CharacterSheet = () => {
           }}
           skills={character.skills}
           foci={character.foci}
+          focusSkillSelections={character.focusSkillSelections}
           skillPoints={{
             total: character.advancement.skillPointsAvailable || 0,
             used: character.advancement.skillPointsSpent || 0,
@@ -1174,6 +1233,7 @@ const CharacterSheet = () => {
           selectedAdventurerType={selectedAdventurerType}
           onSkillsChange={(skills) => setCharacter(prev => ({ ...prev, skills }))}
           onFociChange={(foci) => setCharacter(prev => ({ ...prev, foci }))}
+          onFocusSkillSelection={handleFocusSkillSelection}
           onPurchaseSkillLevel={purchaseSkillLevel}
           onGetSkillPurchaseCost={getSkillPurchaseCost}
           onCanPurchaseSkillLevel={canPurchaseSkillLevel}
@@ -1262,7 +1322,7 @@ const CharacterSheet = () => {
           }}
           onFociChange={(foci) => {
             setCharacter(prev => {
-              const updatedSkills = applyFocusBonusesToSkills(foci, prev.skills);
+              const updatedSkills = applyFocusBonusesToSkills(foci, prev.skills, prev.focusSkillSelections);
               return { ...prev, foci, skills: updatedSkills };
             });
             setHasUnsavedChanges(true);

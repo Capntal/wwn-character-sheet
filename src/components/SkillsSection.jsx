@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import './SkillsSection.css';
 import FocusModal from './FocusModal';
+import FocusSkillSelectionModal from './FocusSkillSelectionModal';
 import { calculateAttributeModifier } from '../hooks/useWWNCalculations';
 import { 
   COMBAT_SKILLS, 
@@ -38,12 +39,14 @@ const SkillsSection = ({
   attributes = {}, 
   skills: parentSkills = [], 
   foci: parentFoci = [],
+  focusSkillSelections = {},
   skillPoints: parentSkillPoints = { total: 0, used: 0, quickLearnerTotal: 0, quickLearnerUsed: 0 },
   characterLevel = 1,
   selectedClass = '',
   selectedAdventurerType = '',
   onSkillsChange,
   onFociChange,
+  onFocusSkillSelection,
   onSkillPointsChange,
   // Skill purchase system props
   onPurchaseSkillLevel,
@@ -126,6 +129,8 @@ const SkillsSection = ({
   // Initialize foci with parent data or empty array
   const [fociState, setFociState] = useState(parentFoci);
   const [isFocusModalOpen, setIsFocusModalOpen] = useState(false);
+  const [isSkillSelectionModalOpen, setIsSkillSelectionModalOpen] = useState(false);
+  const [focusForSkillSelection, setFocusForSkillSelection] = useState(null);
 
   // Skill points are now used directly from parent (advancement system)
 
@@ -430,50 +435,98 @@ const SkillsSection = ({
 
       <section className="foci-list">
         <h3>Foci</h3>
-        {fociState.map((focus, index) => (
-          <div key={`${focus.name}-${index}`} className="focus-item">
-            <div className="focus-header">
-              <div className="focus-name">{focus.name}</div>
-              <div className="focus-level-controls">
-                {focusHasLevel2(focus.name) ? (
-                  <select
-                    value={focus.level}
-                    onChange={(e) => updateFocusLevel(index, parseInt(e.target.value))}
-                    className="focus-level-select"
-                    title="Change Focus Level"
-                  >
-                    <option value={1}>Level 1</option>
-                    <option value={2}>Level 2</option>
-                  </select>
-                ) : (
-                  <div className="focus-level">Level {focus.level}</div>
-                )}
+        {fociState.map((focus, index) => {
+          // Get focus data from library for skill information
+          const focusData = FOCI_LIBRARY.find(f => f.name === focus.name);
+          const hasMultipleSkills = focusData?.skill && focusData.skill.length > 1;
+          const selectedSkill = focusSkillSelections[focus.name];
+          
+          return (
+            <div key={`${focus.name}-${index}`} className="focus-item">
+              <div className="focus-header">
+                <div className="focus-name">{focus.name}</div>
+                <div className="focus-level-controls">
+                  {focusHasLevel2(focus.name) ? (
+                    <select
+                      value={focus.level}
+                      onChange={(e) => updateFocusLevel(index, parseInt(e.target.value))}
+                      className="focus-level-select"
+                      title="Change Focus Level"
+                    >
+                      <option value={1}>Level 1</option>
+                      <option value={2}>Level 2</option>
+                    </select>
+                  ) : (
+                    <div className="focus-level">Level {focus.level}</div>
+                  )}
+                </div>
+                <button 
+                  onClick={() => removeFocus(index)}
+                  className="remove-focus"
+                  type="button"
+                  title="Remove Focus"
+                >
+                  ×
+                </button>
               </div>
-              <button 
-                onClick={() => removeFocus(index)}
-                className="remove-focus"
-                type="button"
-                title="Remove Focus"
-              >
-                ×
-              </button>
-            </div>
-            <div className="focus-description">
-              {focus.description}
-            </div>
-            {focus.bonuses && Array.isArray(focus.bonuses) && focus.bonuses.length > 0 && (
-              <div className="focus-bonuses">
-                <strong>Bonuses:</strong>
-                {focus.bonuses.map((bonus, bonusIndex) => (
-                  <span key={bonusIndex} className="focus-bonus-item">
-                    {bonus.type === 'skill' ? `${bonus.target}` : `${bonus.target.charAt(0).toUpperCase() + bonus.target.slice(1)}`} 
-                    {(bonus.value || 0) >= 0 ? '+' : ''}{bonus.value || 0}
-                  </span>
-                ))}
+              <div className="focus-description">
+                {focus.description}
               </div>
-            )}
-          </div>
-        ))}
+              
+              {/* Skill Selection Section */}
+              {focusData?.skill && (
+                <div className="focus-skill-section">
+                  {focusData.name === 'Polymath' ? (
+                    <div className="focus-skill-info">
+                      <strong>Skills Granted:</strong> All non-combat skills at level-0 minimum
+                    </div>
+                  ) : focusData.skill.length === 1 ? (
+                    <div className="focus-skill-info">
+                      <strong>Skill Granted:</strong> {focusData.skill[0]}
+                    </div>
+                  ) : hasMultipleSkills ? (
+                    <div className="focus-skill-selection">
+                      <div className="skill-selection-header">
+                        <strong>Skill Selection:</strong>
+                        {selectedSkill ? (
+                          <span className="selected-skill">
+                            {selectedSkill} 
+                            <button 
+                              type="button"
+                              className="change-skill-btn"
+                              onClick={() => {
+                                setFocusForSkillSelection(focusData);
+                                setIsSkillSelectionModalOpen(true);
+                              }}
+                            >
+                              Change
+                            </button>
+                          </span>
+                        ) : (
+                          <button 
+                            type="button"
+                            className="select-skill-btn"
+                            onClick={() => {
+                              setFocusForSkillSelection(focusData);
+                              setIsSkillSelectionModalOpen(true);
+                            }}
+                          >
+                            Select Skill
+                          </button>
+                        )}
+                      </div>
+                      {!selectedSkill && (
+                        <div className="skill-selection-note">
+                          Choose one skill from: {focusData.skill.join(', ')}
+                        </div>
+                      )}
+                    </div>
+                  ) : null}
+                </div>
+              )}
+            </div>
+          );
+        })}
         <button 
           onClick={() => setIsFocusModalOpen(true)}
           className="add-focus"
@@ -490,6 +543,17 @@ const SkillsSection = ({
           setFoci(prev => [...prev, newFocus]);
           setIsFocusModalOpen(false);
         }}
+      />
+      
+      <FocusSkillSelectionModal
+        isOpen={isSkillSelectionModalOpen}
+        onClose={() => {
+          setIsSkillSelectionModalOpen(false);
+          setFocusForSkillSelection(null);
+        }}
+        onSelect={onFocusSkillSelection}
+        focus={focusForSkillSelection}
+        currentSelection={focusForSkillSelection ? focusSkillSelections[focusForSkillSelection.name] : null}
       />
     </div>
   );

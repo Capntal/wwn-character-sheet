@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import './AdvancementSection.css';
 import { ALL_SKILLS, CLASS_DATA, CLASS_TYPES, ADVENTURER_TYPES, getSkillDefaultAttribute } from '../data/constants';
+import FocusLibraryModal from './FocusLibraryModal';
 
 // Standard saving throw progressions for WWN classes
 const SAVING_THROWS = {
@@ -51,6 +52,11 @@ const AdvancementSection = ({
   const [experiencePoints, setExperiencePoints] = useState(0);
   const [advancementStyle, setAdvancementStyle] = useState('fast');
   
+  // Focus selection state
+  const [isFocusModalOpen, setIsFocusModalOpen] = useState(false);
+  const [focusSelectionLevel, setFocusSelectionLevel] = useState(null);
+  const [focusSelectionType, setFocusSelectionType] = useState(null);
+  
   // Level 1 Character Creation State
   const [characterCreation, setCharacterCreation] = useState({
     backgroundSkill: '',
@@ -60,7 +66,9 @@ const AdvancementSection = ({
     // Selection method: 'learning' or 'growth'
     selectionMethod: 'learning',
     // Growth & Learning rolls (3 rolls)
-    growthLearningRolls: ['', '', '']
+    growthLearningRolls: ['', '', ''],
+    // Selected focus
+    selectedFocus: null
   });
 
   // Growth & Learning Modal State
@@ -416,6 +424,18 @@ const AdvancementSection = ({
       addSkill(characterCreation.additionalSkill, 0);
     }
     
+    // Apply selected focus
+    if (characterCreation.selectedFocus) {
+      const newFocus = {
+        ...characterCreation.selectedFocus,
+        level: 1,
+        levelObtained: 1
+      };
+      
+      const updatedFoci = [...currentFoci, newFocus];
+      onFociChange?.(updatedFoci);
+    }
+    
     // Update character data
     onSkillsChange?.(newSkills);
     if (Object.keys(attributeBonus).some(key => attributeBonus[key] !== currentAttributes[key])) {
@@ -429,7 +449,8 @@ const AdvancementSection = ({
       learningSkill2: '',
       additionalSkill: '',
       selectionMethod: 'learning',
-      growthLearningRolls: ['', '', '']
+      growthLearningRolls: ['', '', ''],
+      selectedFocus: null
     });
     
     // Mark Level 1 as complete
@@ -446,6 +467,7 @@ const AdvancementSection = ({
   // Check if Level 1 choices are ready to apply
   const canApplyLevelOneChoices = () => {
     if (!characterCreation.backgroundSkill) return false;
+    if (!characterCreation.selectedFocus) return false;
     
     if (characterCreation.selectionMethod === 'learning') {
       return characterCreation.learningSkill1 && characterCreation.learningSkill2;
@@ -458,15 +480,43 @@ const AdvancementSection = ({
 
   // Higher Level Advancement Handlers
   const handleFocusChoice = (targetLevel, focusType) => {
-    // Navigate to Skills & Foci tab with informative message
-    if (onNavigateToFoci) {
-      onNavigateToFoci();
+    setFocusSelectionLevel(targetLevel);
+    setFocusSelectionType(focusType);
+    setIsFocusModalOpen(true);
+  };
+  
+  // Handle focus selection from modal
+  const handleFocusSelected = (selectedFocus) => {
+    if (focusSelectionLevel === 1) {
+      // Level 1 focus - save to character creation state for later application
+      setCharacterCreation(prev => ({
+        ...prev,
+        selectedFocus: selectedFocus
+      }));
+    } else {
+      // Higher level focus - apply immediately
+      const newFocus = {
+        ...selectedFocus,
+        level: 1, // Always start at level 1
+        levelObtained: focusSelectionLevel
+      };
       
-      // Show a brief alert to explain what to do
-      setTimeout(() => {
-        alert(`Level ${targetLevel} Focus Selection\n\nYou need to choose a ${focusType} focus for reaching level ${targetLevel}.\n\nUse the foci section below to either:\n• Add a new focus at level 1\n• Increase an existing focus to the next level\n\nRemember: You can only have one instance of each focus.`);
-      }, 100); // Small delay to ensure tab switch completes first
+      // Add to current foci
+      const updatedFoci = [...currentFoci, newFocus];
+      onFociChange?.(updatedFoci);
+      
+      // Mark this level as having its focus choice applied
+      const newAdvancement = {
+        ...advancement,
+        appliedLevels: [...(advancement.appliedLevels || []), focusSelectionLevel]
+      };
+      onAdvancementChange?.(newAdvancement);
     }
+    
+    // Close modal and reset selection state
+    setIsFocusModalOpen(false);
+    setFocusSelectionLevel(null);
+    setFocusSelectionType(null);
   };
 
   // Check if a level has been applied
@@ -915,6 +965,27 @@ const AdvancementSection = ({
                               )}
                             </ul>
                             
+                            {/* Level 1 Focus Selection */}
+                            <div className="level1-focus-section">
+                              <h6>Level 1 Focus:</h6>
+                              <p className="focus-description">
+                                {selectedClass === 'warrior' && 'Warriors get one focus at level 1.'}
+                                {selectedClass === 'expert' && 'Experts get one focus at level 1.'}
+                                {selectedClass === 'mage' && 'Mages get one focus at level 1.'}
+                                {selectedClass === 'adventurer' && 'Adventurers get one focus at level 1.'}
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => handleFocusChoice(1, 'any')}
+                                className="choose-focus-btn"
+                                disabled={isLevelOneComplete()}
+                              >
+                                {characterCreation.selectedFocus ? 
+                                  `✓ Selected: ${characterCreation.selectedFocus.name}` : 
+                                  'Choose Level 1 Focus'}
+                              </button>
+                            </div>
+                            
                             {/* Apply Choices Button */}
                             <div className="apply-choices-section">
                               <button
@@ -954,9 +1025,9 @@ const AdvancementSection = ({
                               disabled={isLevelApplied(levelNum)}
                               title={isLevelApplied(levelNum) ? 
                                 'Focus has been chosen for this level' : 
-                                `Go to Skills & Foci tab to choose a ${levelData.fociPicks} focus for level ${levelNum}`}
+                                `Choose a ${levelData.fociPicks} focus for level ${levelNum}`}
                             >
-                              {isLevelApplied(levelNum) ? '✓ Focus Chosen' : `Go Choose ${levelData.fociPicks} Focus →`}
+                              {isLevelApplied(levelNum) ? '✓ Focus Chosen' : `Choose ${levelData.fociPicks} Focus`}
                             </button>
                           )}
                         </div>
@@ -1069,6 +1140,17 @@ const AdvancementSection = ({
           </div>
         )}
       </div>
+
+      {/* Focus Selection Modal */}
+      <FocusLibraryModal
+        isOpen={isFocusModalOpen}
+        onClose={() => {
+          setIsFocusModalOpen(false);
+          setFocusSelectionLevel(null);
+          setFocusSelectionType(null);
+        }}
+        onSelect={handleFocusSelected}
+      />
     </div>
   );
 };

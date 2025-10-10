@@ -842,6 +842,56 @@
   transform: translateY(-1px);
 }
 
+/* Level 1 Focus Selection Styles */
+.level1-focus-section {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  background: rgba(123, 63, 228, 0.1);
+  border: 1px solid rgba(123, 63, 228, 0.3);
+  border-radius: 6px;
+}
+
+.level1-focus-section h6 {
+  margin: 0 0 0.5rem 0;
+  color: #7b3fe4;
+  font-size: 1rem;
+  font-weight: bold;
+}
+
+.level1-focus-section .focus-description {
+  margin: 0 0 1rem 0;
+  color: #666;
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+.choose-focus-btn {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: linear-gradient(145deg, #7b3fe4, #6c2bd9);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.choose-focus-btn:hover:not(:disabled) {
+  background: linear-gradient(145deg, #6c2bd9, #5b23c4);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(123, 63, 228, 0.3);
+}
+
+.choose-focus-btn:disabled {
+  background: #ccc;
+  color: #666;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
 /* Apply Choices Button Styles */
 .apply-choices-section {
   margin-top: 1rem;

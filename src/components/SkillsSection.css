@@ -351,6 +351,66 @@ textarea:focus {
   font-size: var(--font-size-sm);
 }
 
+/* Focus Skill Selection Styles */
+.focus-skill-section {
+  margin-top: var(--spacing-sm);
+  padding: var(--spacing-sm);
+  background: rgba(123, 63, 228, 0.05);
+  border: var(--border-width-thin) solid rgba(123, 63, 228, 0.2);
+  border-radius: var(--border-radius-sm);
+}
+
+.focus-skill-info {
+  color: #666;
+  font-size: var(--font-size-sm);
+}
+
+.focus-skill-selection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.skill-selection-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+}
+
+.selected-skill {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  color: #4caf50;
+  font-weight: var(--font-weight-semibold);
+}
+
+.change-skill-btn,
+.select-skill-btn {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  background: linear-gradient(145deg, #7b3fe4, #6c2bd9);
+  color: white;
+  border: none;
+  border-radius: var(--border-radius-sm);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.change-skill-btn:hover,
+.select-skill-btn:hover {
+  background: linear-gradient(145deg, #6c2bd9, #5b23c4);
+  transform: translateY(-1px);
+}
+
+.skill-selection-note {
+  color: #666;
+  font-size: var(--font-size-sm);
+  font-style: italic;
+  margin-top: var(--spacing-xs);
+}
+
 /* Skill Purchase System Styles */
 .skill-level-display {
   background: rgba(76, 175, 80, 0.1);

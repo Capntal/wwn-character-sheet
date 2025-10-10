@@ -3,6 +3,7 @@ export const FOCI_LIBRARY = [
   {
     name: "Alert",
     description: "Keenly aware of surroundings, virtually impossible to surprise.",
+    skill: ["Notice"],
     level1: "Gain Notice skill, can't be surprised, +1 initiative bonus or roll twice.",
     level2: "Always act first unless facing another Alert character.",
     pageRef: "WWN p. 22"
@@ -17,6 +18,7 @@ export const FOCI_LIBRARY = [
   {
     name: "Armsmaster",
     description: "Exceptional competence with melee and thrown weapons.",
+    skill: ["Stab"],
     level1: "Gain Stab skill, Ready weapons as Instant, add Stab to damage/Shock.",
     level2: "Shock treats targets as AC 10, +1 to hit with melee/thrown.",
     pageRef: "WWN p. 22"
@@ -24,6 +26,7 @@ export const FOCI_LIBRARY = [
   {
     name: "Artisan",
     description: "Remarkable crafting gifts and equipment modification abilities.",
+    skill: ["Craft"],
     level1: "Gain Craft skill at +1 level, reduced mod costs, universal crafting.",
     level2: "First mod free maintenance, auto-succeed masterwork, monthly salvage reduction.",
     pageRef: "WWN p. 22"
@@ -31,6 +34,7 @@ export const FOCI_LIBRARY = [
   {
     name: "Assassin",
     description: "Practiced at sudden murder and execution attacks.",
+    skill: ["Sneak"],
     level1: "Gain Sneak skill, conceal knife-sized objects, execution attacks can't miss.",
     level2: "Move action during execution attacks, split movement before/after.",
     pageRef: "WWN p. 22"
@@ -38,6 +42,7 @@ export const FOCI_LIBRARY = [
   {
     name: "Authority",
     description: "Uncanny charisma that makes others follow instructions.",
+    skill: ["Lead"],
     level1: "Gain Lead skill, once per day compel NPC compliance with Cha/Lead check.",
     level2: "Followers gain Morale/hit bonus equal to Lead skill, +1 skill checks.",
     pageRef: "WWN p. 23"
@@ -45,6 +50,7 @@ export const FOCI_LIBRARY = [
   {
     name: "Close Combatant",
     description: "Extremely skilled at avoiding injury in melee combat.",
+    skill: ["Stab", "Punch", "Shoot"],
     level1: "Gain combat skill, use thrown weapons in melee, ignore Shock damage.",
     level2: "Shock treats targets as AC 10, Fighting Withdrawal as On Turn action.",
     pageRef: "WWN p. 23"
@@ -52,6 +58,7 @@ export const FOCI_LIBRARY = [
   {
     name: "Connected",
     description: "Remarkably gifted at making friends and forging useful ties.",
+    skill: ["Connect"],
     level1: "Gain Connect skill, build web of contacts for daily favors.",
     level2: "Once per session, meet someone you know willing to do modest favors.",
     pageRef: "WWN p. 23"
@@ -59,6 +66,7 @@ export const FOCI_LIBRARY = [
   {
     name: "Cultured",
     description: "Wide experience with cultures, customs, laws, and languages.",
+    skill: ["Connect"],
     level1: "Gain Connect skill, speak all regional languages, daily minor favor.",
     level2: "Once per session, reroll failed social skill check.",
     pageRef: "WWN p. 23"
@@ -73,6 +81,7 @@ export const FOCI_LIBRARY = [
   {
     name: "Deadeye",
     description: "Gift with ranged weapons including bows and thrown weapons.",
+    skill: ["Shoot"],
     level1: "Gain Shoot skill, Ready weapons as Instant, use bows in melee, add Shoot to damage.",
     level2: "Reload as On Turn action, no melee penalty, auto-hit inanimate targets once per scene.",
     pageRef: "WWN p. 23"
@@ -80,6 +89,7 @@ export const FOCI_LIBRARY = [
   {
     name: "Dealmaker",
     description: "Uncanny ability to sniff out traders and find good deals.",
+    skill: ["Trade"],
     level1: "Gain Trade skill, find buyers/sellers for any tradeable good or service.",
     level2: "Once per session, negotiate with any sentient for a price they can accept.",
     pageRef: "WWN p. 24"
@@ -94,6 +104,7 @@ export const FOCI_LIBRARY = [
   {
     name: "Diplomatic Grace",
     description: "Enormous and uncanny skill at personal negotiations.",
+    skill: ["Convince"],
     level1: "Gain Convince skill, speak regional languages, reroll 1s on diplomacy.",
     level2: "Once per day, consecrate bargain requiring Mental save to break.",
     pageRef: "WWN p. 24"
@@ -101,6 +112,7 @@ export const FOCI_LIBRARY = [
   {
     name: "Gifted Chirurgeon",
     description: "Unusual gift for saving Mortally Wounded and quickening recovery.",
+    skill: ["Heal"],
     level1: "Gain Heal skill, stabilize as On Turn, roll 3d6 drop lowest, double first aid.",
     level2: "Magical healing 1d6+Heal as Main Action, adds 1 System Strain.",
     pageRef: "WWN p. 24"
@@ -108,6 +120,7 @@ export const FOCI_LIBRARY = [
   {
     name: "Henchkeeper",
     description: "Distinct knack for picking up loyal followers and lost souls.",
+    skill: ["Lead"],
     level1: "Gain Lead skill, acquire henchmen in 24 hours, 1 per 3 levels.",
     level2: "Henchmen fight for you, treated as Veteran Soldiers, can recruit skilled NPCs.",
     pageRef: "WWN p. 24"
@@ -122,6 +135,7 @@ export const FOCI_LIBRARY = [
   {
     name: "Impostor",
     description: "Exceedingly skilled at presenting yourself as something you're not.",
+    skill: ["Sneak", "Perform"],
     level1: "Gain Perform or Sneak, reroll imposture checks, create false identity.",
     level2: "Swap between 3 appearances as Main Action, new identity per community.",
     pageRef: "WWN p. 25"
@@ -143,6 +157,7 @@ export const FOCI_LIBRARY = [
   {
     name: "Poisoner",
     description: "Skilled at compounding toxins from readily-available materials.",
+    skill: ["Heal"],
     level1: "Gain Heal skill, reroll poison saves, toxins do 2d6+level damage.",
     level2: "Immune to poison, apply antidotes, penalties to detect/save vs your poisons.",
     pageRef: "WWN p. 25"
@@ -150,6 +165,7 @@ export const FOCI_LIBRARY = [
   {
     name: "Polymath",
     description: "Passing acquaintance with vast variety of skills (Expert only).",
+    skill: ["Administer", "Connect", "Convince", "Craft", "Exert", "Heal", "Know", "Lead", "Notice", "Perform", "Pray", "Ride", "Sail", "Sneak", "Survive", "Trade", "Work"],
     level1: "Gain any skill, treat all non-combat skills as level-0 minimum.",
     level2: "Treat all non-combat skills as level-1 minimum.",
     pageRef: "WWN p. 25"
@@ -157,6 +173,7 @@ export const FOCI_LIBRARY = [
   {
     name: "Rider",
     description: "Almost supernatural bond with steeds beyond normal limits.",
+    skill: ["Ride"],
     level1: "Gain Ride skill, steeds Morale 12, use your AC, 50% travel, communicate.",
     level2: "Negate attack on steed, reroll Ride checks, telepathic bond 200ft.",
     pageRef: "WWN p. 25"
@@ -164,6 +181,7 @@ export const FOCI_LIBRARY = [
   {
     name: "Shocking Assault",
     description: "Extremely dangerous in melee, ferocious attacks stress enemies.",
+    skill: ["Stab", "Punch"],
     level1: "Gain Punch or Stab, Shock treats all targets as AC 10.",
     level2: "+2 bonus to Shock damage rating of all melee weapons and unarmed.",
     pageRef: "WWN p. 26"
@@ -171,6 +189,7 @@ export const FOCI_LIBRARY = [
   {
     name: "Sniper's Eye",
     description: "Expert at placing ranged attacks on unsuspecting targets.",
+    skill: ["Shoot"],
     level1: "Gain Shoot skill, roll 3d6 drop lowest for ranged Execution Attacks.",
     level2: "Never miss ranged Execution Attacks, target -4 save, double damage.",
     pageRef: "WWN p. 26"
@@ -185,6 +204,7 @@ export const FOCI_LIBRARY = [
   {
     name: "Specialist",
     description: "Remarkably talented at a particular skill (can take multiple times).",
+    skill: ["Administer", "Connect", "Convince", "Craft", "Exert", "Heal", "Know", "Lead", "Notice", "Perform", "Pray", "Ride", "Sail", "Sneak", "Survive", "Trade", "Work"],
     level1: "Gain any non-combat skill, roll 3d6 drop lowest for skill checks.",
     level2: "Roll 4d6 drop two lowest for skill checks in this skill.",
     pageRef: "WWN p. 26"
@@ -199,6 +219,7 @@ export const FOCI_LIBRARY = [
   {
     name: "Trapmaster",
     description: "Uncommon expertise with traps, snares, and magical perils.",
+    skill: ["Notice"],
     level1: "Gain Notice skill, reroll trap saves/checks, improvise traps in 5 minutes.",
     level2: "Unravel magical traps as Extirpate Arcana spell cast at 2x level.",
     pageRef: "WWN p. 26"
@@ -206,6 +227,7 @@ export const FOCI_LIBRARY = [
   {
     name: "Unarmed Combatant",
     description: "Empty hands more dangerous than swords in lesser grips.",
+    skill: ["Punch"],
     level1: "Gain Punch skill, damage scales with skill (1d6 to 1d12+1), Shock vs AC 15.",
     level2: "Even on miss, do 1d6 damage plus any Shock that would apply.",
     pageRef: "WWN p. 27"
@@ -220,6 +242,7 @@ export const FOCI_LIBRARY = [
   {
     name: "Valiant Defender",
     description: "Gifted defender and bodyguard, exceptional at shielding allies.",
+    skill: ["Punch", "Stab"],
     level1: "Gain Stab or Punch, +2 Screen Ally checks, screen one more attacker, vs spells/AoE.",
     level2: "First Screen Ally each round always succeeds, +2 AC while screening, vs large foes.",
     pageRef: "WWN p. 27"
@@ -234,6 +257,7 @@ export const FOCI_LIBRARY = [
   {
     name: "Whirlwind Assault",
     description: "Frenzy of bloody havoc in melee, can hack down numerous lesser foes.",
+    skill: ["Stab"],
     level1: "Gain Stab skill, once per scene apply Shock to all melee foes as On Turn.",
     level2: "First kill each round grants instant second attack on any target in range.",
     pageRef: "WWN p. 27"
