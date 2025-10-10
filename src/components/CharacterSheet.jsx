@@ -386,13 +386,14 @@ const CharacterSheet = () => {
           
           if (!existingSkill) {
             // Add the skill at level 0 if it doesn't exist
-            updatedSkills.push({
+            const newSkill = {
               name: skillName,
               level: 0,
               selectedAttr: getSkillDefaultAttribute(skillName),
               source: 'focus_skill',
               notes: `Gained from ${focus.name} focus`
-            });
+            };
+            updatedSkills.push(newSkill);
           } else if (existingSkill.level < 0) {
             // Upgrade untrained skill to level 0
             existingSkill.level = 0;

@@ -424,8 +424,26 @@ const AdvancementSection = ({
       addSkill(characterCreation.additionalSkill, 0);
     }
     
-    // Apply selected focus
+    // Apply selected focus and add its skills to newSkills
     if (characterCreation.selectedFocus) {
+      const focus = characterCreation.selectedFocus;
+      
+      // Add focus-granted skills to newSkills
+      if (focus.skill && Array.isArray(focus.skill)) {
+        focus.skill.forEach(skillName => {
+          // Check if this skill isn't already in newSkills
+          if (!newSkills.find(s => s.name === skillName)) {
+            newSkills.push({
+              name: skillName,
+              level: 0,
+              selectedAttr: getSkillDefaultAttribute(skillName),
+              source: 'focus_skill',
+              notes: `Gained from ${focus.name} focus`
+            });
+          }
+        });
+      }
+      
       const newFocus = {
         ...characterCreation.selectedFocus,
         level: 1,
@@ -436,7 +454,7 @@ const AdvancementSection = ({
       onFociChange?.(updatedFoci);
     }
     
-    // Update character data
+    // Update character data (now includes focus-granted skills)
     onSkillsChange?.(newSkills);
     if (Object.keys(attributeBonus).some(key => attributeBonus[key] !== currentAttributes[key])) {
       onAttributesChange?.(attributeBonus);

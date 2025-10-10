@@ -128,6 +128,11 @@ const SkillsSection = ({
 
   // Initialize foci with parent data or empty array
   const [fociState, setFociState] = useState(parentFoci);
+  
+  // Sync foci state when parent foci change
+  useEffect(() => {
+    setFociState(parentFoci);
+  }, [parentFoci]);
   const [isFocusModalOpen, setIsFocusModalOpen] = useState(false);
   const [isSkillSelectionModalOpen, setIsSkillSelectionModalOpen] = useState(false);
   const [focusForSkillSelection, setFocusForSkillSelection] = useState(null);
@@ -139,17 +144,15 @@ const SkillsSection = ({
     setSkillsState(prevSkills => {
       const newSkillsObj = { ...prevSkills };
       
-      // Update with any changes from parent
+      // Update with any changes from parent, including new skills
       parentSkills.forEach(skill => {
-        if (newSkillsObj[skill.name]) {
-          newSkillsObj[skill.name] = {
-            level: skill.level ?? -1,
-            notes: skill.notes || '',
-            selectedAttr: skill.selectedAttr || getSkillDefaultAttribute(skill.name),
-            usedQuickLearner: skill.usedQuickLearner || false,
-            source: skill.source || 'manual' // Preserve source information
-          };
-        }
+        newSkillsObj[skill.name] = {
+          level: skill.level ?? -1,
+          notes: skill.notes || '',
+          selectedAttr: skill.selectedAttr || getSkillDefaultAttribute(skill.name),
+          usedQuickLearner: skill.usedQuickLearner || false,
+          source: skill.source || 'manual' // Preserve source information
+        };
       });
       
       return newSkillsObj;
