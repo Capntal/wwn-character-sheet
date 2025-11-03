@@ -27,7 +27,12 @@ const ItemLibraryModal = ({ isOpen, onClose, onSelectItem }) => {
   // Get unique categories for filtering
   const getAvailableCategories = () => {
     const items = getAvailableItems();
-    const categories = [...new Set(items.map(item => ({ id: item.category, name: item.categoryDisplay })))];
+    // First get unique category IDs, then map to objects
+    const uniqueCategoryIds = [...new Set(items.map(item => item.category))];
+    const categories = uniqueCategoryIds.map(id => {
+      const item = items.find(i => i.category === id);
+      return { id: id, name: item.categoryDisplay };
+    });
     return categories;
   };
 

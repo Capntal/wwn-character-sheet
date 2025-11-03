@@ -59,7 +59,12 @@ const ArtLibraryModal = ({ isOpen, onClose, onSelectArt, selectedTraditions = []
   // Get unique traditions for filtering
   const getAvailableTraditions = () => {
     const arts = getAvailableArts();
-    const traditions = [...new Set(arts.map(art => ({ id: art.traditionId, name: art.tradition })))];
+    // First get unique tradition IDs, then map to objects
+    const uniqueTraditionIds = [...new Set(arts.map(art => art.traditionId))];
+    const traditions = uniqueTraditionIds.map(id => {
+      const art = arts.find(a => a.traditionId === id);
+      return { id: id, name: art.tradition };
+    });
     return traditions;
   };
 

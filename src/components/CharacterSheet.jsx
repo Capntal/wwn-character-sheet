@@ -359,6 +359,9 @@ const CharacterSheet = () => {
     );
     const updatedSkills = [...baseSkills];
     
+    // Get max skill level for current character level
+    const maxSkillLevel = getMaxSkillLevel(characterLevel);
+    
     // Process each focus
     foci.forEach(focus => {
       // Handle focus skills (direct skill grants like magical traditions)
@@ -385,22 +388,58 @@ const CharacterSheet = () => {
           let existingSkill = updatedSkills.find(s => s.name === skillName);
           
           if (!existingSkill) {
-            // Add the skill at level 0 if it doesn't exist
-            const newSkill = {
-              name: skillName,
-              level: 0,
-              selectedAttr: getSkillDefaultAttribute(skillName),
-              source: 'focus_skill',
-              notes: `Gained from ${focus.name} focus`
-            };
-            updatedSkills.push(newSkill);
+            // Check if we can grant level 0 (requires character level 1+)
+            if (maxSkillLevel >= 1) {
+              // Add the skill at level 0
+              const newSkill = {
+                name: skillName,
+                level: 0,
+                selectedAttr: getSkillDefaultAttribute(skillName),
+                source: 'focus_skill',
+                notes: `Gained from ${focus.name} focus`
+              };
+              updatedSkills.push(newSkill);
+            } else {
+              // Can't grant skill yet, add as discount for level 0
+              const newSkill = {
+                name: skillName,
+                level: -1,
+                selectedAttr: getSkillDefaultAttribute(skillName),
+                source: 'focus_bonus',
+                focusDiscount: 1, // 1 point discount towards level 0
+                notes: `Discount from ${focus.name} focus`
+              };
+              updatedSkills.push(newSkill);
+            }
           } else if (existingSkill.level < 0) {
-            // Upgrade untrained skill to level 0
-            existingSkill.level = 0;
-            existingSkill.source = 'focus_skill';
-            existingSkill.notes = `Gained from ${focus.name} focus`;
+            // Upgrade untrained skill to level 0 if within level cap
+            if (maxSkillLevel >= 1) {
+              existingSkill.level = 0;
+              existingSkill.source = 'focus_skill';
+              existingSkill.notes = `Gained from ${focus.name} focus`;
+            } else {
+              // Add discount instead
+              existingSkill.focusDiscount = (existingSkill.focusDiscount || 0) + 1;
+            }
+          } else if (existingSkill.level < maxSkillLevel) {
+            // Skill exists but could be increased - add as discount for next level
+            const nextLevel = existingSkill.level + 1;
+            const costForNextLevel = getSkillPurchaseCost(nextLevel, skillName);
+            const currentDiscount = existingSkill.focusDiscount || 0;
+            const newDiscount = currentDiscount + 3; // Focus grants 3 points discount
+            
+            // Check if discount makes next level free
+            if (newDiscount >= costForNextLevel && nextLevel <= maxSkillLevel) {
+              // Auto-purchase the level
+              existingSkill.level = nextLevel;
+              existingSkill.focusDiscount = Math.max(0, newDiscount - costForNextLevel);
+              existingSkill.notes = `Upgraded by ${focus.name} focus`;
+            } else {
+              // Just add the discount
+              existingSkill.focusDiscount = newDiscount;
+            }
           }
-          // If skill already exists at level 0+, focus doesn't grant additional levels
+          // If skill is already at max level for character, focus has no effect
         });
       }
       
@@ -434,8 +473,9 @@ const CharacterSheet = () => {
             // Simulate "purchasing" skill levels with focus bonus points
             // Each focus bonus point acts like spending up to 3 skill points
             let newLevel = currentLevel;
+            let accumulatedDiscount = existingSkill.focusDiscount || 0;
             
-            while (remainingBonusPoints > 0 && newLevel < 4) {
+            while (remainingBonusPoints > 0 && newLevel < 4 && newLevel < maxSkillLevel) {
               const nextLevel = newLevel + 1;
               const costForNextLevel = nextLevel; // Level 0 costs 1, Level 1 costs 2, etc.
               
@@ -445,7 +485,8 @@ const CharacterSheet = () => {
                 remainingBonusPoints -= 1; // Use 1 bonus point
               } else {
                 // Skill cost > 3, provide discount instead
-                break;
+                accumulatedDiscount += 3; // Add 3 points discount per remaining bonus
+                remainingBonusPoints -= 1;
               }
             }
             
@@ -455,9 +496,28 @@ const CharacterSheet = () => {
               existingSkill.source = 'focus_bonus';
             }
             
-            // If there are remaining bonus points and we can't purchase more levels,
-            // convert remaining points to discount (3 points per bonus point)
-            if (remainingBonusPoints > 0 && newLevel < 4) {
+            // Store any accumulated discount
+            if (accumulatedDiscount > 0) {
+              existingSkill.focusDiscount = accumulatedDiscount;
+              
+              // Check if discount makes next level free and auto-purchase it
+              if (newLevel < maxSkillLevel) {
+                const nextLevel = newLevel + 1;
+                const costForNextLevel = getSkillPurchaseCost(nextLevel, skillName);
+                
+                if (accumulatedDiscount >= costForNextLevel) {
+                  // Auto-purchase the level
+                  existingSkill.level = nextLevel;
+                  existingSkill.focusDiscount = accumulatedDiscount - costForNextLevel;
+                  existingSkill.source = 'focus_bonus';
+                  newLevel = nextLevel;
+                }
+              }
+            }
+            
+            // If there are still remaining bonus points that couldn't be used (hit level cap),
+            // convert them to discount for future levels
+            if (remainingBonusPoints > 0) {
               existingSkill.focusDiscount = (existingSkill.focusDiscount || 0) + remainingBonusPoints * 3;
             }
           }

@@ -365,14 +365,75 @@ const AdvancementSection = ({
     const newSkills = [...currentSkills];
     const attributeBonus = { ...currentAttributes };
     
-    // Helper function to add or update skill
-    const addSkill = (skillName, level) => {
+    // Track skill selections to handle stacking (max level-1 at character creation)
+    const skillSelectionCount = {};
+    
+    const countSkillSelection = (skillName) => {
+      if (!skillSelectionCount[skillName]) {
+        skillSelectionCount[skillName] = 0;
+      }
+      skillSelectionCount[skillName]++;
+    };
+    
+    // Count all skill selections first
+    if (characterCreation.backgroundSkill) {
+      countSkillSelection(characterCreation.backgroundSkill);
+    }
+    
+    if (characterCreation.selectionMethod === 'learning') {
+      if (characterCreation.learningSkill1) {
+        countSkillSelection(characterCreation.learningSkill1);
+      }
+      if (characterCreation.learningSkill2) {
+        countSkillSelection(characterCreation.learningSkill2);
+      }
+    } else if (characterCreation.selectionMethod === 'growth') {
+      characterCreation.growthLearningRolls.forEach(roll => {
+        if (roll && roll.startsWith('skill-')) {
+          const skillName = roll.replace('skill-', '');
+          countSkillSelection(skillName);
+        } else if (roll && roll.startsWith('attr-')) {
+          const parts = roll.replace('attr-', '').split('-');
+          const attrName = parts[0];
+          const bonus = parseInt(parts[1]);
+          attributeBonus[attrName] = (attributeBonus[attrName] || 0) + bonus;
+        }
+      });
+    }
+    
+    if (characterCreation.additionalSkill) {
+      countSkillSelection(characterCreation.additionalSkill);
+    }
+    
+    // Count focus skill selection (if applicable)
+    if (characterCreation.selectedFocus) {
+      const focus = characterCreation.selectedFocus;
+      if (focus.skill && Array.isArray(focus.skill)) {
+        if (focus.name === 'Polymath') {
+          // Polymath grants all skills, count each one once
+          focus.skill.forEach(skillName => countSkillSelection(skillName));
+        } else if (focus.skill.length === 1) {
+          // Single skill focus
+          countSkillSelection(focus.skill[0]);
+        } else {
+          // Multi-skill focus - will be handled by focus bonus system
+          // Don't count here as it needs skill selection first
+        }
+      }
+    }
+    
+    // Helper function to add skill with proper level based on selection count
+    const addSkill = (skillName) => {
+      const selectionCount = skillSelectionCount[skillName] || 0;
+      // At character creation: 1 selection = level-0, 2+ selections = level-1 (max)
+      const level = Math.min(selectionCount - 1, 1);
+      
+      if (level < 0) return; // No selections, skip
+      
       const existingIndex = newSkills.findIndex(s => s.name === skillName);
       if (existingIndex >= 0) {
-        // Update existing skill to higher level
-        if (newSkills[existingIndex].level < level) {
-          newSkills[existingIndex].level = level;
-        }
+        // Update existing skill to the calculated level
+        newSkills[existingIndex].level = Math.max(newSkills[existingIndex].level, level);
       } else {
         // Add new skill
         const skillData = ALL_SKILLS.find(s => s.name === skillName);
@@ -389,61 +450,19 @@ const AdvancementSection = ({
       }
     };
     
-    // Apply background skill (Level 0)
-    if (characterCreation.backgroundSkill) {
-      addSkill(characterCreation.backgroundSkill, 0);
+    // Apply all selected skills
+    Object.keys(skillSelectionCount).forEach(skillName => {
+      addSkill(skillName);
+    });
+    
+    // Update character data with skills from character creation
+    onSkillsChange?.(newSkills);
+    if (Object.keys(attributeBonus).some(key => attributeBonus[key] !== currentAttributes[key])) {
+      onAttributesChange?.(attributeBonus);
     }
     
-    if (characterCreation.selectionMethod === 'learning') {
-      // Apply learning table skills (Level 0)
-      if (characterCreation.learningSkill1) {
-        addSkill(characterCreation.learningSkill1, 0);
-      }
-      if (characterCreation.learningSkill2) {
-        addSkill(characterCreation.learningSkill2, 0);
-      }
-    } else if (characterCreation.selectionMethod === 'growth') {
-      // Apply Growth & Learning rolls
-      characterCreation.growthLearningRolls.forEach(roll => {
-        if (roll) {
-          if (roll.startsWith('skill-')) {
-            const skillName = roll.replace('skill-', '');
-            addSkill(skillName, 0);
-          } else if (roll.startsWith('attr-')) {
-            const parts = roll.replace('attr-', '').split('-');
-            const attrName = parts[0];
-            const bonus = parseInt(parts[1]);
-            attributeBonus[attrName] = (attributeBonus[attrName] || 0) + bonus;
-          }
-        }
-      });
-    }
-    
-    // Apply additional free skill (Level 0)
-    if (characterCreation.additionalSkill) {
-      addSkill(characterCreation.additionalSkill, 0);
-    }
-    
-    // Apply selected focus and add its skills to newSkills
+    // Apply selected focus (this will trigger focus bonus system to add focus skills)
     if (characterCreation.selectedFocus) {
-      const focus = characterCreation.selectedFocus;
-      
-      // Add focus-granted skills to newSkills
-      if (focus.skill && Array.isArray(focus.skill)) {
-        focus.skill.forEach(skillName => {
-          // Check if this skill isn't already in newSkills
-          if (!newSkills.find(s => s.name === skillName)) {
-            newSkills.push({
-              name: skillName,
-              level: 0,
-              selectedAttr: getSkillDefaultAttribute(skillName),
-              source: 'focus_skill',
-              notes: `Gained from ${focus.name} focus`
-            });
-          }
-        });
-      }
-      
       const newFocus = {
         ...characterCreation.selectedFocus,
         level: 1,
@@ -452,12 +471,6 @@ const AdvancementSection = ({
       
       const updatedFoci = [...currentFoci, newFocus];
       onFociChange?.(updatedFoci);
-    }
-    
-    // Update character data (now includes focus-granted skills)
-    onSkillsChange?.(newSkills);
-    if (Object.keys(attributeBonus).some(key => attributeBonus[key] !== currentAttributes[key])) {
-      onAttributesChange?.(attributeBonus);
     }
     
     // Clear character creation state
