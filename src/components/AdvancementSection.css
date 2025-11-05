@@ -865,6 +865,25 @@
   font-style: italic;
 }
 
+/* Bonus Focus Section Variations */
+.bonus-focus-section {
+  background: rgba(255, 152, 0, 0.1);
+  border: 1px solid rgba(255, 152, 0, 0.3);
+}
+
+.bonus-focus-section h6 {
+  color: #ff9800;
+}
+
+.bonus-focus-btn {
+  background: linear-gradient(145deg, #ff9800, #f57c00) !important;
+}
+
+.bonus-focus-btn:hover:not(:disabled) {
+  background: linear-gradient(145deg, #f57c00, #e65100) !important;
+  box-shadow: 0 4px 12px rgba(255, 152, 0, 0.3) !important;
+}
+
 .choose-focus-btn {
   width: 100%;
   padding: 0.75rem 1rem;

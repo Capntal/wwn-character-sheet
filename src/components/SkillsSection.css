@@ -199,6 +199,19 @@
   margin-top: var(--spacing-sm);
 }
 
+/* Skill status indicators */
+.focus-enhanced, .focus-discount, .polymath-bonus {
+  margin-left: 6px;
+  font-size: 0.9em;
+}
+
+.polymath-virtual {
+  font-size: 0.85em;
+  color: #8b4513;
+  font-style: italic;
+  margin-left: 4px;
+}
+
 /* Focus styles */
 .foci-list {
   margin-top: var(--spacing-2xl);

@@ -369,8 +369,13 @@ const CharacterSheet = () => {
         let skillsToGrant = [];
         
         if (focus.name === 'Polymath') {
-          // Polymath grants all its skills
-          skillsToGrant = focus.skill;
+          // Polymath: Only grant the selected skill(s) as real skill increases
+          // The rest get a virtual bonus (handled in skill display calculation)
+          const selectedSkill = focusSkillSelections?.[focus.name];
+          if (selectedSkill && focus.skill.includes(selectedSkill)) {
+            skillsToGrant = [selectedSkill];
+          }
+          // Don't grant all skills - Polymath provides virtual bonuses only
         } else if (focus.skill.length === 1) {
           // Single skill focus - grant the skill
           skillsToGrant = focus.skill;

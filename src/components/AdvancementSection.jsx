@@ -68,7 +68,10 @@ const AdvancementSection = ({
     // Growth & Learning rolls (3 rolls)
     growthLearningRolls: ['', '', ''],
     // Selected focus
-    selectedFocus: null
+    selectedFocus: null,
+    // Class-specific bonus foci
+    warriorBonusFocus: null,
+    expertBonusFocus: null
   });
 
   // Growth & Learning Modal State
@@ -76,6 +79,23 @@ const AdvancementSection = ({
   
   // Focus choice modal state
   const [focusChoiceModal, setFocusChoiceModal] = useState({ isOpen: false, level: null, focusType: '' });
+
+  // Helper functions for bonus focus eligibility
+  const hasWarriorBonusFocus = () => {
+    if (selectedClass === 'warrior') return true;
+    if (selectedClass === 'adventurer') {
+      return selectedAdventurerType === 'warrior-expert' || selectedAdventurerType === 'mage-warrior';
+    }
+    return false;
+  };
+
+  const hasExpertBonusFocus = () => {
+    if (selectedClass === 'expert') return true;
+    if (selectedClass === 'adventurer') {
+      return selectedAdventurerType === 'warrior-expert' || selectedAdventurerType === 'expert-mage';
+    }
+    return false;
+  };
 
   const getConstitutionModifier = (conScore) => {
     if (conScore <= 3) return -2;
@@ -410,8 +430,8 @@ const AdvancementSection = ({
       const focus = characterCreation.selectedFocus;
       if (focus.skill && Array.isArray(focus.skill)) {
         if (focus.name === 'Polymath') {
-          // Polymath grants all skills, count each one once
-          focus.skill.forEach(skillName => countSkillSelection(skillName));
+          // Polymath provides virtual bonuses, not actual skill levels
+          // Don't count any skills here - handled separately
         } else if (focus.skill.length === 1) {
           // Single skill focus
           countSkillSelection(focus.skill[0]);
@@ -470,6 +490,27 @@ const AdvancementSection = ({
       };
       
       const updatedFoci = [...currentFoci, newFocus];
+      
+      // Apply warrior bonus focus if applicable
+      if (characterCreation.warriorBonusFocus) {
+        const warriorBonusFocus = {
+          ...characterCreation.warriorBonusFocus,
+          level: 1,
+          levelObtained: 1
+        };
+        updatedFoci.push(warriorBonusFocus);
+      }
+      
+      // Apply expert bonus focus if applicable
+      if (characterCreation.expertBonusFocus) {
+        const expertBonusFocus = {
+          ...characterCreation.expertBonusFocus,
+          level: 1,
+          levelObtained: 1
+        };
+        updatedFoci.push(expertBonusFocus);
+      }
+      
       onFociChange?.(updatedFoci);
     }
     
@@ -481,7 +522,9 @@ const AdvancementSection = ({
       additionalSkill: '',
       selectionMethod: 'learning',
       growthLearningRolls: ['', '', ''],
-      selectedFocus: null
+      selectedFocus: null,
+      warriorBonusFocus: null,
+      expertBonusFocus: null
     });
     
     // Mark Level 1 as complete
@@ -499,6 +542,12 @@ const AdvancementSection = ({
   const canApplyLevelOneChoices = () => {
     if (!characterCreation.backgroundSkill) return false;
     if (!characterCreation.selectedFocus) return false;
+    
+    // Check warrior bonus focus requirement
+    if (hasWarriorBonusFocus() && !characterCreation.warriorBonusFocus) return false;
+    
+    // Check expert bonus focus requirement
+    if (hasExpertBonusFocus() && !characterCreation.expertBonusFocus) return false;
     
     if (characterCreation.selectionMethod === 'learning') {
       return characterCreation.learningSkill1 && characterCreation.learningSkill2;
@@ -520,10 +569,24 @@ const AdvancementSection = ({
   const handleFocusSelected = (selectedFocus) => {
     if (focusSelectionLevel === 1) {
       // Level 1 focus - save to character creation state for later application
-      setCharacterCreation(prev => ({
-        ...prev,
-        selectedFocus: selectedFocus
-      }));
+      // Check if this is a bonus focus selection
+      if (focusSelectionType === 'warrior-bonus') {
+        setCharacterCreation(prev => ({
+          ...prev,
+          warriorBonusFocus: selectedFocus
+        }));
+      } else if (focusSelectionType === 'expert-bonus') {
+        setCharacterCreation(prev => ({
+          ...prev,
+          expertBonusFocus: selectedFocus
+        }));
+      } else {
+        // Regular focus selection
+        setCharacterCreation(prev => ({
+          ...prev,
+          selectedFocus: selectedFocus
+        }));
+      }
     } else {
       // Higher level focus - apply immediately
       const newFocus = {
@@ -1016,6 +1079,54 @@ const AdvancementSection = ({
                                   'Choose Level 1 Focus'}
                               </button>
                             </div>
+                            
+                            {/* Warrior Bonus Focus Selection */}
+                            {hasWarriorBonusFocus() && (
+                              <div className="level1-focus-section bonus-focus-section">
+                                <h6>Warrior Bonus Focus:</h6>
+                                <p className="focus-description">
+                                  {selectedClass === 'warrior' && 'Warriors get a bonus focus at level 1.'}
+                                  {selectedClass === 'adventurer' && selectedAdventurerType === 'warrior-expert' && 
+                                    'Warrior-Expert Adventurers get a warrior bonus focus at level 1.'}
+                                  {selectedClass === 'adventurer' && selectedAdventurerType === 'mage-warrior' && 
+                                    'Mage-Warrior Adventurers get a warrior bonus focus at level 1.'}
+                                </p>
+                                <button
+                                  type="button"
+                                  onClick={() => handleFocusChoice(1, 'warrior-bonus')}
+                                  className="choose-focus-btn bonus-focus-btn"
+                                  disabled={isLevelOneComplete()}
+                                >
+                                  {characterCreation.warriorBonusFocus ? 
+                                    `✓ Selected: ${characterCreation.warriorBonusFocus.name}` : 
+                                    'Choose Warrior Bonus Focus'}
+                                </button>
+                              </div>
+                            )}
+                            
+                            {/* Expert Bonus Focus Selection */}
+                            {hasExpertBonusFocus() && (
+                              <div className="level1-focus-section bonus-focus-section">
+                                <h6>Expert Bonus Focus:</h6>
+                                <p className="focus-description">
+                                  {selectedClass === 'expert' && 'Experts get a bonus focus at level 1.'}
+                                  {selectedClass === 'adventurer' && selectedAdventurerType === 'warrior-expert' && 
+                                    'Warrior-Expert Adventurers get an expert bonus focus at level 1.'}
+                                  {selectedClass === 'adventurer' && selectedAdventurerType === 'expert-mage' && 
+                                    'Expert-Mage Adventurers get an expert bonus focus at level 1.'}
+                                </p>
+                                <button
+                                  type="button"
+                                  onClick={() => handleFocusChoice(1, 'expert-bonus')}
+                                  className="choose-focus-btn bonus-focus-btn"
+                                  disabled={isLevelOneComplete()}
+                                >
+                                  {characterCreation.expertBonusFocus ? 
+                                    `✓ Selected: ${characterCreation.expertBonusFocus.name}` : 
+                                    'Choose Expert Bonus Focus'}
+                                </button>
+                              </div>
+                            )}
                             
                             {/* Apply Choices Button */}
                             <div className="apply-choices-section">

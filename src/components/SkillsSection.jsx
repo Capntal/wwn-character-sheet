@@ -35,6 +35,30 @@ const calculateFocusBonus = (foci, skillName, attributeName) => {
   return totalBonus;
 };
 
+// Calculate Polymath virtual bonus for a skill
+const calculatePolymathBonus = (foci, skillName, skillLevel) => {
+  if (!Array.isArray(foci)) return 0;
+  
+  let polymathBonus = 0;
+  
+  foci.forEach(focus => {
+    if (focus.name === 'Polymath' && focus.skill && focus.skill.includes(skillName)) {
+      // Polymath provides a minimum virtual level, not added to actual level
+      // Level 1: minimum level-0 (0 bonus)
+      // Level 2: minimum level-1 (+1 bonus)
+      const polymathLevel = focus.level || 1;
+      const minimumLevel = polymathLevel - 1; // Level 1 = 0, Level 2 = 1
+      
+      // Only apply Polymath bonus if skill level is below the minimum
+      if (skillLevel < minimumLevel) {
+        polymathBonus = minimumLevel - skillLevel;
+      }
+    }
+  });
+  
+  return polymathBonus;
+};
+
 const SkillsSection = ({ 
   attributes = {}, 
   skills: parentSkills = [], 
@@ -282,10 +306,16 @@ const SkillsSection = ({
             const effectiveAttrScore = baseAttrScore + attrFocusBonus;
             const attrMod = calculateAttributeModifier(effectiveAttrScore);
             
+            // Calculate Polymath virtual bonus (replaces skill level if higher)
+            const polymathBonus = calculatePolymathBonus(fociState, skill.name, currentSkill.level);
+            
+            // Effective skill level is the higher of actual level or Polymath's minimum level
+            const effectiveSkillLevel = polymathBonus > 0 ? currentSkill.level + polymathBonus : currentSkill.level;
+            
             // Don't double-apply skill bonuses - new system already incorporates them into skill level
             // Only use old system for display bonuses that don't affect actual skill level
             const skillFocusBonus = currentSkill.source === 'focus_bonus' ? 0 : calculateFocusBonus(fociState, skill.name, null);
-            const skillBonus = currentSkill.level >= 0 ? currentSkill.level + attrMod + skillFocusBonus : attrMod + skillFocusBonus - 1;
+            const skillBonus = effectiveSkillLevel >= 0 ? effectiveSkillLevel + attrMod + skillFocusBonus : attrMod + skillFocusBonus - 1;
             const canUseQuickLearner = hasQuickLearner() && isNonCombat && currentSkill.level >= 0;
             const regularExceeded = skillPoints.used > skillPoints.total;
             const quickLearnerExceeded = skillPoints.quickLearnerUsed > skillPoints.quickLearnerTotal;
@@ -302,9 +332,15 @@ const SkillsSection = ({
                     {currentSkill.focusDiscount && currentSkill.focusDiscount > 0 && (
                       <span className="focus-discount" title={`${currentSkill.focusDiscount} point discount available for future purchases`}>💰</span>
                     )}
+                    {polymathBonus > 0 && (
+                      <span className="polymath-bonus" title={`Polymath provides +${polymathBonus} virtual bonus (skill treated as level ${effectiveSkillLevel} for checks only)`}>📚</span>
+                    )}
                   </label>
                   <div className="skill-level-display">
                     Level: {skillLevelToText(currentSkill.level)}
+                    {polymathBonus > 0 && (
+                      <span className="polymath-virtual" title="Virtual level from Polymath"> (effective: {skillLevelToText(effectiveSkillLevel)})</span>
+                    )}
                   </div>
                 </div>
                 <div className="skill-details">
@@ -320,12 +356,12 @@ const SkillsSection = ({
                     ))}
                   </select>
                   <div className="skill-bonus" title={
-                    skillFocusBonus > 0 || attrFocusBonus > 0 
-                      ? `Total: ${skillBonus >= 0 ? '+' : ''}${skillBonus} (Skill: ${currentSkill.level >= 0 ? currentSkill.level : 'untrained'}, Attr: ${attrMod}${attrFocusBonus > 0 ? ` (+${attrFocusBonus} focus)` : ''}${skillFocusBonus > 0 ? `, Skill Focus: +${skillFocusBonus}` : ''})`
+                    skillFocusBonus > 0 || attrFocusBonus > 0 || polymathBonus > 0
+                      ? `Total: ${skillBonus >= 0 ? '+' : ''}${skillBonus} (Skill: ${currentSkill.level >= 0 ? currentSkill.level : 'untrained'}${polymathBonus > 0 ? ` +${polymathBonus} Polymath` : ''}, Attr: ${attrMod}${attrFocusBonus > 0 ? ` (+${attrFocusBonus} focus)` : ''}${skillFocusBonus > 0 ? `, Skill Focus: +${skillFocusBonus}` : ''})`
                       : "Total Skill Check Bonus"
                   }>
                     {skillBonus >= 0 ? `+${skillBonus}` : skillBonus}
-                    {(skillFocusBonus > 0 || attrFocusBonus > 0) && (
+                    {(skillFocusBonus > 0 || attrFocusBonus > 0 || polymathBonus > 0) && (
                       <span className="focus-bonus-indicator">*</span>
                     )}
                   </div>
@@ -480,8 +516,44 @@ const SkillsSection = ({
               {focusData?.skill && (
                 <div className="focus-skill-section">
                   {focusData.name === 'Polymath' ? (
-                    <div className="focus-skill-info">
-                      <strong>Skills Granted:</strong> All non-combat skills at level-0 minimum
+                    <div className="focus-skill-selection">
+                      <div className="focus-skill-info">
+                        <strong>Virtual Bonus:</strong> All non-combat skills treated as minimum level-{focus.level - 1} for skill checks only
+                      </div>
+                      <div className="skill-selection-header">
+                        <strong>Real Skill Selection:</strong>
+                        {selectedSkill ? (
+                          <span className="selected-skill">
+                            {selectedSkill} 
+                            <button 
+                              type="button"
+                              className="change-skill-btn"
+                              onClick={() => {
+                                setFocusForSkillSelection(focusData);
+                                setIsSkillSelectionModalOpen(true);
+                              }}
+                            >
+                              Change
+                            </button>
+                          </span>
+                        ) : (
+                          <button 
+                            type="button"
+                            className="select-skill-btn"
+                            onClick={() => {
+                              setFocusForSkillSelection(focusData);
+                              setIsSkillSelectionModalOpen(true);
+                            }}
+                          >
+                            Select Skill for Real Increase
+                          </button>
+                        )}
+                      </div>
+                      {!selectedSkill && (
+                        <div className="skill-selection-note">
+                          Choose one skill from the list to receive an actual skill level increase
+                        </div>
+                      )}
                     </div>
                   ) : focusData.skill.length === 1 ? (
                     <div className="focus-skill-info">
