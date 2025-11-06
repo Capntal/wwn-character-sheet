@@ -1,5 +1,5 @@
 ﻿import React, { useState } from 'react';
-import './ItemModal.css';
+import '../styles/components/modals/ItemModal.css';
 import ItemLibraryModal from './ItemLibraryModal';
 
 const ItemModal = ({ isOpen, onClose, onAccept, inventoryType, defaultContainer = 'carried' }) => {

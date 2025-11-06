@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import './AdvancementSection.css';
+import '../styles/components/sections/AdvancementSection.css';
 import { ALL_SKILLS, CLASS_DATA, CLASS_TYPES, ADVENTURER_TYPES, getSkillDefaultAttribute } from '../data/constants';
 import FocusLibraryModal from './FocusLibraryModal';
 

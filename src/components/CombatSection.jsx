@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import './CombatSection.css';
+import '../styles/components/sections/CombatSection.css';
 import { calculateAttackBonus } from '../hooks/useWWNCalculations';
 import { ATTRIBUTES, COMBAT_SKILLS } from '../data/constants';
 

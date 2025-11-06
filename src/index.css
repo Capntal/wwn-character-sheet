@@ -2,9 +2,8 @@
    WWN CHARACTER SHEET - MAIN STYLES
    =================================== */
 
-/* Import our new CSS architecture */
-@import './styles/variables.css';
-@import './styles/base.css';
+/* Import all global styles from central hub */
+@import './styles/index.css';
 
 /* Global font optimization settings */
 :root {

@@ -1,5 +1,5 @@
 ﻿import React, { useState } from 'react';
-import './ItemLibraryModal.css';
+import '../styles/components/modals/ItemLibraryModal.css';
 import { itemLibrary } from '../data/itemLibrary';
 
 const ItemLibraryModal = ({ isOpen, onClose, onSelectItem }) => {

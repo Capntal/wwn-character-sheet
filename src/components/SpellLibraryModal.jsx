@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import './SpellLibraryModal.css';
+import '../styles/components/modals/SpellLibraryModal.css';
 import { spellLibrary } from '../data/spellLibrary';
 
 const SpellLibraryModal = ({ isOpen, onClose, onSelect, selectedTraditions = [] }) => {

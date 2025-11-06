@@ -1,0 +1,440 @@
+/* ===================================
+   LAYOUT PATTERNS
+   =================================== */
+
+/**
+ * Reusable layout patterns and grid systems
+ * Common containers, sections, and grid configurations
+ */
+
+/* ===== SECTION LAYOUTS ===== */
+
+.section-wrapper {
+  margin-bottom: var(--spacing-2xl);
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-lg);
+  padding-bottom: var(--spacing-sm);
+  border-bottom: var(--border-width-medium) solid var(--color-primary);
+}
+
+.section-content {
+  padding: var(--spacing-lg);
+}
+
+.section-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-md);
+  padding-top: var(--spacing-md);
+  border-top: var(--border-width-thin) solid rgba(139, 69, 19, 0.2);
+}
+
+/* ===== GRID LAYOUTS ===== */
+
+/* Two-column grid */
+.grid-2col {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-md);
+}
+
+/* Three-column grid */
+.grid-3col {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--spacing-md);
+}
+
+/* Four-column grid */
+.grid-4col {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--spacing-md);
+}
+
+/* Auto-fit responsive columns */
+.grid-auto-sm {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--spacing-md);
+}
+
+.grid-auto-md {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--spacing-md);
+}
+
+.grid-auto-lg {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: var(--spacing-md);
+}
+
+/* Sidebar layout (main + sidebar) */
+.layout-sidebar {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: var(--spacing-xl);
+}
+
+.layout-sidebar-left {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: var(--spacing-xl);
+}
+
+/* ===== ATTRIBUTE/STAT GRIDS ===== */
+
+/* Attributes grid (STR, DEX, CON, etc.) */
+.attributes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--min-width-attribute), 1fr));
+  gap: var(--grid-gap-md);
+  margin-bottom: var(--spacing-lg);
+}
+
+.attribute-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--spacing-md);
+  background: var(--color-surface-accent);
+  border: var(--border-width-medium) solid var(--color-primary);
+  border-radius: var(--border-radius-sm);
+  text-align: center;
+}
+
+.attribute-label {
+  font-variant: small-caps;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary-dark);
+  margin-bottom: var(--spacing-xs);
+  letter-spacing: var(--letter-spacing-wide);
+}
+
+.attribute-value {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+  margin-bottom: var(--spacing-xs);
+}
+
+.attribute-modifier {
+  font-size: var(--font-size-lg);
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* ===== COMBAT STATS GRID ===== */
+
+.combat-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--min-width-combat-stat), 1fr));
+  gap: var(--grid-gap-md);
+}
+
+.combat-stat-box {
+  background: var(--color-surface);
+  border: var(--border-width-thin) solid var(--color-primary);
+  border-radius: var(--border-radius-sm);
+  padding: var(--spacing-md);
+  text-align: center;
+}
+
+.combat-stat-label {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-wide);
+  margin-bottom: var(--spacing-xs);
+}
+
+.combat-stat-value {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+}
+
+/* ===== SKILLS GRID ===== */
+
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--min-width-skill), 1fr));
+  gap: var(--grid-gap-md);
+}
+
+.skill-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-sm);
+  background: var(--color-surface);
+  border: var(--border-width-thin) solid rgba(139, 69, 19, 0.2);
+  border-radius: var(--border-radius-sm);
+  transition: all var(--transition-duration) var(--transition-timing);
+}
+
+.skill-item:hover {
+  background: var(--color-surface-hover);
+  border-color: var(--color-primary);
+}
+
+.skill-name {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-primary-dark);
+}
+
+.skill-level {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+  min-width: 30px;
+  text-align: center;
+}
+
+/* ===== CARD GRID LAYOUTS ===== */
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--spacing-lg);
+}
+
+.card-item {
+  background: var(--color-surface);
+  border: var(--border-width-thin) solid var(--color-primary);
+  border-radius: var(--border-radius-sm);
+  padding: var(--spacing-lg);
+  transition: all var(--transition-duration) var(--transition-timing);
+}
+
+.card-item:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.card-header {
+  margin-bottom: var(--spacing-md);
+  padding-bottom: var(--spacing-sm);
+  border-bottom: var(--border-width-thin) solid rgba(139, 69, 19, 0.2);
+}
+
+.card-title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary-dark);
+  font-variant: small-caps;
+}
+
+.card-body {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-base);
+}
+
+/* ===== SPLIT LAYOUTS ===== */
+
+/* Header + Content split */
+.split-header-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.split-header {
+  flex-shrink: 0;
+}
+
+.split-content {
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* Left/Right split */
+.split-horizontal {
+  display: flex;
+  gap: var(--spacing-lg);
+}
+
+.split-left {
+  flex: 0 0 40%;
+}
+
+.split-right {
+  flex: 1;
+}
+
+/* ===== FLEX PATTERNS ===== */
+
+/* Space between items */
+.flex-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+/* Center items */
+.flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+/* Start aligned */
+.flex-start {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+/* End aligned */
+.flex-end {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+/* Column layout */
+.flex-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+/* Wrap items */
+.flex-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+}
+
+/* ===== GROUP PATTERNS ===== */
+
+.group-container {
+  background: var(--color-surface);
+  border: var(--border-width-thin) solid var(--color-primary);
+  border-radius: var(--border-radius-sm);
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
+}
+
+.group-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-md);
+}
+
+.group-title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+  font-variant: small-caps;
+}
+
+.group-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.group-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+/* ===== FIELD LAYOUTS ===== */
+
+/* Single field with label */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.field-label {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+/* Inline field (label and input side by side) */
+.field-inline {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.field-inline .field-label {
+  min-width: 120px;
+  margin-bottom: 0;
+}
+
+/* Field group (multiple fields in a row) */
+.field-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--spacing-md);
+}
+
+/* ===== RESPONSIVE BEHAVIOR ===== */
+
+@media (max-width: 1024px) {
+  .grid-4col {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .layout-sidebar,
+  .layout-sidebar-left {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .grid-2col,
+  .grid-3col,
+  .grid-4col {
+    grid-template-columns: 1fr;
+  }
+  
+  .attributes-grid,
+  .skills-grid,
+  .combat-stats-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .split-horizontal {
+    flex-direction: column;
+  }
+  
+  .split-left {
+    flex: 1;
+  }
+  
+  .field-inline {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .field-inline .field-label {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .card-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .field-group {
+    grid-template-columns: 1fr;
+  }
+}

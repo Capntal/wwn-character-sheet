@@ -1,5 +1,5 @@
 import { useMemo, useEffect, useState } from 'react';
-import './SpellsSection.css';
+import '../styles/components/sections/SpellsSection.css';
 import SpellModal from './SpellModal';
 import ArtModal from './ArtModal';
 import { 

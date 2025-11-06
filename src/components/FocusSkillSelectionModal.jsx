@@ -1,5 +1,5 @@
 import React from 'react';
-import './FocusSkillSelectionModal.css';
+import '../styles/components/modals/FocusSkillSelectionModal.css';
 
 const FocusSkillSelectionModal = ({ 
   isOpen, 

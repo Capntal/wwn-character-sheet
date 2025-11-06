@@ -2,8 +2,6 @@
    TAB SYSTEM COMPONENT STYLES
    =================================== */
 
-@import './base.css';
-
 .tab-system {
   width: 100%;
 }

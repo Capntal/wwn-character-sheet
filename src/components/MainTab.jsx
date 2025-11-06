@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import './MainTab.css';
+import '../styles/components/ui/MainTab.css';
 
 const MainTab = memo(({ character, setCharacter, selectedClass, selectedAdventurerType, characterLevel, foci = [], setIsAttributeModalOpen }) => {
   const getModifier = (value) => {

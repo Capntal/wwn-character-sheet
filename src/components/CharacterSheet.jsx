@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import './CharacterSheet.css';
+import '../styles/components/ui/CharacterSheet.css';
 import MainTab from './MainTab';
 import SkillsSection from './SkillsSection';
 import TabSystem from './TabSystem';

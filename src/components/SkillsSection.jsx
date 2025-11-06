@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import './SkillsSection.css';
+import '../styles/components/sections/SkillsSection.css';
 import FocusModal from './FocusModal';
 import FocusSkillSelectionModal from './FocusSkillSelectionModal';
 import { calculateAttributeModifier } from '../hooks/useWWNCalculations';

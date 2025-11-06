@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import './FocusModal.css';
+import '../styles/components/modals/FocusModal.css';
 import FocusLibraryModal from './FocusLibraryModal';
 
 // Common WWN Foci

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import './FocusLibraryModal.css';
+import '../styles/components/modals/FocusLibraryModal.css';
 import { FOCI_LIBRARY } from '../data/fociLibrary';
 
 const FocusLibraryModal = ({ isOpen, onClose, onSelect }) => {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import './InventorySection.css';
+import '../styles/components/sections/InventorySection.css';
 import ItemModal from './ItemModal';
 
 const InventorySection = ({ inventory, onInventoryChange }) => {

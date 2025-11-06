@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import './SpellModal.css';
+import '../styles/components/modals/SpellModal.css';
 import SpellLibraryModal from './SpellLibraryModal';
 
 

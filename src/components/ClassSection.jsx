@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import './ClassSection.css';
+import '../styles/components/sections/ClassSection.css';
 import { CLASS_DATA } from '../data/constants';
 
 const ClassSection = ({ selectedClass, setSelectedClass, selectedAdventurerType, setSelectedAdventurerType }) => {

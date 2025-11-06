@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import './AttributeRollModal.css';
+import '../styles/components/modals/AttributeRollModal.css';
 
 const AttributeRollModal = ({ isOpen, onClose, onSave, currentAttributes }) => {
   const [rolledScores, setRolledScores] = useState([]);

@@ -1,4 +1,4 @@
-import './TabSystem.css';
+import '../styles/components/ui/TabSystem.css';
 
 const TabSystem = ({ activeTab, setActiveTab, tabs }) => {
   return (

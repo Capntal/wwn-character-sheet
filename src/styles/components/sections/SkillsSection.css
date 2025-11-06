@@ -2,8 +2,6 @@
    SKILLS SECTION COMPONENT STYLES
    =================================== */
 
-@import '../styles/base.css';
-
 .skills-section {
   margin-top: var(--spacing-2xl);
 }
@@ -102,6 +100,8 @@
   border: var(--border-width-thin) solid var(--color-primary);
   border-radius: var(--border-radius-sm);
   padding: var(--spacing-sm);
+  display: flex;
+  flex-direction: column;
 }
 
 .skill-header {
@@ -109,16 +109,20 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: var(--spacing-sm);
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
 }
 
 .skill-details {
   display: flex;
   gap: var(--spacing-sm);
   margin-bottom: var(--spacing-sm);
+  flex-wrap: wrap;
 }
 
 .attribute-select {
   flex: 1;
+  min-width: 120px;
   padding: calc(var(--spacing-xs) + 1px);
   border: var(--border-width-thin) solid var(--color-primary);
   border-radius: var(--border-radius-sm);

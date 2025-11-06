@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import './DetailsSection.css';
+import '../styles/components/sections/DetailsSection.css';
 
 // Common WWN backgrounds
 const BACKGROUND_OPTIONS = [

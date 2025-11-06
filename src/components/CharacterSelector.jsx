@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import './CharacterSelector.css';
+import '../styles/components/ui/CharacterSelector.css';
 import SaveLoadManager from '../utils/SaveLoadManager';
 
 const CharacterSelector = ({ isOpen, onClose, onSelectCharacter, onNewCharacter }) => {

@@ -1,5 +1,5 @@
 ﻿import React, { useState } from 'react';
-import './ArtModal.css';
+import '../styles/components/modals/ArtModal.css';
 import ArtLibraryModal from './ArtLibraryModal';
 
 const ArtModal = ({ isOpen, onClose, onAccept, editingArt = null, selectedTraditions = [] }) => {

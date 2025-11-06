@@ -1,0 +1,107 @@
+/* ===================================
+   CSS RESET & BASE ELEMENTS
+   =================================== */
+
+/**
+ * Minimal CSS reset and base element styles
+ * Provides a consistent foundation across browsers
+ */
+
+/* ===== BOX SIZING RESET ===== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* ===== BODY RESET ===== */
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  font-family: var(--font-family-secondary);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-body);
+  background-image: var(--bg-pattern);
+  background-size: var(--bg-pattern-size);
+  padding: var(--spacing-lg);
+}
+
+/* ===== TYPOGRAPHY RESET ===== */
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 0 0 var(--spacing-md) 0;
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  color: var(--color-primary);
+}
+
+p {
+  margin: 0 0 var(--spacing-md) 0;
+}
+
+/* ===== LIST RESET ===== */
+
+ul, ol {
+  margin: 0;
+  padding: 0;
+}
+
+/* ===== LINK RESET ===== */
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: var(--transition-colors);
+}
+
+a:hover {
+  color: var(--color-primary-dark);
+  text-decoration: underline;
+}
+
+/* ===== BUTTON RESET ===== */
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* ===== FORM ELEMENT RESET ===== */
+
+input, select, textarea, button {
+  margin: 0;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* ===== IMAGE RESET ===== */
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ===== TABLE RESET ===== */
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+/* ===== REMOVE DEFAULT STYLING ===== */
+
+fieldset {
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+legend {
+  padding: 0;
+}
