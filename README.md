@@ -1,12 +1,18 @@
-# React + Vite
+# Worlds Without Number Character Sheet
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React character sheet for Worlds Without Number, built with Vite.
 
-Currently, two official plugins are available:
+## Development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+```sh
+npm ci
+npm run dev
+```
 
-## Expanding the ESLint configuration
+## Deploying to GitHub Pages
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+The `Deploy to GitHub Pages` workflow builds and deploys the site whenever changes are pushed to `main`. It can also be started manually from the repository's Actions tab.
+
+In the repository settings, set **Pages > Build and deployment > Source** to **GitHub Actions**. The project-site base path is configured automatically for Actions builds; local development continues to use `/`.
+
+The deployed site will be available at `https://capntal.github.io/wwn-character-sheet/`.
