@@ -35,7 +35,13 @@ npm run preview
 
 ## Deployment
 
-The site is deployed to GitHub Pages by the workflow in [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) when changes are pushed to `main`. To deploy from your own fork, enable **Settings → Pages → Build and deployment → Source → GitHub Actions**. The Vite base path is set for this repository's Pages site during Actions builds.
+To publish the production build to the `gh-pages` branch, run:
+
+```sh
+npm run deploy
+```
+
+This command builds the app and publishes the contents of `dist`. In the repository settings, set **Pages → Build and deployment → Source** to **Deploy from a branch**, then select `gh-pages` and the `/(root)` folder. The deploy command requires an authenticated Git remote with permission to push to the repository. When deploying a fork, update the Vite base path in `vite.config.js` to match its repository name.
 
 ## Disclaimer
 
