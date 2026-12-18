@@ -8,6 +8,7 @@ const TabSystem = ({ activeTab, setActiveTab, tabs }) => {
           <button
             key={tab.id}
             className={`tab-button ${activeTab === tab.id ? 'active' : ''}`}
+            aria-pressed={activeTab === tab.id}
             onClick={() => setActiveTab(tab.id)}
           >
             {tab.label}

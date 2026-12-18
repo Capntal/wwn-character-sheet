@@ -93,10 +93,12 @@ const MainTab = memo(({ character, setCharacter, selectedClass, selectedAdventur
             
             return (
               <div key={attr} className="attribute-box">
-                <label>{attr}</label>
+                <label htmlFor={`attribute-${attrKey}`}>{attr}</label>
                 <div className="attribute-value-container">
                   <input
+                    id={`attribute-${attrKey}`}
                     type="number"
+                    inputMode="numeric"
                     value={baseAttrValue}
                     onChange={(e) => setCharacter({
                       ...character,

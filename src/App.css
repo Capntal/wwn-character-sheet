@@ -4,19 +4,47 @@
 
 /* Main app container */
 .app {
-  max-width: var(--container-max-width);
+  max-width: calc(var(--sheet-max-width) + 2 * var(--page-gutter));
   margin: 0 auto;
-  padding: var(--spacing-md);
+  padding: var(--page-gutter);
 }
 
 /* Main page title */
-h1 {
+.app > h1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--section-gap);
   text-align: center;
   color: var(--color-text-light);
   font-family: var(--font-family-primary);
-  font-size: var(--font-size-4xl);
-  margin-bottom: var(--spacing-2xl);
+  font-size: clamp(1.125rem, 5.5vw, 2.375rem);
+  margin: var(--spacing-xs) 0 var(--section-gap);
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
   font-variant: small-caps;
-  letter-spacing: var(--letter-spacing-wider);
+  letter-spacing: var(--letter-spacing-wide);
+}
+
+.app > h1::before,
+.app > h1::after {
+  content: "";
+  flex: 1;
+  max-width: 9rem;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--color-border));
+}
+
+.app > h1::after {
+  transform: rotate(180deg);
+}
+
+@media (max-width: 48rem) {
+  .app > h1 {
+    letter-spacing: 0.04em;
+  }
+
+  .app > h1::before,
+  .app > h1::after {
+    content: none;
+  }
 }

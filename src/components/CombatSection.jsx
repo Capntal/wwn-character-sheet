@@ -302,8 +302,8 @@ const CombatSection = ({
       </section>
 
       {/* Add Saving Throws Section */}
-      <div className="saving-throws">
-        <h4>Saving Throws</h4>
+      <section className="saving-throws">
+        <h3>Saving Throws</h3>
         <div className="saves-grid">
           <div>
             <label>Physical Save:</label>
@@ -334,10 +334,10 @@ const CombatSection = ({
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Weapons Section */}
-      <div className="weapons">
+      <section className="weapons">
         <h3>Weapons</h3>
         {weapons.map((weapon, index) => (
           <div key={index} className={`weapon-entry ${weapon.source === 'inventory' ? 'from-inventory' : 'manual'}`}>
@@ -387,6 +387,7 @@ const CombatSection = ({
                   type="button"
                   onClick={() => removeWeapon(index)}
                   className="remove-weapon"
+                  aria-label="Remove weapon"
                 >
                   ×
                 </button>
@@ -444,7 +445,7 @@ const CombatSection = ({
         >
           Add Weapon
         </button>
-      </div>
+      </section>
     </div>
   );
 };

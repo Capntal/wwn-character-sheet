@@ -107,7 +107,7 @@ const FocusModal = ({ isOpen, onClose, onAccept }) => {
 
   return (
     <div className="modal-overlay">
-      <div className="focus-modal">
+      <div className="modal-panel focus-modal">
         <h3>Add Focus</h3>
         <form onSubmit={handleSubmit}>
           <div className="library-section">
@@ -254,6 +254,7 @@ const FocusModal = ({ isOpen, onClose, onAccept }) => {
                       setFocusData(prev => ({ ...prev, bonuses: newBonuses }));
                     }}
                     className="remove-bonus"
+                    aria-label="Remove bonus"
                   >
                     ×
                   </button>

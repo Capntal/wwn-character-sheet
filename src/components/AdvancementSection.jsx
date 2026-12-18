@@ -258,28 +258,10 @@ const AdvancementSection = ({
       },
       // Change 1: Remove starting skill points for level 1, Change 3: 3 skill points per level (except level 1)
       skillPoints: targetLevel === 1 ? 0 : 3,
-      // Change 1: Class abilities only at level 1, foci at designated levels
-      specialAbilities: getSpecialAbilities(targetLevel, progression),
+      specialAbilities: targetLevel === 1 ? progression.abilities : [],
       fociPicks: progression.fociPicks[levelIndex] || '',
       hitDie: progression.hitDice[levelIndex] || `${targetLevel}d6`
     };
-  };
-
-  const getSpecialAbilities = (targetLevel, progression) => {
-    const abilities = [];
-    
-    // Class abilities only at level 1
-    if (targetLevel === 1 && progression.abilities) {
-      abilities.push(...progression.abilities);
-    }
-    
-    // Foci picks at designated levels
-    const fociPick = progression.fociPicks[targetLevel - 1];
-    if (fociPick) {
-      abilities.push(`Choose Focus: ${fociPick}`);
-    }
-    
-    return abilities;
   };
 
   // Character Creation Handlers
@@ -627,7 +609,7 @@ const AdvancementSection = ({
 
   return (
     <div className="advancement-section">
-      <div className="hit-points-section">
+      <section className="hit-points-section">
         <h3>Hit Points</h3>
         <div className="hit-points-controls">
           <button 
@@ -682,8 +664,8 @@ const AdvancementSection = ({
               ''}
           </p>
         )}
-      </div>
-      <div className="skill-management-section">
+      </section>
+      <section className="skill-management-section">
         <h3>Skill Point Management</h3>
         <div className="skill-points-display">
           <div className="points-info">
@@ -727,10 +709,9 @@ const AdvancementSection = ({
             class abilities, and magical traditions will be preserved.
           </p>
         </div>
-      </div>
+      </section>
 
-      <div className="level-xp-section">
-      <div className="level-xp-section">
+      <section className="level-xp-section">
         <div className="advancement-style-selector">
           <label>Advancement Style:</label>
           <div className="advancement-options">
@@ -783,10 +764,10 @@ const AdvancementSection = ({
             <span>{getNextLevelXP()}</span>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div className="level-progression">
-        <h4>Character Progression</h4>
+      <section className="level-progression">
+        <h3>Character Progression</h3>
         {!selectedClass ? (
           <div className="no-class-message">
             Please select a class to view level progression.
@@ -1200,18 +1181,19 @@ const AdvancementSection = ({
             </ul>
           </div>
         )}
-      </div>
+      </section>
 
       {/* Growth & Learning Tables Modal */}
         {isGrowthLearningModalOpen && (
           <div className="modal-overlay">
-            <div className="growth-learning-modal">
+            <div className="modal-panel growth-learning-modal">
               <div className="modal-header">
                 <h4>Growth & Learning Tables</h4>
                 <button
                   type="button"
                   onClick={() => setIsGrowthLearningModalOpen(false)}
                   className="modal-close-btn"
+                  aria-label="Close"
                 >
                   ×
                 </button>
@@ -1281,8 +1263,6 @@ const AdvancementSection = ({
             </div>
           </div>
         )}
-      </div>
-
       {/* Focus Selection Modal */}
       <FocusLibraryModal
         isOpen={isFocusModalOpen}

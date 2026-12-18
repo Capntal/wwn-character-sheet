@@ -9,6 +9,37 @@
 
 /* ===== SECTION LAYOUTS ===== */
 
+/* Main renders its sections directly; the other tabs use a section wrapper. */
+.tab-content,
+:where(.tab-content > div) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section-gap);
+  align-content: start;
+}
+
+.tab-content section {
+  min-width: 0;
+  padding: var(--spacing-section-padding);
+  background: var(--card-bg);
+  border: var(--card-border);
+  border-radius: var(--card-border-radius);
+}
+
+.tab-content section > h3,
+.attributes-header {
+  border-bottom: var(--header-border-bottom);
+  margin-bottom: var(--grid-gap-md);
+  padding-bottom: var(--spacing-sm);
+}
+
+.tab-content section h3 {
+  color: var(--color-primary-dark);
+  font-size: var(--font-size-xl);
+  font-variant: small-caps;
+  letter-spacing: 0.025em;
+}
+
 .section-wrapper {
   margin-bottom: var(--spacing-2xl);
 }
@@ -94,19 +125,18 @@
 /* Attributes grid (STR, DEX, CON, etc.) */
 .attributes-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(var(--min-width-attribute), 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: var(--grid-gap-md);
-  margin-bottom: var(--spacing-lg);
 }
 
 .attribute-box {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: var(--spacing-md);
+  padding: var(--card-padding);
   background: var(--color-surface-accent);
-  border: var(--border-width-medium) solid var(--color-primary);
-  border-radius: var(--border-radius-sm);
+  border: var(--card-border);
+  border-radius: var(--card-border-radius);
   text-align: center;
 }
 
@@ -135,7 +165,7 @@
 
 .combat-stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(var(--min-width-combat-stat), 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--grid-gap-md);
 }
 
@@ -165,19 +195,21 @@
 
 .skills-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(var(--min-width-skill), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min-width-skill)), 1fr));
   gap: var(--grid-gap-md);
 }
 
 .skill-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--spacing-sm);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  gap: var(--spacing-sm);
+  padding: var(--card-padding);
   background: var(--color-surface);
-  border: var(--border-width-thin) solid rgba(139, 69, 19, 0.2);
-  border-radius: var(--border-radius-sm);
-  transition: all var(--transition-duration) var(--transition-timing);
+  border: var(--card-border);
+  border-radius: var(--card-border-radius);
+  transition: var(--transition-colors);
 }
 
 .skill-item:hover {
@@ -387,6 +419,18 @@
 
 /* ===== RESPONSIVE BEHAVIOR ===== */
 
+@media (max-width: 56rem) {
+  .attributes-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 32rem) {
+  .attributes-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 1024px) {
   .grid-4col {
     grid-template-columns: repeat(2, 1fr);
@@ -402,12 +446,6 @@
   .grid-2col,
   .grid-3col,
   .grid-4col {
-    grid-template-columns: 1fr;
-  }
-  
-  .attributes-grid,
-  .skills-grid,
-  .combat-stats-grid {
     grid-template-columns: 1fr;
   }
   

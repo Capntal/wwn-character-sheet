@@ -1,6 +1,7 @@
 import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import SaveLoadManager from '../src/utils/SaveLoadManager.js';
+import { updateMagicEntry } from '../src/utils/magicEntries.js';
 import { calculateAttackBonus, calculateSavingThrow, calculateSkillPoints } from '../src/hooks/useWWNCalculations.js';
 
 class MemoryStorage {
@@ -123,4 +124,42 @@ test('weapon attack calculation uses the supplied attribute score', () => {
   const skills = [{ name: 'Magic', level: 1 }];
   assert.equal(calculateAttackBonus(2, 10, skills, 'Magic'), 3);
   assert.equal(calculateAttackBonus(2, 18, skills, 'Magic'), 5);
+});
+
+test('editing a prepared spell at capacity keeps its ID, preparation and non-form data', () => {
+  const entry = { id: 'a', name: 'Old', level: 1, prepared: false, effortCost: { cost: 1 } };
+  const other = { id: 'b', name: 'Other', level: 1 };
+  const magic = { spells: [entry, other], preparedSpells: ['a'], dailyCasts: 1 };
+  const target = { collection: 'spells', entry };
+  const result = updateMagicEntry(magic, target, { name: 'New' }, { prepared: 1, maxLevel: 1 });
+  assert.deepEqual(result.magic, {
+    ...magic,
+    spells: [{ ...entry, name: 'New', prepared: true }, other]
+  });
+  assert.equal(magic.spells[0].name, 'Old');
+});
+
+test('the editor enforces spell limits and releases a slot when a spell is unchecked', () => {
+  const first = { id: 'a', level: 1, prepared: true };
+  const second = { id: 'b', level: 1 };
+  const magic = { spells: [first, second], preparedSpells: ['a'] };
+  const limits = { prepared: 1, maxLevel: 1 };
+  const a = { collection: 'spells', entry: first };
+  const b = { collection: 'spells', entry: second };
+  assert.equal(updateMagicEntry(magic, a, { level: 2 }, limits).success, false);
+  assert.equal(updateMagicEntry(magic, b, { prepared: true }, limits).success, false);
+  const released = updateMagicEntry(magic, a, { prepared: false }, limits);
+  const prepared = updateMagicEntry(released.magic, b, { prepared: true }, limits);
+  assert.deepEqual(prepared.magic.preparedSpells, ['b']);
+  assert.deepEqual(prepared.magic.spells.map(spell => spell.prepared), [false, true]);
+});
+
+test('editing a legacy art without an ID updates just that art and preserves library details', () => {
+  const other = { name: 'Other' };
+  const entry = { name: 'Legacy', commitment: 'none', activation: 'Main', notes: 'Reference' };
+  const magic = { arts: [other, entry] };
+  const result = updateMagicEntry(magic, { collection: 'arts', entry }, { name: 'Updated' });
+  const updated = result.magic.arts[1];
+  assert.ok(updated.id);
+  assert.deepEqual(result.magic.arts, [other, { ...entry, id: updated.id, name: 'Updated' }]);
 });

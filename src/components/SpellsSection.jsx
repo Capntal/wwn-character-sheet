@@ -2,7 +2,9 @@ import { useMemo, useEffect, useState } from 'react';
 import '../styles/components/sections/SpellsSection.css';
 import SpellModal from './SpellModal';
 import ArtModal from './ArtModal';
+import { updateMagicEntry } from '../utils/magicEntries';
 import { 
+  ART_COMMITMENT_LABELS,
   MAGIC_TYPES, 
   getMagicTypeFromClass, 
   MAGICAL_TRADITIONS, 
@@ -21,11 +23,7 @@ import {
 
 const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wisdom, character, onMagicChange, onAutomaticMagicChange, onSkillsChange }) => {
   
-  // Modal state management
-  const [isSpellModalOpen, setIsSpellModalOpen] = useState(false);
-  const [isArtModalOpen, setIsArtModalOpen] = useState(false);
-  const [editingSpell, setEditingSpell] = useState(null);
-  const [editingArt, setEditingArt] = useState(null);
+  const [editor, setEditor] = useState(null);
   
   // State for tradition bonus skills (for Vowed tradition)
   const [traditionBonusSkills, setTraditionBonusSkills] = useState(magic.traditionBonusSkills || {});
@@ -506,121 +504,37 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
     return spellData;
   };
 
-  const addSpell = () => {
-    setEditingSpell(null);
-    setIsSpellModalOpen(true);
-  };
-
-  const editSpell = (spell) => {
-    setEditingSpell(spell);
-    setIsSpellModalOpen(true);
-  };
-
-  const handleSpellAccept = (spell) => {
-    if (editingSpell) {
-      // Update existing spell
-      const newMagic = {
-        ...magic,
-        spells: magic.spells.map(s => s.id === spell.id ? spell : s)
-      };
-      onMagicChange(newMagic);
-    } else {
-      // Add new spell
-      const newMagic = {
-        ...magic,
-        spells: [...magic.spells, spell]
-      };
-      onMagicChange(newMagic);
+  const saveEntry = (changes, target = editor) => {
+    const limits = target.collection === 'spells' ? getSpellPreparationData() : null;
+    const result = updateMagicEntry(magic, target, changes, limits);
+    if (!result.success) {
+      alert(result.message);
+      return;
     }
-    setIsSpellModalOpen(false);
-    setEditingSpell(null);
+    onMagicChange(result.magic);
+    setEditor(null);
   };
 
-  const removeSpell = (id) => {
+  const removeSpell = (spell) => {
     const newMagic = {
       ...magic,
-      spells: magic.spells.filter(spell => spell.id !== id)
+      spells: magic.spells.filter(item => item !== spell),
+      preparedSpells: (magic.preparedSpells || []).filter(id => id !== spell.id)
     };
     onMagicChange(newMagic);
   };
 
-  const addArt = () => {
-    setEditingArt(null);
-    setIsArtModalOpen(true);
-  };
-
-  const editArt = (art) => {
-    setEditingArt(art);
-    setIsArtModalOpen(true);
-  };
-
-  const handleArtAccept = (art) => {
-    if (editingArt) {
-      // Update existing art
-      const newMagic = {
-        ...magic,
-        arts: magic.arts.map(a => a.id === art.id ? art : a)
-      };
-      onMagicChange(newMagic);
-    } else {
-      // Add new art
-      const newMagic = {
-        ...magic,
-        arts: [...magic.arts, art]
-      };
-      onMagicChange(newMagic);
-    }
-    setIsArtModalOpen(false);
-    setEditingArt(null);
-  };
-
-  const removeArt = (id) => {
+  const removeArt = (art) => {
     const newMagic = {
       ...magic,
-      arts: magic.arts.filter(art => art.id !== id)
+      arts: magic.arts.filter(item => item !== art)
     };
     onMagicChange(newMagic);
   };
 
   // Spell preparation management functions
-  const prepareSpell = (spellId) => {
-    const spellData = getSpellPreparationData();
-    if (!spellData) return;
-
-    // Find the spell to check its level
-    const spell = magic.spells.find(s => s.id === spellId);
-    if (!spell) return;
-
-    // Check if spell level is too high for character
-    if (spell.level > spellData.maxLevel) {
-      alert(`Cannot prepare level ${spell.level} spells. Your maximum spell level is ${spellData.maxLevel}.`);
-      return;
-    }
-
-    const currentPrepared = magic.preparedSpells || [];
-    if (currentPrepared.length >= spellData.prepared) {
-      alert(`Cannot prepare more than ${spellData.prepared} spells at a time.`);
-      return;
-    }
-
-    if (currentPrepared.includes(spellId)) {
-      return; // Already prepared
-    }
-
-    const newMagic = {
-      ...magic,
-      preparedSpells: [...currentPrepared, spellId]
-    };
-    onMagicChange(newMagic);
-  };
-
-  const unprepareSpell = (spellId) => {
-    const currentPrepared = magic.preparedSpells || [];
-    const newMagic = {
-      ...magic,
-      preparedSpells: currentPrepared.filter(id => id !== spellId)
-    };
-    onMagicChange(newMagic);
+  const setSpellPrepared = (spell, prepared) => {
+    saveEntry({ prepared }, { collection: 'spells', entry: spell });
   };
 
   const castSpell = (spellId) => {
@@ -644,6 +558,7 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
   const takeRest = () => {
     const newMagic = {
       ...magic,
+      spells: magic.spells.map(spell => spell.prepared ? { ...spell, prepared: false } : spell),
       preparedSpells: [],
       dailyCasts: 0
     };
@@ -1417,8 +1332,8 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
 
               <div className="spells-list">
                   <h4>Spells</h4>
-                  {magic.spells.map(spell => (
-                    <div key={spell.id} className={`spell-entry ${!canPrepareSpell(spell) ? 'spell-too-high-level' : ''}`}>
+                  {magic.spells.map((spell, index) => (
+                    <div key={spell.id ?? `spell-${index}`} className={`spell-entry ${!canPrepareSpell(spell) ? 'spell-too-high-level' : ''}`}>
                       <div className="spell-header">
                         <span className="spell-name">{spell.name || 'Untitled Spell'}</span>
                         <div className="spell-info">
@@ -1426,7 +1341,7 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
                             Level {spell.level}
                             {!canPrepareSpell(spell) && ' (Too High)'}
                           </span>
-                          {spell.prepared && (
+                          {isSpellPrepared(spell.id) && (
                             <span className="spell-prepared">Prepared</span>
                           )}
                         </div>
@@ -1434,7 +1349,7 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
                           {isSpellPrepared(spell.id) ? (
                             <button
                               type="button"
-                              onClick={() => unprepareSpell(spell.id)}
+                              onClick={() => setSpellPrepared(spell, false)}
                               className="unprepare-spell"
                               title="Unprepare Spell"
                             >
@@ -1443,7 +1358,7 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
                           ) : canPrepareSpell(spell) ? (
                             <button
                               type="button"
-                              onClick={() => prepareSpell(spell.id)}
+                              onClick={() => setSpellPrepared(spell, true)}
                               className="prepare-spell"
                               title="Prepare Spell"
                             >
@@ -1461,7 +1376,7 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
                           )}
                           <button
                             type="button"
-                            onClick={() => editSpell(spell)}
+                            onClick={() => setEditor({ collection: 'spells', entry: spell })}
                             className="edit-spell"
                             title="Edit Spell"
                           >
@@ -1469,7 +1384,7 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
                           </button>
                           <button
                             type="button"
-                            onClick={() => removeSpell(spell.id)}
+                            onClick={() => removeSpell(spell)}
                             className="remove-spell"
                             title="Remove Spell"
                           >
@@ -1491,28 +1406,28 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
                       )}
                     </div>
                   ))}
-                  <button type="button" onClick={addSpell} className="add-spell">
+                  <button type="button" onClick={() => setEditor({ collection: 'spells' })} className="add-spell">
                     Add Spell
                   </button>
                 </div>
 
               <div className="spells-section-arts-list">
                 <h4>Arts</h4>
-                {magic.arts.map(art => (
-                  <div key={art.id} className="art-entry">
+                {magic.arts.map((art, index) => (
+                  <div key={art.id ?? `art-${index}`} className="art-entry">
                     <div className="art-header">
                       <span className="art-name">{art.name || 'Untitled Art'}</span>
                       <div className="art-info">
                         <span className="art-commitment">
-                          {art.commitment === 'instant' && 'Effort'}
-                          {art.commitment === 'scene' && 'Effort (Scene)'}
-                          {art.commitment === 'day' && 'Effort (Day)'}
+                          {art.commitment === 'none' ? 'No Effort' : 'Effort'}
+                          {art.commitment !== 'none' && art.commitment !== 'instant' && ART_COMMITMENT_LABELS[art.commitment] &&
+                            ` (${ART_COMMITMENT_LABELS[art.commitment]})`}
                         </span>
                       </div>
                       <div className="art-actions">
                         <button
                           type="button"
-                          onClick={() => editArt(art)}
+                          onClick={() => setEditor({ collection: 'arts', entry: art })}
                           className="edit-art"
                           title="Edit Art"
                         >
@@ -1520,7 +1435,7 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
                         </button>
                         <button
                           type="button"
-                          onClick={() => removeArt(art.id)}
+                          onClick={() => removeArt(art)}
                           className="remove-art"
                           title="Remove Art"
                         >
@@ -1541,7 +1456,7 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
                     )}
                   </div>
                 ))}
-                <button type="button" onClick={addArt} className="add-art">
+                <button type="button" onClick={() => setEditor({ collection: 'arts' })} className="add-art">
                   Add Art
                 </button>
               </div>
@@ -1550,29 +1465,26 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
         </section>
       )}
       
-      {/* Spell Modal */}
-      <SpellModal
-        isOpen={isSpellModalOpen}
-        onClose={() => {
-          setIsSpellModalOpen(false);
-          setEditingSpell(null);
-        }}
-        onAccept={handleSpellAccept}
-        editingSpell={editingSpell}
-        selectedTraditions={getCurrentTraditionIds()}
-      />
-      
-      {/* Art Modal */}
-      <ArtModal
-        isOpen={isArtModalOpen}
-        onClose={() => {
-          setIsArtModalOpen(false);
-          setEditingArt(null);
-        }}
-        onAccept={handleArtAccept}
-        editingArt={editingArt}
-        selectedTraditions={getCurrentTraditionIds()}
-      />
+      {editor?.collection === 'spells' && (
+        <SpellModal
+          key={editor.entry?.id}
+          onClose={() => setEditor(null)}
+          onAccept={saveEntry}
+          editingSpell={editor.entry}
+          isPrepared={isSpellPrepared(editor.entry?.id)}
+          selectedTraditions={getCurrentTraditionIds()}
+        />
+      )}
+
+      {editor?.collection === 'arts' && (
+        <ArtModal
+          key={editor.entry?.id}
+          onClose={() => setEditor(null)}
+          onAccept={saveEntry}
+          editingArt={editor.entry}
+          selectedTraditions={getCurrentTraditionIds()}
+        />
+      )}
     </div>
   );
 };

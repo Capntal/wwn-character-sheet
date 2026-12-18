@@ -116,10 +116,10 @@ const ArtLibraryModal = ({ isOpen, onClose, onSelectArt, selectedTraditions = []
 
   return (
     <div className="library-modal-overlay">
-      <div className="art-library-modal">
+      <div className="modal-panel library-modal art-library-modal">
         <div className="library-header">
           <h2>Art Library</h2>
-          <button className="close-button" onClick={resetAndClose}>×</button>
+          <button className="close-button" aria-label="Close" onClick={resetAndClose}>×</button>
         </div>
         
         <div className="library-controls">

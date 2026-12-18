@@ -235,6 +235,7 @@ const InventorySection = ({ inventory, onInventoryChange }) => {
                   type="button" 
                   onClick={() => removeCustomCurrency(c.name)}
                   className="remove-currency"
+                  aria-label="Remove currency"
                 >
                   ×
                 </button>
@@ -312,6 +313,7 @@ const InventorySection = ({ inventory, onInventoryChange }) => {
                   type="button"
                   onClick={() => removeContainer(container.id)}
                   className="remove-container"
+                  aria-label="Remove container"
                 >
                   ×
                 </button>
@@ -369,6 +371,7 @@ const InventorySection = ({ inventory, onInventoryChange }) => {
                         type="button"
                         onClick={() => removeItem(container.id, item.id)}
                         className="remove-item"
+                        aria-label="Remove item"
                       >
                         ×
                       </button>

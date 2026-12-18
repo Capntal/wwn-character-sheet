@@ -1,15 +1,13 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import '../styles/components/modals/SpellModal.css';
 import SpellLibraryModal from './SpellLibraryModal';
 
-
-
-const SpellModal = ({ isOpen, onClose, onAccept, editingSpell = null, selectedTraditions = [] }) => {
+const SpellModal = ({ onClose, onAccept, editingSpell = null, isPrepared = false, selectedTraditions = [] }) => {
   const [isLibraryModalOpen, setIsLibraryModalOpen] = useState(false);
   const [spellData, setSpellData] = useState({
     name: editingSpell?.name || '',
     level: editingSpell?.level || 1,
-    prepared: editingSpell?.prepared || false,
+    prepared: isPrepared,
     description: editingSpell?.description || '',
     castingTime: editingSpell?.castingTime || '',
     duration: editingSpell?.duration || '',
@@ -17,20 +15,6 @@ const SpellModal = ({ isOpen, onClose, onAccept, editingSpell = null, selectedTr
     save: editingSpell?.save || '',
     notes: editingSpell?.notes || ''
   });
-
-  const resetForm = () => {
-    setSpellData({
-      name: '',
-      level: 1,
-      prepared: false,
-      description: '',
-      castingTime: '',
-      duration: '',
-      range: '',
-      save: '',
-      notes: ''
-    });
-  };
 
   const handleLibrarySelect = (spellData) => {
     setSpellData(spellData);
@@ -47,23 +31,13 @@ const SpellModal = ({ isOpen, onClose, onAccept, editingSpell = null, selectedTr
   const handleSubmit = (e) => {
     e.preventDefault();
     if (spellData.name.trim()) {
-      // Create or update spell with ID
-      const spell = {
-        id: editingSpell?.id || Date.now().toString(),
-        ...spellData
-      };
-      onAccept(spell);
-      if (!editingSpell) {
-        resetForm();
-      }
+      onAccept(spellData);
     }
   };
 
-  if (!isOpen) return null;
-
   return (
     <div className="modal-overlay">
-      <div className="spell-modal">
+      <div className="modal-panel spell-modal">
         <h3>{editingSpell ? 'Edit Spell' : 'Add Spell'}</h3>
         <form onSubmit={handleSubmit}>
           {!editingSpell && selectedTraditions.length > 0 && (
@@ -199,16 +173,7 @@ const SpellModal = ({ isOpen, onClose, onAccept, editingSpell = null, selectedTr
             <button type="submit" className="save-button">
               {editingSpell ? 'Update Spell' : 'Add Spell'}
             </button>
-            <button 
-              type="button" 
-              className="cancel-button"
-              onClick={() => {
-                if (!editingSpell) {
-                  resetForm();
-                }
-                onClose();
-              }}
-            >
+            <button type="button" className="cancel-button" onClick={onClose}>
               Cancel
             </button>
           </div>

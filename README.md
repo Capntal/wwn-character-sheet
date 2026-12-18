@@ -9,7 +9,7 @@ A browser-based character sheet for **Worlds Without Number**. Create a characte
 - Organize character details, attributes, class, skills, and foci across dedicated tabs.
 - Track level advancement, hit points, experience, and character choices.
 - Manage combat statistics, weapons, inventory, currency, and encumbrance.
-- Keep magic traditions, spells, arts, and effort in one place.
+- Edit spells and arts, manage prepared spells, and track traditions and effort in the Magic tab.
 - Save and load multiple characters in your browser, with periodic autosave and restore.
 - Import and export characters as JSON files for backup or transfer.
 

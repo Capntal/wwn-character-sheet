@@ -1426,66 +1426,47 @@ const CharacterSheet = () => {
 
   return (
     <div className="character-sheet">
-      <div className="character-sheet-header">
-        <h2>WWN Character Sheet</h2>
-        <div className="save-load-controls">
-          <div className="character-info">
-            {character.name && <span className="character-name">{character.name}</span>}
-            {hasUnsavedChanges && <span className="unsaved-indicator">●</span>}
-            {lastSaveTime && (
-              <span className="last-saved">
-                Saved {new Date(lastSaveTime).toLocaleTimeString()}
-              </span>
-            )}
-          </div>
-          <div className="control-buttons">
-            <button 
-              onClick={() => setIsCharacterSelectorOpen(true)}
-              className="load-button"
-              title="Load Character"
-            >
-              📂 Load
-            </button>
-            <button 
-              onClick={() => saveCharacter(true)}
-              className="save-button"
-              title="Save Character"
-            >
-              💾 Save
-            </button>
-            <button 
-              onClick={newCharacter}
-              className="new-button"
-              title="New Character"
-            >
-              📄 New
-            </button>
-            <div className="import-export-controls">
-              <button 
-                onClick={exportCharacter}
-                className="export-button"
-                title="Export Character"
-              >
-                📤 Export
-              </button>
-              <label className="import-button" title="Import Character">
-                📥 Import
-                <input
-                  type="file"
-                  accept=".json"
-                  onChange={(e) => {
-                    if (e.target.files[0]) {
-                      importCharacter(e.target.files[0]);
-                      e.target.value = ''; // Reset input
-                    }
-                  }}
-                  style={{ display: 'none' }}
-                />
-              </label>
-            </div>
-          </div>
+      <header className="character-sheet-header">
+        <div className="sheet-identity">
+          <h2 title={character.name || undefined}>{character.name || 'Character Sheet'}</h2>
+          {hasUnsavedChanges && <span className="unsaved-indicator">Unsaved</span>}
+          {lastSaveTime && (
+            <span className="last-saved">Saved {new Date(lastSaveTime).toLocaleTimeString()}</span>
+          )}
         </div>
-      </div>
+        <div className="control-buttons">
+          <button onClick={() => setIsCharacterSelectorOpen(true)} className="load-button" title="Load Character">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V5h7l2 3h9v3M3 19l3-8h16l-3 8Z" /></svg>
+            Load
+          </button>
+          <button onClick={() => saveCharacter(true)} className="save-button" title="Save Character">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h13l4 4v14H3V3h1Zm3 0v6h9V3M7 21v-8h10v8" /></svg>
+            Save
+          </button>
+          <button onClick={newCharacter} className="new-button" title="New Character">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M9 14h6m-3-3v6" /></svg>
+            New
+          </button>
+          <button onClick={exportCharacter} className="export-button" title="Export Character">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 14v6h16v-6" /></svg>
+            Export
+          </button>
+          <label className="import-button" title="Import Character">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 14v6h16v-6" /></svg>
+            Import
+            <input
+              type="file"
+              accept=".json"
+              onChange={(e) => {
+                if (e.target.files[0]) {
+                  importCharacter(e.target.files[0]);
+                  e.target.value = ''; // Reset input
+                }
+              }}
+            />
+          </label>
+        </div>
+      </header>
       <TabSystem
         activeTab={activeTab}
         setActiveTab={setActiveTab}

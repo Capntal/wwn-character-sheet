@@ -112,12 +112,12 @@
 }
 
 /* Spell name with level indicator */
-.spell-name {
+.spell-table .spell-name {
   font-weight: var(--font-weight-semibold);
   color: var(--color-primary-dark);
 }
 
-.spell-level {
+.spell-table .spell-level {
   display: inline-block;
   background: var(--color-primary);
   color: var(--color-bg-primary);

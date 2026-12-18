@@ -102,12 +102,13 @@ const CharacterSelector = ({ isOpen, onClose, onSelectCharacter, onNewCharacter 
 
   return (
     <div className="modal-overlay">
-      <div className="character-selector-modal">
+      <div className="modal-panel character-selector-modal">
         <div className="modal-header">
           <h2>Load Character</h2>
           <button 
             onClick={onClose}
             className="close-button"
+            aria-label="Close"
             disabled={isLoading}
           >
             ×

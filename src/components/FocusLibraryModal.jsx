@@ -48,7 +48,7 @@ const FocusLibraryModal = ({ isOpen, onClose, onSelect }) => {
 
   return (
     <div className="modal-overlay">
-      <div className="focus-library-modal">
+      <div className="modal-panel library-modal focus-library-modal">
         <h3>Focus Library</h3>
         
         {/* Search */}

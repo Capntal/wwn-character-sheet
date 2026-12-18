@@ -19,15 +19,14 @@
 
 body {
   margin: 0;
-  min-width: 320px;
   min-height: 100vh;
   font-family: var(--font-family-secondary);
   line-height: var(--line-height-relaxed);
   color: var(--color-text-primary);
   background-color: var(--color-bg-body);
   background-image: var(--bg-pattern);
-  background-size: var(--bg-pattern-size);
-  padding: var(--spacing-lg);
+  background-size: 100% 100vh;
+  background-repeat: no-repeat;
 }
 
 /* ===== TYPOGRAPHY RESET ===== */
@@ -74,6 +73,8 @@ button {
 
 input, select, textarea, button {
   margin: 0;
+  min-width: 0;
+  max-width: 100%;
   font-family: inherit;
   font-size: inherit;
   line-height: inherit;

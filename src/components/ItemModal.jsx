@@ -60,7 +60,7 @@ const ItemModal = ({ isOpen, onClose, onAccept, inventoryType, defaultContainer 
 
   return (
     <div className="modal-overlay">
-      <div className="item-modal">
+      <div className="modal-panel item-modal">
         <h3>Add Item</h3>
         <form onSubmit={handleSubmit}>
           <div className="library-section">

@@ -148,7 +148,7 @@ const AttributeRollModal = ({ isOpen, onClose, onSave, currentAttributes }) => {
 
   return (
     <div className="modal-overlay">
-      <div className="attribute-roll-modal">
+      <div className="modal-panel attribute-roll-modal">
         <h3>Set Attributes</h3>
         
         <div className="scores-section">
@@ -183,11 +183,12 @@ const AttributeRollModal = ({ isOpen, onClose, onSave, currentAttributes }) => {
         {hasAnyScores() && (
           <div className="attributes-assignment">
             <h4>Assign Scores:</h4>
-            <div className="attributes-grid">
+            <div className="assignment-grid">
               {Object.keys(assignments).map(attribute => (
                 <div key={attribute} className="attribute-assignment">
-                  <label>{attribute.charAt(0).toUpperCase() + attribute.slice(1)}:</label>
+                  <label htmlFor={`score-${attribute}`}>{attribute.charAt(0).toUpperCase() + attribute.slice(1)}:</label>
                   <select
+                    id={`score-${attribute}`}
                     value={assignments[attribute] || ''}
                     onChange={(e) => handleAssignment(attribute, e.target.value)}
                   >
@@ -207,14 +208,14 @@ const AttributeRollModal = ({ isOpen, onClose, onSave, currentAttributes }) => {
                       Current: {currentAttributes[attribute]}
                     </span>
                     {!useStandardArray && assignments[attribute] && (
-                      <div className="fourteen-override">
+                      <label className="fourteen-override">
                         <input
                           type="checkbox"
                           checked={fourteenOverrides[attribute]}
                           onChange={(e) => handleFourteenOverride(attribute, e.target.checked)}
                         />
                         <span>Set to 14</span>
-                      </div>
+                      </label>
                     )}
                   </div>
                 </div>

@@ -106,10 +106,10 @@ const ItemLibraryModal = ({ isOpen, onClose, onSelectItem }) => {
 
   return (
     <div className="library-modal-overlay">
-      <div className="item-library-modal">
+      <div className="modal-panel library-modal item-library-modal">
         <div className="library-header">
           <h2>Item Library</h2>
-          <button className="close-button" onClick={resetAndClose}></button>
+          <button className="close-button" aria-label="Close" onClick={resetAndClose}>&times;</button>
         </div>
         
         <div className="library-controls">

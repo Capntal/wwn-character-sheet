@@ -1,8 +1,9 @@
-﻿import React, { useState } from 'react';
+﻿import { useState } from 'react';
+import { ART_COMMITMENT_LABELS } from '../data/constants';
 import '../styles/components/modals/ArtModal.css';
 import ArtLibraryModal from './ArtLibraryModal';
 
-const ArtModal = ({ isOpen, onClose, onAccept, editingArt = null, selectedTraditions = [] }) => {
+const ArtModal = ({ onClose, onAccept, editingArt = null, selectedTraditions = [] }) => {
   const [isLibraryModalOpen, setIsLibraryModalOpen] = useState(false);
   
   const [artData, setArtData] = useState({
@@ -14,18 +15,6 @@ const ArtModal = ({ isOpen, onClose, onAccept, editingArt = null, selectedTradit
     range: editingArt?.range || '',
     notes: editingArt?.notes || ''
   });
-
-  const resetForm = () => {
-    setArtData({
-      name: '',
-      commitment: 'scene',
-      activation: '',
-      description: '',
-      duration: '',
-      range: '',
-      notes: ''
-    });
-  };
 
   const handleLibrarySelect = (art) => {
     setArtData({
@@ -50,26 +39,16 @@ const ArtModal = ({ isOpen, onClose, onAccept, editingArt = null, selectedTradit
   const handleSubmit = (e) => {
     e.preventDefault();
     if (artData.name.trim()) {
-      const artToSave = {
-        id: editingArt?.id || Date.now().toString(),
-        ...artData
-      };
-      onAccept(artToSave);
-      if (!editingArt) {
-        resetForm();
-      }
-      onClose();
+      onAccept(artData);
     }
   };
 
-  if (!isOpen) return null;
-
   return (
     <div className="modal-overlay">
-      <div className="modal-content art-modal">
+      <div className="modal-panel art-modal">
         <div className="modal-header">
           <h3>{editingArt ? 'Edit Art' : 'Add New Art'}</h3>
-          <button type="button" className="modal-close" onClick={onClose}>&times;</button>
+          <button type="button" className="modal-close" aria-label="Close" onClick={onClose}>&times;</button>
         </div>
         
         <form onSubmit={handleSubmit}>
@@ -103,10 +82,9 @@ const ArtModal = ({ isOpen, onClose, onAccept, editingArt = null, selectedTradit
                 value={artData.commitment}
                 onChange={(e) => handleFieldChange('commitment', e.target.value)}
               >
-                <option value="scene">Scene</option>
-                <option value="day">Day</option>
-                <option value="month">Month</option>
-                <option value="permanent">Permanent</option>
+                {Object.entries(ART_COMMITMENT_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>{label}</option>
+                ))}
               </select>
             </div>
           </div>

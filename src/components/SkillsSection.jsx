@@ -235,7 +235,7 @@ const SkillsSection = ({
             return (
               <div key={skill.name} className="skill-item">
                 <div className="skill-header">
-                  <label>
+                  <label htmlFor={`skill-attribute-${skill.name}`}>
                     {skill.name}
                     {currentSkill.source === 'focus_bonus' && (
                       <span className="focus-enhanced" title="Level gained from focus (acts as free skill points)">🎯</span>
@@ -243,19 +243,19 @@ const SkillsSection = ({
                     {currentSkill.focusDiscount && currentSkill.focusDiscount > 0 && (
                       <span className="focus-discount" title={`${currentSkill.focusDiscount} point discount available for future purchases`}>💰</span>
                     )}
-                    {polymathBonus > 0 && (
-                      <span className="polymath-bonus" title={`Polymath provides +${polymathBonus} virtual bonus (skill treated as level ${effectiveSkillLevel} for checks only)`}>📚</span>
-                    )}
                   </label>
                   <div className="skill-level-display">
-                    Level: {skillLevelToText(currentSkill.level)}
+                    {skillLevelToText(currentSkill.level)}
                     {polymathBonus > 0 && (
-                      <span className="polymath-virtual" title="Virtual level from Polymath"> (effective: {skillLevelToText(effectiveSkillLevel)})</span>
+                      <span className="polymath-virtual" title={`Polymath provides +${polymathBonus} virtual bonus (skill treated as level ${effectiveSkillLevel} for checks only)`}>
+                        <span aria-hidden="true">📚</span> Effective: {effectiveSkillLevel}
+                      </span>
                     )}
                   </div>
                 </div>
                 <div className="skill-details">
                   <select
+                    id={`skill-attribute-${skill.name}`}
                     value={currentSkill.selectedAttr}
                     onChange={(e) => handleSkillChange(skill.name, 'selectedAttr', e.target.value)}
                     className="attribute-select"
@@ -281,7 +281,7 @@ const SkillsSection = ({
                   {currentSkill.level < getMaxSkillLevel() && (
                     <div className="purchase-options">
                       <div className="purchase-cost">
-                        Next Level Cost: {getSkillPurchaseCost(currentSkill.level + 1, skill.name)} pts
+                        Point cost: {getSkillPurchaseCost(currentSkill.level + 1, skill.name)}
                         {currentSkill.focusDiscount && currentSkill.focusDiscount > 0 && (
                           <span className="focus-discount-info" title="Focus discount applied">
                             {' '}(base: {(currentSkill.level + 1) + 1}, -{Math.min(currentSkill.focusDiscount, (currentSkill.level + 1) + 1 - 1)} focus discount)
@@ -415,6 +415,7 @@ const SkillsSection = ({
                   className="remove-focus"
                   type="button"
                   title="Remove Focus"
+                  aria-label={`Remove ${focus.name}`}
                 >
                   ×
                 </button>

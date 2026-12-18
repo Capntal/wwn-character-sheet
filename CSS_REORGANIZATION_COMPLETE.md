@@ -162,6 +162,13 @@ src/styles/
 import '../styles/components/sections/MySection.css';
 ```
 
+### Responsive sheet layout
+
+- Adjust `--page-gutter`, `--section-gap`, `--grid-gap-md`, `--spacing-section-padding` and `--spacing-card-padding` in [variables.css](./src/styles/core/variables.css). [layout.css](./src/styles/shared/layout.css) provides the grid gap and the `<section>` chrome inside each tab; avoid adding another outer margin to a section.
+- Buttons and fields use `--control-height` (40px by default, 44px up to 48rem or with a coarse pointer). Keep the shared minimum height so multi-line labels can grow.
+- Styles are global, even when imported by a single component. Scope shared names to their context (e.g. `.spell-entry .spell-name` vs. `.spell-card .spell-name`). Keep grids flexible with `minmax(0, 1fr)` or `minmax(min(100%, 16rem), 1fr)`.
+- Check a narrow phone, a short landscape screen and a desktop with populated fields. Cards should wrap without horizontal page scrolling, and library results should scroll independently of the filters and actions.
+
 ### For Custom Patterns
 
 ```css
@@ -177,9 +184,9 @@ import '../styles/components/sections/MySection.css';
 ## 📝 Available Shared Classes
 
 ### Modal Patterns
-- `.modal-overlay`, `.modal-content`
-- `.library-modal-overlay`, `.library-modal`
-- `.library-search`, `.library-filters`, `.library-item`
+- Use `.modal-overlay` and `.modal-panel` for viewport bounds, padding and scrolling. `.modal-content` is an optional inner wrapper, not the panel.
+- Use `.modal-header` and `.modal-footer` or `.modal-buttons` for title and action rows.
+- Add `.library-modal` to a library panel. In short landscape views, `.library-content` or `.library-foci` takes the right column, with filters and actions on the left.
 
 ### Button Patterns
 - `.btn-primary`, `.btn-secondary`, `.btn-success`, `.btn-danger`
@@ -187,8 +194,8 @@ import '../styles/components/sections/MySection.css';
 - `.purchase-btn`, `.add-button`, `.remove-button`
 
 ### Form Patterns
-- `.form-group`, `.form-label`, `.form-input`, `.form-select`
-- `.form-textarea`, `.form-checkbox`, `.form-error`
+- `label`, `input`, `select`, `textarea`
+- `.form-group`, `.form-row`, `.checkbox-label`, `.form-error`
 - `.input-group`, `.form-inline`, `.search-input`
 
 ### Table Patterns

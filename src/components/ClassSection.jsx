@@ -52,7 +52,7 @@ const ClassSection = ({ selectedClass, setSelectedClass, selectedAdventurerType,
 
   return (
     <div className="class-section">
-      <div className="class-selection">
+      <section className="class-selection">
         <h3>Character Class</h3>
         <div className="class-options">
           {basicClasses.map((classOption) => (
@@ -75,10 +75,10 @@ const ClassSection = ({ selectedClass, setSelectedClass, selectedAdventurerType,
             </div>
           ))}
         </div>
-      </div>
+      </section>
 
       {selectedClass && selectedClass !== 'adventurer' && (
-        <div className="class-details">
+        <section className="class-details">
           <table className="class-table">
             <thead>
               <tr>
@@ -108,11 +108,11 @@ const ClassSection = ({ selectedClass, setSelectedClass, selectedAdventurerType,
               ))}
             </ul>
           </div>
-        </div>
+        </section>
       )}
 
       {selectedClass === 'adventurer' && (
-        <div className="adventurer-selection">
+        <section className="adventurer-selection">
           <h3>Adventurer Type</h3>
           <div className="adventurer-options">
             {adventurerTypes.map((type) => (
@@ -135,11 +135,11 @@ const ClassSection = ({ selectedClass, setSelectedClass, selectedAdventurerType,
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
       {selectedAdventurerType && (
-        <div className="class-details">
+        <section className="class-details">
           <table className="class-table">
             <thead>
               <tr>
@@ -169,7 +169,7 @@ const ClassSection = ({ selectedClass, setSelectedClass, selectedAdventurerType,
               ))}
             </ul>
           </div>
-        </div>
+        </section>
       )}
 
       {selectedClass === 'adventurer' && !selectedAdventurerType && (

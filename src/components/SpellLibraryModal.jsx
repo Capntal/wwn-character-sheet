@@ -122,10 +122,10 @@ const SpellLibraryModal = ({ isOpen, onClose, onSelect, selectedTraditions = [] 
 
   return (
     <div className="modal-overlay spell-library-overlay">
-      <div className="modal-content spell-library-modal">
+      <div className="modal-panel library-modal spell-library-modal">
         <div className="modal-header">
           <h3>Spell Library</h3>
-          <button type="button" className="modal-close" onClick={onClose}>&times;</button>
+          <button type="button" className="modal-close" aria-label="Close" onClick={onClose}>&times;</button>
         </div>
         
         <div className="library-controls">

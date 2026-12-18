@@ -732,6 +732,16 @@ export const EFFORT_COMMITMENT_TYPES = {
   INDEFINITE: 'indefinite'
 };
 
+export const ART_COMMITMENT_LABELS = {
+  scene: 'Scene',
+  day: 'Day',
+  none: 'None',
+  instant: 'Instant',
+  indefinite: 'Indefinite',
+  month: 'Month',
+  permanent: 'Permanent'
+};
+
 /**
  * Commit effort for a specific duration
  * @param {Object} effortPool - Current effort pool state

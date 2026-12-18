@@ -17,10 +17,10 @@ const FocusSkillSelectionModal = ({
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="focus-skill-modal" onClick={(e) => e.stopPropagation()}>
+      <div className="modal-panel focus-skill-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h3>Select Skill for {focus.name}</h3>
-          <button type="button" className="modal-close" onClick={onClose}>
+          <button type="button" className="modal-close" aria-label="Close" onClick={onClose}>
             &times;
           </button>
         </div>

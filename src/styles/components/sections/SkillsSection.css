@@ -1,515 +1,225 @@
-/* ===================================
-   SKILLS SECTION COMPONENT STYLES
-   =================================== */
-
-.skills-section {
-  margin-top: var(--spacing-2xl);
-}
-
-/* Skill points tracker */
+/* Skill point totals */
 .skill-points-tracker {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-around;
-  background: var(--color-surface-accent);
-  padding: var(--spacing-md);
-  border-radius: var(--border-radius-sm);
-  margin-bottom: var(--spacing-md);
-  border: var(--border-width-thin) solid var(--color-primary);
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
   gap: var(--spacing-sm);
+  margin-bottom: var(--section-gap);
 }
 
 .skill-points-info {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--spacing-sm);
+  align-content: center;
+  gap: var(--spacing-xs);
+  background: var(--color-surface-accent);
+  padding: var(--card-padding);
+  border-radius: var(--card-border-radius);
 }
 
-.skill-points-info input {
-  width: 60px;
-  padding: calc(var(--spacing-xs) + 1px);
-  text-align: center;
-  border: var(--border-width-thin) solid var(--color-primary);
-  border-radius: var(--border-radius-sm);
-  background-color: var(--color-surface-focus);
-}
-
-.skill-points-info span {
-  font-weight: var(--font-weight-semibold);
-  padding: calc(var(--spacing-xs) + 1px) var(--spacing-sm);
-  background: var(--color-surface-focus);
-  border-radius: var(--border-radius-sm);
-  min-width: 30px;
-  text-align: center;
+.skill-points-info label,
+.skill-header label {
+  margin: 0;
 }
 
 .skill-points-calculation {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--spacing-xs) + 1px);
+  display: contents;
 }
 
+.skill-points-info > span,
 .skill-points-total {
-  font-weight: var(--font-weight-semibold);
-  padding: calc(var(--spacing-xs) + 1px) var(--spacing-sm);
-  background: var(--color-surface-focus);
-  border-radius: var(--border-radius-sm);
-  min-width: 30px;
-  text-align: center;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
 }
 
 .skill-points-formula {
+  grid-column: 1 / -1;
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
   font-style: italic;
-  text-align: center;
+}
+
+.skill-points-info.quick-learner {
+  background: var(--color-focus-bonus);
 }
 
 .points-exceeded {
   color: var(--color-error);
-  border-color: var(--color-error);
 }
 
-/* Skills grid and groups */
-.skills-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--min-width-skill), 1fr));
-  gap: var(--grid-gap-md);
-  margin-top: var(--spacing-md);
-}
-
-.skill-group {
-  margin-bottom: var(--spacing-2xl);
+/* Skills */
+.skill-group + .skill-group {
+  margin-top: var(--section-gap);
 }
 
 .skill-group-title {
-  color: var(--color-primary);
   font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
-  margin-bottom: var(--spacing-md);
-  padding-bottom: var(--spacing-sm);
-  border-bottom: var(--border-width-medium) solid rgba(139, 69, 19, 0.3);
-  background: var(--color-surface-accent);
-  padding: calc(var(--spacing-sm) + var(--spacing-xs));
-  border-radius: var(--border-radius-sm);
-  margin-bottom: var(--spacing-md);
+  margin-bottom: var(--spacing-sm);
 }
 
-.skill-item {
-  background: var(--color-surface);
-  border: var(--border-width-thin) solid var(--color-primary);
-  border-radius: var(--border-radius-sm);
-  padding: var(--spacing-sm);
-  display: flex;
-  flex-direction: column;
-}
-
-.skill-header {
+.skill-header,
+.purchase-options,
+.purchase-buttons,
+.skill-selection-header,
+.focus-skill-selection .selected-skill {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: var(--spacing-sm);
-  flex-wrap: wrap;
-  gap: var(--spacing-sm);
-}
-
-.skill-details {
-  display: flex;
-  gap: var(--spacing-sm);
-  margin-bottom: var(--spacing-sm);
-  flex-wrap: wrap;
-}
-
-.attribute-select {
-  flex: 1;
-  min-width: 120px;
-  padding: calc(var(--spacing-xs) + 1px);
-  border: var(--border-width-thin) solid var(--color-primary);
-  border-radius: var(--border-radius-sm);
-  background-color: var(--color-surface-focus);
-  color: var(--color-text-primary);
-  font-family: inherit;
-}
-
-.skill-bonus {
-  background: var(--color-surface-accent-hover);
-  padding: calc(var(--spacing-xs) + 1px) var(--spacing-sm);
-  border-radius: var(--border-radius-sm);
-  font-weight: var(--font-weight-semibold);
-  min-width: 45px;
-  text-align: center;
-  border: var(--border-width-thin) solid var(--color-primary);
-}
-
-.skill-header label {
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-secondary);
-  margin: 0;
-}
-
-.skill-header select {
-  width: 120px;
-  padding: calc(var(--spacing-xs) + 1px);
-  border: var(--border-width-thin) solid var(--color-primary);
-  border-radius: var(--border-radius-sm);
-  background-color: var(--color-surface-focus);
-  color: var(--color-text-primary);
-  font-family: inherit;
-}
-
-/* Quick learner and special states */
-.skill-points-info.quick-learner {
-  background: var(--color-focus-bonus);
-  border: var(--border-width-thin) solid var(--color-focus-bonus-border);
-  border-radius: var(--border-radius-sm);
-  padding: var(--spacing-sm);
-}
-
-.skill-points-info.quick-learner label {
-  color: var(--color-success);
-  font-weight: var(--font-weight-semibold);
-}
-
-.quick-learner-toggle {
-  margin: var(--spacing-sm) 0;
-  padding: calc(var(--spacing-xs) + 1px);
-  background: var(--color-focus-bonus);
-  border: var(--border-width-thin) solid var(--color-focus-bonus-border);
-  border-radius: var(--border-radius-sm);
-}
-
-.quick-learner-toggle label {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  cursor: pointer;
-  font-size: var(--font-size-sm);
-  color: var(--color-success);
-  font-weight: var(--font-weight-semibold);
-}
-
-.quick-learner-toggle input[type="checkbox"] {
-  margin: 0;
-}
-
-.skill-notes {
-  box-sizing: border-box;
-  width: 100%;
-  padding: calc(var(--spacing-xs) + 1px);
-  border: var(--border-width-thin) solid var(--color-primary);
-  border-radius: var(--border-radius-sm);
-  background-color: var(--color-surface-focus);
-  font-size: var(--font-size-sm);
-  margin-top: var(--spacing-sm);
-}
-
-/* Skill status indicators */
-.focus-enhanced, .focus-discount, .polymath-bonus {
-  margin-left: 6px;
-  font-size: 0.9em;
-}
-
-.polymath-virtual {
-  font-size: 0.85em;
-  color: #8b4513;
-  font-style: italic;
-  margin-left: 4px;
-}
-
-/* Focus styles */
-.foci-list {
-  margin-top: var(--spacing-2xl);
-}
-
-.focus-item {
-  margin-bottom: var(--spacing-md);
-}
-
-.focus-header {
-  display: flex;
-  gap: var(--spacing-md);
-  align-items: center;
-  margin-bottom: var(--spacing-sm);
-  background: var(--color-surface-focus);
-  padding: calc(var(--spacing-sm) + var(--spacing-xs));
-  border-radius: var(--border-radius-sm);
-  border: var(--border-width-thin) solid var(--color-primary);
-}
-
-.focus-name {
-  flex: 2;
-  font-weight: var(--font-weight-bold);
-  color: var(--color-primary);
-  font-size: var(--font-size-lg);
-}
-
-.focus-level-controls {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  min-width: 80px;
-}
-
-.focus-level {
-  color: var(--color-primary);
-  padding: calc(var(--spacing-xs) + 1px) calc(var(--spacing-sm) + var(--spacing-xs));
-  background: var(--color-surface-accent);
-  border-radius: var(--border-radius-sm);
-  font-size: var(--font-size-sm);
-  background-color: var(--color-surface-focus);
-}
-
-.focus-level-select {
-  padding: calc(var(--spacing-xs) + 1px) calc(var(--spacing-sm) + var(--spacing-xs));
-  border: var(--border-width-thin) solid var(--color-primary);
-  border-radius: var(--border-radius-sm);
-  background: var(--color-surface-focus);
-  color: var(--color-primary);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-bold);
-  cursor: pointer;
-  transition: var(--transition-colors);
-}
-
-.focus-level-select:hover {
-  background: var(--color-surface-accent);
-}
-
-.focus-level-select:focus {
-  outline: none;
-  border-color: var(--color-primary-dark);
-  box-shadow: var(--shadow-focus);
-}
-
-.focus-description {
-  padding: calc(var(--spacing-sm) + var(--spacing-xs));
-  color: var(--color-text-secondary);
-  background: var(--color-surface-focus);
-  border-radius: var(--border-radius-sm);
-  border: var(--border-width-thin) solid var(--color-primary);
-  margin-bottom: var(--spacing-sm);
-  white-space: pre-wrap;
-  line-height: var(--line-height-normal);
-}
-
-.remove-focus {
-  background: var(--color-primary);
-  color: var(--color-text-light);
-  border: none;
-  border-radius: var(--border-radius-full);
-  width: 28px;
-  height: 28px;
-  font-size: var(--font-size-lg);
-  line-height: 1;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  transition: var(--transition-colors);
-}
-
-.remove-focus:hover {
-  background: var(--color-primary-dark);
-}
-
-.add-focus {
-  background: var(--color-primary);
-  color: var(--color-text-light);
-  border: none;
-  border-radius: var(--border-radius-sm);
-  padding: calc(var(--spacing-sm) + var(--spacing-xs)) calc(var(--spacing-lg) + var(--spacing-sm));
-  font-family: inherit;
-  font-size: var(--font-size-base);
-  cursor: pointer;
-  margin-top: var(--spacing-md);
-  transition: var(--transition-colors);
-  font-weight: var(--font-weight-bold);
-}
-
-.add-focus:hover {
-  background: var(--color-primary-dark);
-}
-
-/* Focus state styles */
-input:focus,
-select:focus,
-textarea:focus {
-  outline: none;
-  border-color: var(--color-primary-dark);
-  box-shadow: var(--shadow-focus);
-}
-
-/* Focus bonus display styles */
-.focus-bonuses {
-  background: rgba(139, 69, 19, 0.05);
-  border: var(--border-width-thin) solid rgba(139, 69, 19, 0.2);
-  border-radius: var(--border-radius-sm);
-  padding: var(--spacing-sm);
-  margin-top: var(--spacing-sm);
-  font-size: var(--font-size-sm);
-}
-
-.focus-bonus-item {
-  display: inline-block;
-  background: var(--color-surface-accent);
-  color: var(--color-primary);
-  padding: var(--spacing-xs) var(--spacing-sm);
-  margin: var(--spacing-xs);
-  border-radius: var(--border-radius-sm);
-  font-weight: var(--font-weight-semibold);
-  border: var(--border-width-thin) solid rgba(139, 69, 19, 0.3);
-}
-
-.focus-bonus-indicator {
-  color: var(--color-primary);
-  font-weight: var(--font-weight-bold);
-  margin-left: 2px;
-  font-size: var(--font-size-sm);
-}
-
-/* Focus Skill Selection Styles */
-.focus-skill-section {
-  margin-top: var(--spacing-sm);
-  padding: var(--spacing-sm);
-  background: rgba(123, 63, 228, 0.05);
-  border: var(--border-width-thin) solid rgba(123, 63, 228, 0.2);
-  border-radius: var(--border-radius-sm);
-}
-
-.focus-skill-info {
-  color: #666;
-  font-size: var(--font-size-sm);
-}
-
-.focus-skill-selection {
-  display: flex;
-  flex-direction: column;
   gap: var(--spacing-xs);
 }
 
-.skill-selection-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-sm);
-}
-
-.selected-skill {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  color: #4caf50;
-  font-weight: var(--font-weight-semibold);
-}
-
-.change-skill-btn,
-.select-skill-btn {
-  padding: var(--spacing-xs) var(--spacing-sm);
-  background: linear-gradient(145deg, #7b3fe4, #6c2bd9);
-  color: white;
-  border: none;
-  border-radius: var(--border-radius-sm);
-  font-size: var(--font-size-sm);
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.change-skill-btn:hover,
-.select-skill-btn:hover {
-  background: linear-gradient(145deg, #6c2bd9, #5b23c4);
-  transform: translateY(-1px);
-}
-
-.skill-selection-note {
-  color: #666;
-  font-size: var(--font-size-sm);
-  font-style: italic;
-  margin-top: var(--spacing-xs);
-}
-
-/* Skill Purchase System Styles */
-.skill-level-display {
-  background: rgba(76, 175, 80, 0.1);
-  border: 1px solid rgba(76, 175, 80, 0.3);
-  border-radius: 4px;
-  padding: 0.5rem;
-  font-weight: bold;
-  color: #388e3c;
-  text-align: center;
-  min-width: 120px;
-}
-
-.skill-purchase-section {
-  margin-top: 0.75rem;
-  padding: 0.75rem;
-  background: rgba(255, 255, 255, 0.5);
-  border: 1px solid #ddd;
-  border-radius: 4px;
-}
-
-.purchase-options {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.purchase-cost {
-  font-weight: bold;
-  color: #8b4513;
-  font-size: 0.9rem;
-}
-
-.purchase-buttons {
-  display: flex;
-  gap: 0.5rem;
+.purchase-options,
+.skill-selection-header,
+.focus-skill-selection .selected-skill {
   flex-wrap: wrap;
 }
 
-.purchase-btn {
-  padding: 0.5rem 1rem;
-  border: none;
-  border-radius: 4px;
-  font-size: 0.85rem;
-  font-weight: bold;
+.skill-header label {
+  font-family: var(--font-family-primary);
+  font-size: var(--font-size-base);
   cursor: pointer;
-  transition: all 0.2s ease;
-  flex: 1;
-  min-width: 120px;
+}
+
+.skill-level-display {
+  flex: none;
+  text-align: right;
+  color: var(--color-success);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.skill-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--control-height);
+  gap: var(--spacing-sm);
+}
+
+.skill-bonus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-surface-accent-hover);
+  border-radius: var(--border-radius-md);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary-dark);
+}
+
+.focus-enhanced,
+.focus-discount {
+  margin-left: var(--spacing-xs);
+  font-size: var(--font-size-sm);
+}
+
+.polymath-virtual,
+.max-level-indicator,
+.focus-discount-info {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
+.polymath-virtual {
+  display: block;
+  font-weight: var(--font-weight-normal);
+}
+
+.skill-purchase-section {
+  align-self: end;
+}
+
+.purchase-cost {
+  flex: 1 1 6rem;
+  color: var(--color-primary-dark);
+  font-size: var(--font-size-sm);
+}
+
+.purchase-buttons:has(.quick-learner-purchase) {
+  flex: 1 1 14rem;
 }
 
 .regular-purchase {
-  background: linear-gradient(145deg, #4caf50, #388e3c);
-  color: white;
-}
-
-.regular-purchase:hover:not(:disabled) {
-  background: linear-gradient(145deg, #388e3c, #2e7d32);
-  transform: translateY(-1px);
-}
-
-.regular-purchase:disabled {
-  background: #ccc;
-  color: #666;
-  cursor: not-allowed;
-  transform: none;
+  flex: none;
 }
 
 .quick-learner-purchase {
-  background: linear-gradient(145deg, #ff9800, #f57c00);
-  color: white;
-}
-
-.quick-learner-purchase:hover {
-  background: linear-gradient(145deg, #f57c00, #ef6c00);
-  transform: translateY(-1px);
+  flex: 1;
+  padding-block: 0.125rem;
 }
 
 .max-level-indicator {
-  color: #666;
-  font-style: italic;
+  display: grid;
+  place-items: center;
+  min-height: var(--control-height);
   text-align: center;
-  padding: 0.5rem;
-  background: rgba(0, 0, 0, 0.05);
-  border-radius: 4px;
+}
+
+/* Foci */
+.focus-item {
+  padding: var(--card-padding);
+  margin-bottom: var(--grid-gap-md);
+  background: var(--color-surface);
+  border: var(--card-border);
+  border-radius: var(--card-border-radius);
+}
+
+.focus-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--spacing-sm);
+  align-items: center;
+}
+
+.focus-name {
+  color: var(--color-primary);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.focus-item .focus-description {
+  margin-top: var(--spacing-sm);
+  white-space: pre-wrap;
+}
+
+.focus-skill-section {
+  margin-top: var(--spacing-sm);
+  padding: var(--spacing-sm);
+  background: var(--color-surface-accent);
+  border-radius: var(--card-border-radius);
+}
+
+.focus-skill-selection {
+  display: grid;
+  gap: var(--spacing-xs);
+}
+
+.focus-skill-info,
+.skill-selection-note {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.focus-skill-selection .selected-skill {
+  color: var(--color-success);
+  font-weight: var(--font-weight-semibold);
+}
+
+@media (max-width: 42rem) {
+  .skill-points-tracker {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .skill-points-info:has(.skill-points-calculation) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 26rem) {
+  .focus-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .focus-name {
+    grid-column: 1 / -1;
+  }
 }
