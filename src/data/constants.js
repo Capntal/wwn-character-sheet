@@ -311,7 +311,7 @@ export const VALID_LEVELS = Array.from({ length: MAX_LEVEL }, (_, i) => i + MIN_
 
 // ===== SKILL POINTS =====
 
-export const BASE_SKILL_POINTS = 4;
+export const BASE_SKILL_POINTS = 0;
 export const SKILL_POINTS_PER_LEVEL = 3;
 
 // ===== ATTRIBUTE MODIFIERS =====

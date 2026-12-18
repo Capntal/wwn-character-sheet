@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState } from 'react';
 import '../styles/components/sections/SkillsSection.css';
 import FocusModal from './FocusModal';
 import FocusSkillSelectionModal from './FocusSkillSelectionModal';
@@ -9,7 +9,6 @@ import {
   ALL_SKILLS, 
   ATTRIBUTES,
   SKILL_NAMES,
-  getSkillDefaultAttribute,
   isCombatSkill
 } from '../data/constants';
 import { FOCI_LIBRARY } from '../data/fociLibrary';
@@ -122,9 +121,7 @@ const SkillsSection = ({
   const skillPoints = parentSkillPoints;
 
   // Convert array format to object format for internal use
-  const [skillsState, setSkillsState] = useState(() => {
-    // Start with default skills
-    const skillsObj = ALL_SKILLS.reduce((acc, skill) => ({
+  const skillsState = ALL_SKILLS.reduce((acc, skill) => ({
       ...acc,
       [skill.name]: { 
         level: -1, 
@@ -133,99 +130,25 @@ const SkillsSection = ({
         usedQuickLearner: false
       }
     }), {});
-
-    // Override with any existing skills from parent
-    parentSkills.forEach(skill => {
-      if (skillsObj[skill.name]) {
-        skillsObj[skill.name] = {
-          level: skill.level ?? -1,
-          notes: skill.notes || '',
-          selectedAttr: skill.selectedAttr || getSkillDefaultAttribute(skill.name),
-          usedQuickLearner: skill.usedQuickLearner || false,
-          source: skill.source || 'manual' // Preserve source information
-        };
-      }
-    });
-
-    return skillsObj;
+  parentSkills.forEach(skill => {
+    if (skillsState[skill.name]) {
+      skillsState[skill.name] = {
+        ...skillsState[skill.name],
+        ...skill,
+        level: skill.level ?? -1,
+        selectedAttr: skill.selectedAttr || skillsState[skill.name].selectedAttr
+      };
+    }
   });
-
-  // Initialize foci with parent data or empty array
-  const [fociState, setFociState] = useState(parentFoci);
-  
-  // Sync foci state when parent foci change
-  useEffect(() => {
-    setFociState(parentFoci);
-  }, [parentFoci]);
+  const fociState = parentFoci;
   const [isFocusModalOpen, setIsFocusModalOpen] = useState(false);
   const [isSkillSelectionModalOpen, setIsSkillSelectionModalOpen] = useState(false);
   const [focusForSkillSelection, setFocusForSkillSelection] = useState(null);
 
-  // Skill points are now used directly from parent (advancement system)
-
-  // Sync internal state when parent skills change (e.g., from tradition bonuses)
-  useEffect(() => {
-    setSkillsState(prevSkills => {
-      const newSkillsObj = { ...prevSkills };
-      
-      // Update with any changes from parent, including new skills
-      parentSkills.forEach(skill => {
-        newSkillsObj[skill.name] = {
-          level: skill.level ?? -1,
-          notes: skill.notes || '',
-          selectedAttr: skill.selectedAttr || getSkillDefaultAttribute(skill.name),
-          usedQuickLearner: skill.usedQuickLearner || false,
-          source: skill.source || 'manual' // Preserve source information
-        };
-      });
-      
-      return newSkillsObj;
-    });
-  }, [parentSkills]);
-
-  // Update parent state when skills change
-  const setSkills = (updater) => {
-    setSkillsState(prevSkills => {
-      const newSkills = typeof updater === 'function' ? updater(prevSkills) : updater;
-      
-      // Convert to array format and notify parent
-      const skillsArray = Object.entries(newSkills)
-        .filter(([_, data]) => data.level > -1) // Only include trained skills
-        .map(([name, data]) => ({
-          name,
-          level: data.level,
-          notes: data.notes,
-          selectedAttr: data.selectedAttr,
-          usedQuickLearner: data.usedQuickLearner,
-          source: data.source || 'manual' // Preserve source tracking
-        }));
-      onSkillsChange?.(skillsArray);
-      return newSkills;
-    });
-  };
-
-  // Update parent state when foci change
   const setFoci = (updater) => {
-    setFociState(prevFoci => {
-      const newFoci = typeof updater === 'function' ? updater(prevFoci) : updater;
-      return newFoci;
-    });
+    const newFoci = typeof updater === 'function' ? updater(parentFoci) : updater;
+    onFociChange?.(newFoci.filter(focus => focus.name.trim()));
   };
-
-  // Notify parent when foci change (in useEffect to avoid setState during render)
-  const prevFociRef = useRef();
-  useEffect(() => {
-    const validFoci = fociState.filter(focus => focus.name.trim());
-    
-    // Only call onFociChange if foci actually changed (comparing serialized data)
-    const currentFociString = JSON.stringify(validFoci);
-    const prevFociString = JSON.stringify(prevFociRef.current || []);
-    
-    if (currentFociString !== prevFociString) {
-      prevFociRef.current = validFoci;
-      onFociChange?.(validFoci);
-    }
-  }, [fociState]); // Removed onFociChange from dependencies to prevent infinite loop
 
   const skillLevelToText = (level) => {
     switch (level) {
@@ -242,27 +165,15 @@ const SkillsSection = ({
 
 
   const handleSkillChange = (skillName, field, value) => {
-    setSkills(prev => {
-      const newSkills = {
-        ...prev,
-        [skillName]: {
-          ...prev[skillName],
-          [field]: field === 'level' ? parseInt(value) : value
-        }
-      };
-      
-      return newSkills;
-    });
+    const updatedSkill = { ...skillsState[skillName], name: skillName, [field]: value };
+    const exists = parentSkills.some(skill => skill.name === skillName);
+    onSkillsChange?.(exists
+      ? parentSkills.map(skill => skill.name === skillName ? updatedSkill : skill)
+      : [...parentSkills, updatedSkill]);
   };
 
   const toggleQuickLearnerUse = (skillName) => {
-    setSkills(prev => ({
-      ...prev,
-      [skillName]: {
-        ...prev[skillName],
-        usedQuickLearner: !prev[skillName].usedQuickLearner
-      }
-    }));
+    handleSkillChange(skillName, 'usedQuickLearner', !skillsState[skillName].usedQuickLearner);
   };
 
   const addFocus = () => {

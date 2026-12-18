@@ -1,14 +1,11 @@
-import { useMemo, useCallback } from 'react';
+import { useMemo } from 'react';
 import { 
-  CLASS_DATA, 
-  CLASS_TYPES,
-  ADVENTURER_TYPES,
   BASE_SKILL_POINTS,
   SKILL_POINTS_PER_LEVEL,
   ATTRIBUTE_MODIFIER_THRESHOLDS,
   BASE_SAVING_THROW,
   getClassData
-} from '../data/constants';
+} from '../data/constants.js';
 
 /**
  * WWN Calculation Utilities and Custom Hooks
@@ -90,8 +87,7 @@ export const calculateAttackBonus = (baseAttack, attribute, skills, combatSkill)
  */
 export const calculateSavingThrow = (attribute, level) => {
   const attrMod = calculateAttributeModifier(attribute);
-  const levelBonus = Math.floor(level / 2);
-  return BASE_SAVING_THROW - attrMod - levelBonus;
+  return BASE_SAVING_THROW - attrMod - level;
 };
 
 /**
@@ -150,9 +146,12 @@ export const useCharacterCalculations = (character, selectedClass, selectedAdven
       Math.max(character.strength, character.constitution),
       characterLevel
     );
-    const evasionSave = calculateSavingThrow(character.dexterity, characterLevel);
+    const evasionSave = calculateSavingThrow(
+      Math.max(character.dexterity, character.intelligence),
+      characterLevel
+    );
     const mentalSave = calculateSavingThrow(
-      Math.max(character.wisdom, character.charisma),
+      Math.max(character.wisdom, character.constitution),
       characterLevel
     );
 
@@ -180,8 +179,8 @@ export const useCharacterCalculations = (character, selectedClass, selectedAdven
     character.strength,
     character.dexterity,
     character.constitution,
+    character.intelligence,
     character.wisdom,
-    character.charisma,
     character.combatStats?.armorBonus,
     character.combatStats?.shieldBonus,
     character.combatStats?.otherACBonus,
@@ -210,7 +209,7 @@ export const useWeaponAttackBonuses = (weapons, character) => {
         weapon.combatSkill
       );
     });
-  }, [weapons, character.combatStats?.baseAttackBonus, character.skills, character.strength, character.dexterity]);
+  }, [weapons, character]);
 };
 
 /**

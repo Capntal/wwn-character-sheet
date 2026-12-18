@@ -29,15 +29,28 @@ export const DEFAULT_CHARACTER = {
   
   // Core Stats
   hitPoints: 0,
+  savingThrows: { physical: 15, evasion: 15, mental: 15 },
+  experience: 0,
+  silver: 0,
   
   // Skills and Foci
   skills: [],
   foci: [],
+  focusSkillSelections: {},
   skillPoints: {
     total: 0,
     used: 0,
     quickLearnerTotal: 0,
     quickLearnerUsed: 0
+  },
+  advancement: {
+    appliedLevels: [],
+    pendingChoices: {},
+    levelOneComplete: false,
+    skillPointsAvailable: 0,
+    skillPointsSpent: 0,
+    quickLearnerAvailable: 0,
+    quickLearnerSpent: 0
   },
   
   // Equipment and Resources
@@ -47,7 +60,11 @@ export const DEFAULT_CHARACTER = {
       gold: 0,
       other: []
     },
-    containers: [],
+    containers: [
+      { id: 'readied', name: 'Readied Items', description: 'Quickly accessible items that count toward Readied encumbrance', items: [] },
+      { id: 'stowed', name: 'Stowed Items', description: 'Items in backpack or bags that count toward Stowed encumbrance', items: [] },
+      { id: 'property', name: 'Other Property', description: 'Property, vehicles, animals, and assets that do not affect encumbrance', items: [] }
+    ],
     encumbrance: {
       readiedItems: 0,
       readiedMax: 5,
@@ -86,6 +103,12 @@ export const DEFAULT_CHARACTER = {
   // Magic
   magic: {
     magicType: 'none',
+    tradition: '',
+    traditionMode: 'single',
+    dualTraditions: { first: '', second: '' },
+    traditionSkills: {},
+    traditionBonusSkills: {},
+    dualEffortPools: {},
     selectedTraditions: [],
     effort: {
       // Single pool for single tradition or full mages with one tradition
@@ -106,6 +129,8 @@ export const DEFAULT_CHARACTER = {
       5: { known: false, prepared: 0, max: 0 }
     },
     spells: [],
+    preparedSpells: [],
+    dailyCasts: 0,
     arts: []
   }
 };

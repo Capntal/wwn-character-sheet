@@ -3,9 +3,34 @@
  * Supports localStorage, JSON export/import, and data validation
  */
 
+import { DEFAULT_CHARACTER, DEFAULT_CONTAINER, DEFAULT_GAME_SETTINGS } from '../types/character.js';
+
 const STORAGE_KEY = 'wwn_characters';
 const CURRENT_VERSION = '1.0.0';
 const AUTO_SAVE_KEY = 'wwn_auto_save';
+
+const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+function mergeDefaults(defaults, saved, path) {
+  if (!isRecord(saved)) throw new Error(`${path} must be an object`);
+  const result = { ...saved };
+  for (const [key, defaultValue] of Object.entries(defaults)) {
+    const value = saved[key];
+    if (value === undefined) {
+      result[key] = structuredClone(defaultValue);
+    } else if (Array.isArray(defaultValue)) {
+      if (!Array.isArray(value)) throw new Error(`${path}.${key} must be an array`);
+      if (path === 'character.inventory' && key === 'containers') {
+        result[key] = value.map((container, index) =>
+          mergeDefaults(DEFAULT_CONTAINER, container, `${path}.${key}[${index}]`)
+        );
+      }
+    } else if (isRecord(defaultValue)) {
+      result[key] = mergeDefaults(defaultValue, value, `${path}.${key}`);
+    }
+  }
+  return result;
+}
 
 export class SaveLoadManager {
   /**
@@ -18,10 +43,11 @@ export class SaveLoadManager {
       if (!saved) return [];
       
       const characters = JSON.parse(saved);
-      return Array.isArray(characters) ? characters : [];
+      if (!Array.isArray(characters)) throw new Error('Saved characters must be an array');
+      return characters;
     } catch (error) {
       console.error('Error loading saved characters:', error);
-      return [];
+      throw error;
     }
   }
 
@@ -31,7 +57,7 @@ export class SaveLoadManager {
    * @param {Object} gameSettings - Game settings (class, level, etc.)
    * @param {string} characterName - Display name for the character
    * @param {string} slotId - Unique identifier for this save slot
-   * @returns {boolean} Success status
+   * @returns {string|null} Saved slot ID, or null on failure
    */
   static saveCharacter(characterData, gameSettings, characterName, slotId = null) {
     try {
@@ -41,6 +67,10 @@ export class SaveLoadManager {
       // Generate slot ID if not provided
       if (!slotId) {
         slotId = `char_${timestamp}`;
+        let suffix = 1;
+        while (characters.some(char => char.id === slotId)) {
+          slotId = `char_${timestamp}_${suffix++}`;
+        }
       }
 
       // Create save data structure
@@ -80,10 +110,10 @@ export class SaveLoadManager {
       characters.sort((a, b) => b.metadata.modified - a.metadata.modified);
 
       localStorage.setItem(STORAGE_KEY, JSON.stringify(characters));
-      return true;
+      return slotId;
     } catch (error) {
       console.error('Error saving character:', error);
-      return false;
+      return null;
     }
   }
 
@@ -106,6 +136,7 @@ export class SaveLoadManager {
       const validatedData = this.validateAndMigrateCharacter(character);
       
       return {
+        id: character.id,
         character: validatedData.character,
         gameSettings: validatedData.gameSettings,
         metadata: validatedData.metadata
@@ -139,10 +170,11 @@ export class SaveLoadManager {
    * @param {Object} characterData - Complete character data
    * @param {Object} gameSettings - Game settings
    */
-  static autoSave(characterData, gameSettings) {
+  static autoSave(characterData, gameSettings, slotId = null) {
     try {
       const autoSaveData = {
         timestamp: Date.now(),
+        id: slotId,
         character: this.sanitizeCharacterData(characterData),
         gameSettings: gameSettings
       };
@@ -171,10 +203,10 @@ export class SaveLoadManager {
         return null;
       }
       
-      return data;
+      return { ...this.validateAndMigrateCharacter(data), id: data.id || null, timestamp: data.timestamp };
     } catch (error) {
       console.error('Error loading auto-save:', error);
-      return null;
+      throw error;
     }
   }
 
@@ -272,40 +304,10 @@ export class SaveLoadManager {
    * @returns {Object} Validated and migrated data
    */
   static validateAndMigrateCharacter(saveData) {
-    // For now, just return the data as-is
-    // Future versions can add migration logic here
-    
-    // Ensure required properties exist
-    const defaultCharacter = {
-      name: '',
-      level: 1,
-      strength: 10,
-      dexterity: 10,
-      constitution: 10,
-      intelligence: 10,
-      wisdom: 10,
-      charisma: 10,
-      skills: [],
-      foci: [],
-      inventory: {
-        currency: { silver: 0, gold: 0, other: [] },
-        containers: [],
-        encumbrance: { readiedItems: 0, readiedMax: 5, stowedItems: 0, stowedMax: 10 }
-      },
-      combatStats: {},
-      magic: { magicType: 'none', spells: [], arts: [] }
-    };
-
-    const defaultGameSettings = {
-      selectedClass: '',
-      selectedAdventurerType: '',
-      characterLevel: 1,
-      activeTab: 'main'
-    };
-
+    if (!isRecord(saveData)) throw new Error('Character save must be an object');
     return {
-      character: { ...defaultCharacter, ...saveData.character },
-      gameSettings: { ...defaultGameSettings, ...saveData.gameSettings },
+      character: mergeDefaults(DEFAULT_CHARACTER, saveData.character, 'character'),
+      gameSettings: mergeDefaults(DEFAULT_GAME_SETTINGS, saveData.gameSettings, 'gameSettings'),
       metadata: saveData.metadata || {}
     };
   }

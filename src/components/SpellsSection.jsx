@@ -19,7 +19,7 @@ import {
   NON_COMBAT_SKILLS
 } from '../data/constants';
 
-const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wisdom, character, onMagicChange, onSkillsChange }) => {
+const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wisdom, character, onMagicChange, onAutomaticMagicChange, onSkillsChange }) => {
   
   // Modal state management
   const [isSpellModalOpen, setIsSpellModalOpen] = useState(false);
@@ -171,7 +171,7 @@ const SpellsSection = ({ magic, selectedClass, selectedAdventurerType, level, wi
         
         const freshPools = calculateDualTraditionEffort(character, [firstTradition, secondTradition], magic.traditionSkills);
         
-        onMagicChange({
+        onAutomaticMagicChange({
           ...magic,
           dualEffortPools: {
             ...magic.dualEffortPools,

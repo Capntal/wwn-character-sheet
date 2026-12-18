@@ -23,6 +23,7 @@ const CharacterSelector = ({ isOpen, onClose, onSelectCharacter, onNewCharacter 
       setCharacters(savedCharacters);
     } catch (error) {
       console.error('Error loading characters:', error);
+      alert('Failed to read saved characters. Your browser storage may be corrupted or unavailable.');
     } finally {
       setIsLoading(false);
     }

@@ -27,7 +27,7 @@ const CharacterSheet = () => {
   const [currentCharacterId, setCurrentCharacterId] = useState(null);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [lastSaveTime, setLastSaveTime] = useState(null);
-  const [character, setCharacter] = useState({
+  const [character, setCharacterState] = useState({
     // Basic Info
     name: '',
     background: '',
@@ -198,6 +198,11 @@ const CharacterSheet = () => {
       }
     },
   });
+
+  const setCharacter = (update) => {
+    setCharacterState(update);
+    setHasUnsavedChanges(true);
+  };
 
   // Use custom calculations hook
   const calculations = useCharacterCalculations(character, selectedClass, selectedAdventurerType, characterLevel);
@@ -543,43 +548,38 @@ const CharacterSheet = () => {
       activeTab
     };
 
-    const success = SaveLoadManager.saveCharacter(
+    const savedId = SaveLoadManager.saveCharacter(
       character,
       gameSettings,
       characterName,
       currentCharacterId
     );
 
-    if (success) {
+    if (savedId) {
       setHasUnsavedChanges(false);
       setLastSaveTime(Date.now());
+      setCurrentCharacterId(savedId);
+      SaveLoadManager.clearAutoSave();
       if (showConfirmation) {
         alert('Character saved successfully!');
-      }
-      // If this is a new character (no currentCharacterId), set it after saving
-      if (!currentCharacterId) {
-        const characters = SaveLoadManager.getSavedCharacters();
-        const latestCharacter = characters.find(char => char.metadata.name === characterName);
-        if (latestCharacter) {
-          setCurrentCharacterId(latestCharacter.id);
-        }
       }
     } else {
       alert('Failed to save character. Please try again.');
     }
   };
 
-  const loadCharacter = (characterData) => {
+  const loadCharacter = (characterData, isImported = false) => {
     const { character: loadedCharacter, gameSettings, metadata } = characterData;
     
-    setCharacter(loadedCharacter);
+    setCharacterState(loadedCharacter);
     setSelectedClass(gameSettings.selectedClass || '');
     setSelectedAdventurerType(gameSettings.selectedAdventurerType || '');
     setCharacterLevel(gameSettings.characterLevel || 1);
     setActiveTab(gameSettings.activeTab || 'main');
-    setCurrentCharacterId(characterData.metadata?.id || null);
-    setHasUnsavedChanges(false);
-    setLastSaveTime(metadata?.modified || Date.now());
+    setCurrentCharacterId(isImported ? null : characterData.id || null);
+    setHasUnsavedChanges(isImported);
+    setLastSaveTime(isImported ? null : metadata?.modified || null);
+    SaveLoadManager.clearAutoSave();
   };
 
   const newCharacter = () => {
@@ -591,7 +591,7 @@ const CharacterSheet = () => {
     }
 
     // Reset to default character state
-    setCharacter({
+    setCharacterState({
       // Basic Info
       name: '',
       background: '',
@@ -755,6 +755,7 @@ const CharacterSheet = () => {
     setCurrentCharacterId(null);
     setHasUnsavedChanges(false);
     setLastSaveTime(null);
+    SaveLoadManager.clearAutoSave();
   };
 
   const exportCharacter = () => {
@@ -776,7 +777,7 @@ const CharacterSheet = () => {
   const importCharacter = async (file) => {
     try {
       const characterData = await SaveLoadManager.importCharacter(file);
-      loadCharacter(characterData);
+      loadCharacter(characterData, true);
       alert('Character imported successfully!');
     } catch (error) {
       alert(`Failed to import character: ${error.message}`);
@@ -785,34 +786,32 @@ const CharacterSheet = () => {
 
   // Check for auto-save on component mount
   useEffect(() => {
-    const autoSave = SaveLoadManager.loadAutoSave();
+    let autoSave;
+    try {
+      autoSave = SaveLoadManager.loadAutoSave();
+    } catch {
+      alert('Failed to read the auto-saved character. Your browser storage may be corrupted or unavailable.');
+      return;
+    }
     if (autoSave) {
       const shouldRestore = window.confirm(
         'Found an auto-saved character from a previous session. Would you like to restore it?'
       );
       if (shouldRestore) {
-        setCharacter(autoSave.character);
+        setCharacterState(autoSave.character);
         if (autoSave.gameSettings) {
           setSelectedClass(autoSave.gameSettings.selectedClass || '');
           setSelectedAdventurerType(autoSave.gameSettings.selectedAdventurerType || '');
           setCharacterLevel(autoSave.gameSettings.characterLevel || 1);
           setActiveTab(autoSave.gameSettings.activeTab || 'main');
         }
+        setCurrentCharacterId(autoSave.id);
         setHasUnsavedChanges(true);
       } else {
         SaveLoadManager.clearAutoSave();
       }
     }
   }, []);
-
-  // Track changes to mark as unsaved
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      setHasUnsavedChanges(true);
-    }, 500); // Small delay to avoid marking changes on initial load
-
-    return () => clearTimeout(timeout);
-  }, [character, selectedClass, selectedAdventurerType, characterLevel]);
 
   // Auto-save functionality
   useEffect(() => {
@@ -824,12 +823,12 @@ const CharacterSheet = () => {
           characterLevel,
           activeTab
         };
-        SaveLoadManager.autoSave(character, gameSettings);
+        SaveLoadManager.autoSave(character, gameSettings, currentCharacterId);
       }
     }, 30000); // Auto-save every 30 seconds
 
     return () => clearInterval(autoSaveInterval);
-  }, [character, selectedClass, selectedAdventurerType, characterLevel, activeTab, hasUnsavedChanges]);
+  }, [character, selectedClass, selectedAdventurerType, characterLevel, activeTab, hasUnsavedChanges, currentCharacterId]);
 
   // Automatically set magic type based on selected class and adventurer type
   useEffect(() => {
@@ -873,7 +872,7 @@ const CharacterSheet = () => {
     }
 
     // Only update if the magic type is different
-    setCharacter(prev => {
+    setCharacterState(prev => {
       if (prev.magic.magicType !== newMagicType) {
         return {
           ...prev,
@@ -901,7 +900,7 @@ const CharacterSheet = () => {
     
     // Only update if the value has actually changed
     if (character.combatStats.baseAttackBonus !== newBaseAttackBonus) {
-      setCharacter(prevChar => ({
+      setCharacterState(prevChar => ({
         ...prevChar,
         combatStats: {
           ...prevChar.combatStats,
@@ -916,11 +915,11 @@ const CharacterSheet = () => {
     // Calculate skill points based on WWN rules
     // Level 1: 0 skill points (uses character creation choices instead)
     // Level 2+: 3 skill points per level after 1
-    const calculatedSkillPoints = characterLevel === 1 ? 0 : (characterLevel - 1) * 3;
+    const calculatedSkillPoints = calculations.skillPointsTotal;
     
     // Only update if the calculated value differs from current
     if (character.advancement.skillPointsAvailable !== calculatedSkillPoints) {
-      setCharacter(prevChar => ({
+      setCharacterState(prevChar => ({
         ...prevChar,
         advancement: {
           ...prevChar.advancement,
@@ -928,7 +927,7 @@ const CharacterSheet = () => {
         }
       }));
     }
-  }, [characterLevel, character.advancement.skillPointsAvailable]);
+  }, [calculations.skillPointsTotal, character.advancement.skillPointsAvailable]);
 
   // Add useEffect to automatically update initiative based on dexterity modifier
   useEffect(() => {
@@ -944,7 +943,7 @@ const CharacterSheet = () => {
     
     // Only update if the value has actually changed
     if (character.combatStats.initiative !== newInitiative) {
-      setCharacter(prevChar => ({
+      setCharacterState(prevChar => ({
         ...prevChar,
         combatStats: {
           ...prevChar.combatStats,
@@ -952,7 +951,7 @@ const CharacterSheet = () => {
         }
       }));
     }
-  }, [character.dexterity]);
+  }, [character.dexterity, character.combatStats.initiative]);
 
   // Add useEffect to automatically update melee attack bonus
   useEffect(() => {
@@ -968,7 +967,7 @@ const CharacterSheet = () => {
     
     // Only update if the value has actually changed
     if (character.combatStats.meleeAttackBonus !== newMeleeAttackBonus) {
-      setCharacter(prevChar => ({
+      setCharacterState(prevChar => ({
         ...prevChar,
         combatStats: {
           ...prevChar.combatStats,
@@ -976,7 +975,7 @@ const CharacterSheet = () => {
         }
       }));
     }
-  }, [character.combatStats.baseAttackBonus, character.strength]);
+  }, [character.combatStats.baseAttackBonus, character.combatStats.meleeAttackBonus, character.strength]);
 
   // Add useEffect to automatically update ranged attack bonus
   useEffect(() => {
@@ -992,7 +991,7 @@ const CharacterSheet = () => {
     
     // Only update if the value has actually changed
     if (character.combatStats.rangedAttackBonus !== newRangedAttackBonus) {
-      setCharacter(prevChar => ({
+      setCharacterState(prevChar => ({
         ...prevChar,
         combatStats: {
           ...prevChar.combatStats,
@@ -1000,27 +999,13 @@ const CharacterSheet = () => {
         }
       }));
     }
-  }, [character.combatStats.baseAttackBonus, character.dexterity]);
+  }, [character.combatStats.baseAttackBonus, character.combatStats.rangedAttackBonus, character.dexterity]);
 
   // Add useEffect to automatically update saving throws
   useEffect(() => {
-    const getModifier = (value) => {
-      if (value <= 3) return -2;
-      if (value <= 7) return -1;
-      if (value <= 13) return 0;
-      if (value <= 17) return 1;
-      return 2;
-    };
-
-    const strMod = getModifier(character.strength);
-    const dexMod = getModifier(character.dexterity);
-    const conMod = getModifier(character.constitution);
-    const intMod = getModifier(character.intelligence);
-    const wisMod = getModifier(character.wisdom);
-
-    const newPhysicalSave = 16 - characterLevel - Math.max(strMod, conMod);
-    const newEvasionSave = 16 - characterLevel - Math.max(dexMod, intMod);
-    const newMentalSave = 16 - characterLevel - Math.max(wisMod, conMod);
+    const newPhysicalSave = calculations.savingThrows.physical;
+    const newEvasionSave = calculations.savingThrows.evasion;
+    const newMentalSave = calculations.savingThrows.mental;
     const newLuckSave = 16 - characterLevel;
 
     if (character.combatStats.physicalSave !== newPhysicalSave ||
@@ -1028,7 +1013,7 @@ const CharacterSheet = () => {
         character.combatStats.mentalSave !== newMentalSave ||
         character.combatStats.luckSave !== newLuckSave) {
       
-      setCharacter(prevChar => ({
+      setCharacterState(prevChar => ({
         ...prevChar,
         combatStats: {
           ...prevChar.combatStats,
@@ -1039,7 +1024,8 @@ const CharacterSheet = () => {
         }
       }));
     }
-  }, [characterLevel, character.strength, character.dexterity, character.constitution, character.intelligence, character.wisdom]);
+  }, [characterLevel, calculations.savingThrows, character.combatStats.physicalSave,
+    character.combatStats.evasionSave, character.combatStats.mentalSave, character.combatStats.luckSave]);
 
   // Add useEffect to automatically update max system strain based on constitution
   useEffect(() => {
@@ -1047,7 +1033,7 @@ const CharacterSheet = () => {
     
     // Only update if the value has actually changed
     if (character.combatStats.maxStrain !== newMaxStrain) {
-      setCharacter(prevChar => ({
+      setCharacterState(prevChar => ({
         ...prevChar,
         combatStats: {
           ...prevChar.combatStats,
@@ -1055,7 +1041,7 @@ const CharacterSheet = () => {
         }
       }));
     }
-  }, [character.constitution]);
+  }, [character.constitution, character.combatStats.maxStrain]);
 
   // Add useEffect to automatically update armor class
   useEffect(() => {
@@ -1077,7 +1063,7 @@ const CharacterSheet = () => {
     
     // Only update if the value has actually changed
     if (character.combatStats.armorClass !== newArmorClass) {
-      setCharacter(prevChar => ({
+      setCharacterState(prevChar => ({
         ...prevChar,
         combatStats: {
           ...prevChar.combatStats,
@@ -1085,7 +1071,7 @@ const CharacterSheet = () => {
         }
       }));
     }
-  }, [character.dexterity, character.combatStats.armorBonus, character.combatStats.shieldBonus, character.combatStats.otherACBonus]);
+  }, [character.dexterity, character.combatStats.armorClass, character.combatStats.armorBonus, character.combatStats.shieldBonus, character.combatStats.otherACBonus]);
 
   // Add useEffect to automatically update encumbrance limits based on Strength
   useEffect(() => {
@@ -1098,7 +1084,7 @@ const CharacterSheet = () => {
     // Only update if the values have actually changed
     if (character.inventory.encumbrance.readiedMax !== newReadiedMax || 
         character.inventory.encumbrance.stowedMax !== newStowedMax) {
-      setCharacter(prevChar => ({
+      setCharacterState(prevChar => ({
         ...prevChar,
         inventory: {
           ...prevChar.inventory,
@@ -1141,7 +1127,7 @@ const CharacterSheet = () => {
 
     // Only update if the weapons have actually changed
     if (JSON.stringify(character.weapons) !== JSON.stringify(allWeapons)) {
-      setCharacter(prevChar => ({
+      setCharacterState(prevChar => ({
         ...prevChar,
         weapons: allWeapons
       }));
@@ -1190,7 +1176,7 @@ const CharacterSheet = () => {
       JSON.stringify(character.combatStats.equippedShields || []) !== JSON.stringify(equippedShields);
 
     if (needsUpdate) {
-      setCharacter(prevChar => ({
+      setCharacterState(prevChar => ({
         ...prevChar,
         combatStats: {
           ...prevChar.combatStats,
@@ -1353,6 +1339,7 @@ const CharacterSheet = () => {
           wisdom={character.wisdom}
           character={character}
           onMagicChange={(magic) => setCharacter(prev => ({ ...prev, magic }))}
+          onAutomaticMagicChange={(magic) => setCharacterState(prev => ({ ...prev, magic }))}
           onSkillsChange={(skills) => setCharacter(prev => ({ ...prev, skills }))}
         />
       )
@@ -1362,9 +1349,9 @@ const CharacterSheet = () => {
       label: 'Class',
       content: <ClassSection 
         selectedClass={selectedClass} 
-        setSelectedClass={setSelectedClass}
+        setSelectedClass={(value) => { setSelectedClass(value); setHasUnsavedChanges(true); }}
         selectedAdventurerType={selectedAdventurerType}
-        setSelectedAdventurerType={setSelectedAdventurerType}
+        setSelectedAdventurerType={(value) => { setSelectedAdventurerType(value); setHasUnsavedChanges(true); }}
       />
     },
     {
@@ -1373,7 +1360,7 @@ const CharacterSheet = () => {
       content: (
         <AdvancementSection 
           level={characterLevel} 
-          onLevelChange={setCharacterLevel}
+          onLevelChange={(value) => { setCharacterLevel(value); setHasUnsavedChanges(true); }}
           selectedClass={selectedClass}
           selectedAdventurerType={selectedAdventurerType}
           hitPoints={character.hitPoints}
